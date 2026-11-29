@@ -20,6 +20,7 @@ final class Note {
   String calTitle="";
   String calLocation="";
   long calStart;
+  String calEventIds=""; // 음력 해마다 넣은 일정들(쉼표로 이음)
 
   JSONObject toJson(){
     try{
@@ -27,7 +28,7 @@ final class Note {
       o.put("id",id); o.put("text",text); o.put("createdAt",createdAt); o.put("durationMs",durationMs);
       o.put("kind",kind); o.put("audio",audio); o.put("seg",seg);
       o.put("remindAt",remindAt); o.put("remindExact",remindExact); o.put("reminded",reminded);
-      o.put("calEventId",calEventId); o.put("calNeedPerm",calNeedPerm); o.put("calTitle",calTitle==null?"":calTitle); o.put("calLocation",calLocation==null?"":calLocation); o.put("calStart",calStart);
+      o.put("calEventId",calEventId); o.put("calEventIds",calEventIds==null?"":calEventIds); o.put("calNeedPerm",calNeedPerm); o.put("calTitle",calTitle==null?"":calTitle); o.put("calLocation",calLocation==null?"":calLocation); o.put("calStart",calStart);
       return o;
     }catch(Exception e){ throw new RuntimeException(e); }
   }
@@ -36,7 +37,7 @@ final class Note {
     n.id=o.optLong("id"); n.text=o.optString("text",""); n.createdAt=o.optLong("createdAt"); n.durationMs=o.optLong("durationMs");
     n.kind=AUDIO.equals(o.optString("kind"))?AUDIO:SPEECH; n.audio=o.optString("audio",""); n.seg=o.optInt("seg");
     n.remindAt=o.optLong("remindAt"); n.remindExact=o.optBoolean("remindExact"); n.reminded=o.optBoolean("reminded");
-    n.calEventId=o.optLong("calEventId"); n.calNeedPerm=o.optBoolean("calNeedPerm"); n.calTitle=o.optString("calTitle",""); n.calLocation=o.optString("calLocation",""); n.calStart=o.optLong("calStart");
+    n.calEventId=o.optLong("calEventId"); n.calEventIds=o.optString("calEventIds",""); n.calNeedPerm=o.optBoolean("calNeedPerm"); n.calTitle=o.optString("calTitle",""); n.calLocation=o.optString("calLocation",""); n.calStart=o.optLong("calStart");
     return n;
   }
   /** 목록·화면용 (소리 파일 경로는 숨김) */
@@ -47,9 +48,30 @@ final class Note {
       if(remindAt>0) o.put("remindLabel",TimePhrase.confirmWhen(remindAt));
       if(calEventId>0||calNeedPerm){
         o.put("calEventId",calEventId); o.put("calNeedPerm",calNeedPerm); o.put("calTitle",calTitle==null?"":calTitle);
-        if(calStart>0) o.put("calLabel",(calTitle!=null&&!calTitle.isEmpty()?TimePhrase.confirmWhen(calStart)+" "+calTitle:TimePhrase.confirmWhen(calStart)));
+        if(calStart>0){
+          java.util.Calendar c=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul")); c.setTimeInMillis(calStart);
+          boolean dateOnly=c.get(java.util.Calendar.HOUR_OF_DAY)==0&&c.get(java.util.Calendar.MINUTE)==0;
+          String when=dateOnly?TimePhrase.confirmDate(calStart):TimePhrase.confirmWhen(calStart);
+          o.put("calLabel",(calTitle!=null&&!calTitle.isEmpty()?when+" "+calTitle:when));
+        }
       }
     }catch(Exception e){}
     return o;
   }
+  long[] allCalIds(){
+    java.util.ArrayList<Long> a=new java.util.ArrayList<>();
+    if(calEventIds!=null) for(String p:calEventIds.split(",")){
+      p=p.trim(); if(p.isEmpty()) continue;
+      try{ long v=Long.parseLong(p); if(v>0&&!a.contains(v)) a.add(v);}catch(Exception e){}
+    }
+    if(calEventId>0&&!a.contains(calEventId)) a.add(0,calEventId);
+    long[] r=new long[a.size()]; for(int i=0;i<a.size();i++) r[i]=a.get(i); return r;
+  }
+  void setCalIds(long[] ids){
+    if(ids==null||ids.length==0){ calEventId=0; calEventIds=""; return; }
+    calEventId=ids[0]; StringBuilder b=new StringBuilder();
+    for(int i=0;i<ids.length;i++){ if(ids[i]<=0) continue; if(b.length()>0) b.append(','); b.append(ids[i]); }
+    calEventIds=b.toString();
+  }
+  void clearCal(){ calEventId=0; calEventIds=""; calNeedPerm=false; calTitle=""; calLocation=""; calStart=0; }
 }

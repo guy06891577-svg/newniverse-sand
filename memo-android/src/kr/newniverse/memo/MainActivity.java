@@ -250,7 +250,16 @@ public class MainActivity extends Activity implements Dictation.Events {
 
   /** 시간 말이나 ‘N초/분 뒤’가 있으면 묻지 않고 알림을 맞추고, 확인 카드에 넣을 결과를 돌려줘요. 없으면 「알림은 맞추지 않았어요」. 잠금 화면에서도 잠금을 풀지 않아요. */
   JSONObject autoRemind(Note n){
-    TimePhrase.Hit h=TimePhrase.find(n.text,n.createdAt);
+    TimePhrase.Hit h;
+    ApptPhrase.Hit lunar=LunarPhrase.find(n.text,n.createdAt);
+    if(lunar!=null){
+      if(lunar.remindAt<=n.createdAt) return j("id",String.valueOf(n.id),"ok",false,"state","notime","line","알림은 맞추지 않았어요","when",0,"label","");
+      h=new TimePhrase.Hit(); h.when=lunar.remindAt; h.explicitTime=true;
+    } else if(LunarPhrase.hasLunarWord(n.text)){
+      return j("id",String.valueOf(n.id),"ok",false,"state","notime","line","알림은 맞추지 않았어요","when",0,"label","");
+    } else {
+      h=TimePhrase.find(n.text,n.createdAt);
+    }
     if(h==null) return j("id",String.valueOf(n.id),"ok",false,"state","notime","line","알림은 맞추지 않았어요","when",0,"label","");
     JSONObject o=j("id",String.valueOf(n.id),"label",TimePhrase.confirmWhen(h.when),"defaulted",h.defaulted,"rolled",h.rolled,"past",h.past,"when",h.when);
     try{
@@ -291,11 +300,11 @@ public class MainActivity extends Activity implements Dictation.Events {
         o.put("ok",false).put("state","need-perm").put("askSettings",!locked()).put("line","달력 권한 필요");
         return o;
       }
-      long eid=MemoCal.insert(this,h);
-      if(eid>0){
-        n.calEventId=eid; n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; store.update(n);
+      long[] ids=MemoCal.insertAll(this,h);
+      if(ids.length>0){
+        n.setCalIds(ids); n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; store.update(n);
         AlarmLog.addCal(this,n,"ok",h.title,h.when.when,true,"");
-        o.put("ok",true).put("state","ok").put("eventId",eid); return o;
+        o.put("ok",true).put("state","ok").put("eventId",ids[0]).put("eventCount",ids.length); return o;
       }
       AlarmLog.addCal(this,n,"error",h.title,h.when.when,false,MemoCal.err(this));
       o.put("ok",false).put("state","error").put("line",h.line()); return o;
@@ -310,8 +319,8 @@ public class MainActivity extends Activity implements Dictation.Events {
         if(!n.calNeedPerm||n.calEventId>0) continue;
         ApptPhrase.Hit h=ApptPhrase.find(n.text,n.createdAt);
         if(h==null){ n.calNeedPerm=false; store.update(n); continue; }
-        long eid=MemoCal.insert(this,h);
-        if(eid>0){ n.calEventId=eid; n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; store.update(n); AlarmLog.addCal(this,n,"ok",h.title,h.when.when,true,""); }
+        long[] ids=MemoCal.insertAll(this,h);
+        if(ids.length>0){ n.setCalIds(ids); n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; store.update(n); AlarmLog.addCal(this,n,"ok",h.title,h.when.when,true,""); }
       }
     }catch(Throwable e){}
   }

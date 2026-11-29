@@ -23,7 +23,7 @@ const notes=cfg.notes||[];
 let locked=!!cfg.locked, settings=Object.assign({offline:true,keepAudio:false,autoClose:true,vibrate:true,quiet:true,silenceMs:2500},cfg.settings||{});
 window.__setLocked=v=>{locked=v};
 window.NVMemo={
-  version:()=>'5-test', ready:()=>L('ready'), snapshot:()=>JSON.stringify(cfg.snap||{state:'idle',autoClose:true}),
+  version:()=>'6-test', ready:()=>L('ready'), snapshot:()=>JSON.stringify(cfg.snap||{state:'idle',autoClose:true}),
   start:()=>L('start'), stop:()=>L('stop'), cancel:()=>L('cancel'), closeApp:()=>L('closeApp'), reqMic:()=>L('reqMic'),
   openView:v=>{L('openView',v)}, leave:()=>L('leave'),
   list:q=>{L('list',q); if(locked) return JSON.stringify({ok:false,locked:true});
@@ -332,7 +332,7 @@ async def run():
             await pg.locator('.srow', has_text='정확한 알람').locator('button').click(); ok('exact row opens settings', any(x[0]=='openExactSettings' for x in await log(pg)))
             await pg.locator('.srow:has(b:text-is("알림"))').locator('button').click(); ok('notif row opens settings', any(x[0]=='openNotifSettings' for x in await log(pg)))
             await pg.locator('.srow', has_text='배터리 · 잠자는 앱').locator('button').click(); ok('battery row opens settings', any(x[0]=='openBatterySettings' for x in await log(pg)))
-            ok('version is 5-test at top', await txt(pg,'#sVer')=='뉴니버스 빠른 메모 · 버전 5-test' and await pg.is_visible('#sVer'))
+            ok('version is 6-test at top', await txt(pg,'#sVer')=='뉴니버스 빠른 메모 · 버전 6-test' and await pg.is_visible('#sVer'))
             await pg.evaluate("document.getElementById('sBody').parentElement.scrollTop=9999"); await pg.wait_for_timeout(80)
             await pg.screenshot(path=f'{SHOTS}/16_settings_bottom.png')
             await pg.close()

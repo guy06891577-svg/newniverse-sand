@@ -73,12 +73,15 @@ final class MemoCal {
       }catch(Exception e){ err="cal:"+e.getClass().getSimpleName(); return -1; }
     }
     @Override public long insert(String title,String location,long start,long end,boolean allDay){
+      return insert(title,location,start,end,allDay,null);
+    }
+    long insert(String title,String location,long start,long end,boolean allDay,String desc){
       err="";
       try{
         long cid=calId(true); if(cid<=0){ if(err.isEmpty()) err="nocal"; return -1; }
         ContentValues v=new ContentValues();
         v.put(Events.CALENDAR_ID,cid); v.put(Events.TITLE,title==null||title.isEmpty()?"일정":title);
-        v.put(Events.DESCRIPTION,"메모에서 넣었어요 · 뉴니버스 빠른 메모");
+        v.put(Events.DESCRIPTION,desc==null||desc.isEmpty()?"메모에서 넣었어요 · 뉴니버스 빠른 메모":desc);
         if(location!=null&&!location.isEmpty()) v.put(Events.EVENT_LOCATION,location);
         if(allDay){
           long s=utcMidnight(start); v.put(Events.DTSTART,s); v.put(Events.DTEND,s+24L*3600*1000);
@@ -101,10 +104,35 @@ final class MemoCal {
   }
 
   static long insert(Context c,ApptPhrase.Hit h){
+    long[] ids=insertAll(c,h);
+    return ids.length>0?ids[0]:-1;
+  }
+  static long[] insertAll(Context c,ApptPhrase.Hit h){
     Backend b=io(c);
-    long end=h.allDay?0:h.when.when+HOUR;
-    return b.insert(h.title,h.location,h.when.when,end,h.allDay);
+    long[] starts=h.calStarts!=null&&h.calStarts.length>0?h.calStarts:new long[]{h.when.when};
+    java.util.ArrayList<Long> ids=new java.util.ArrayList<>();
+    String desc="메모에서 넣었어요 · 뉴니버스 빠른 메모";
+    if(h.lunar) desc+=" · 음력 "+(h.leap?"윤":"")+h.lm+"월 "+h.ld+"일";
+    for(long start:starts){
+      long end=h.allDay?0:start+HOUR;
+      String d=desc;
+      if(h.lunar&&h.yearly){
+        java.util.Calendar cal=LunarCal.seoul(start);
+        d=desc+" · "+cal.get(java.util.Calendar.YEAR)+"년";
+      }
+      long id;
+      if(b instanceof Android) id=((Android)b).insert(h.title,h.location,start,end,h.allDay,d);
+      else id=b.insert(h.title,h.location,start,end,h.allDay);
+      if(id>0) ids.add(id);
+    }
+    long[] r=new long[ids.size()];
+    for(int i=0;i<ids.size();i++) r[i]=ids.get(i);
+    return r;
   }
   static boolean delete(Context c,long eventId){ return io(c).delete(eventId); }
+  static boolean deleteAll(Context c,long[] ids){
+    if(ids==null||ids.length==0) return false;
+    boolean any=false; for(long id:ids) if(id>0&&delete(c,id)) any=true; return any;
+  }
   static String err(Context c){ return io(c).err(); }
 }

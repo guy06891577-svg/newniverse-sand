@@ -672,4 +672,45 @@ public class MemoRoboTest {
     act.onPageReady(); assertEquals(1,unlockAsked); assertEquals("note",act.view);
     assertEquals(String.valueOf(n.id),last("unlocked").optString("note"));
   }
+  static long at(int y,int mo,int d,int h,int mi){
+    Calendar c=Calendar.getInstance(TimeZone.getTimeZone("Asia/Seoul")); c.clear(); c.set(y,mo-1,d,h,mi,0); return c.getTimeInMillis();
+  }
+  @Test public void lunarBirthdayInsertsTwentyYearsAndUncalRemovesAll() throws Exception {
+    launch();
+    Note n=new Note(); n.text="12월 4일 아부지 음력 생신"; n.createdAt=at(2026,11,29,18,0); n.kind=Note.SPEECH;
+    act.store.add(n);
+    JSONObject cal=act.autoCal(n);
+    JSONObject rem=act.autoRemind(n);
+    assertTrue(cal.toString(),cal.getBoolean("ok"));
+    assertEquals(20,fakeCal.ev.size());
+    assertEquals(20,cal.getInt("eventCount"));
+    assertEquals("아버지 생신 (음 12.4)",fakeCal.ev.get(0).title);
+    assertTrue(fakeCal.ev.get(0).allDay);
+    assertEquals(at(2027,1,11,0,0),fakeCal.ev.get(0).start);
+    assertEquals("아버지 생신 (음 12.4)",n.calTitle);
+    assertEquals(20,n.allCalIds().length);
+    assertEquals(at(2027,1,10,9,0),n.remindAt);
+    assertTrue(rem.toString(),rem.optBoolean("ok"));
+    assertTrue(cal.getString("line").contains("아버지 생신 (음 12.4)"));
+    assertTrue(cal.getString("line").contains("앞으로 20년"));
+    JSONObject u=new JSONObject(act.br.uncal(String.valueOf(n.id)));
+    assertTrue(u.toString(),u.getBoolean("ok"));
+    assertEquals(0,fakeCal.ev.size());
+    Note kept=act.store.get(n.id);
+    assertEquals(0,kept.calEventId);
+    assertEquals("",kept.calEventIds);
+    assertEquals(at(2027,1,10,9,0),kept.remindAt);
+    assertEquals("12월 4일 아부지 음력 생신",kept.text);
+  }
+  @Test public void lunarRiteIsEveningBeforeAndKeepsLocalCalendar() throws Exception {
+    launch();
+    Note n=new Note(); n.text="음력 10월 2일 할아버지 제사"; n.createdAt=at(2026,11,29,18,0); n.kind=Note.SPEECH;
+    act.store.add(n);
+    JSONObject cal=act.autoCal(n);
+    assertTrue(cal.toString(),cal.getBoolean("ok"));
+    assertEquals(20,fakeCal.ev.size());
+    assertFalse(fakeCal.ev.get(0).allDay);
+    assertEquals(at(2027,10,29,18,0),fakeCal.ev.get(0).start);
+    assertEquals("할아버지 제사 (음 10.2, 전날 저녁)",fakeCal.ev.get(0).title);
+  }
 }

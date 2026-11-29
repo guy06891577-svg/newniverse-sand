@@ -15,14 +15,21 @@ final class ApptPhrase {
 
   static final class Hit {
     TimePhrase.Hit when; String title="", location=""; boolean allDay;
+    boolean lunar, yearly, riteEve, leap; int lm, ld, years; long remindAt; long[] calStarts;
     String line(){
       String t=title==null||title.isEmpty()?"":" "+title;
-      return "달력에 넣음 · "+(allDay?TimePhrase.confirmDate(when.when):TimePhrase.confirmWhen(when.when))+t;
+      String s="달력에 넣음 · "+(allDay?TimePhrase.confirmDate(when.when):TimePhrase.confirmWhen(when.when))+t;
+      if(lunar&&yearly&&years>1) s+=" · 앞으로 "+years+"년";
+      if(lunar&&remindAt>0) s+=(riteEve?" · 당일 오전 9시 알림":" · 전날 오전 9시 알림");
+      return s;
     }
   }
 
   /** 일정이면 Hit, 알림만 이거나 때가 없으면 null */
   static Hit find(String text,long now){
+    Hit lunar=LunarPhrase.find(text,now);
+    if(lunar!=null) return lunar;
+    if(LunarPhrase.hasLunarWord(text)) return null; // 음력인데 못 읽었으면 양력 날짜로 착각하지 않아요
     TimePhrase.Hit t=TimePhrase.find(text,now);
     if(t==null||t.past) return null;
     String loc=place(text);

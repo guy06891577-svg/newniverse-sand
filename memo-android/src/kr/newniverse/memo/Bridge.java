@@ -192,9 +192,9 @@ class Bridge {
     try{
       long id=id(sid); if(!canTouch(id)) return locked();
       Note n=a.store.get(id); if(n==null) return err("nonote");
-      if(n.calEventId>0) MemoCal.delete(a,n.calEventId);
+      MemoCal.deleteAll(a,n.allCalIds());
       long when=n.calStart; String title=n.calTitle;
-      n.calEventId=0; n.calNeedPerm=false; n.calTitle=""; n.calLocation=""; n.calStart=0; a.store.update(n);
+      n.clearCal(); a.store.update(n);
       AlarmLog.addCal(a,n,"undo",title,when,true,"");
       return MainActivity.j("ok",true).toString();
     }catch(Throwable e){ return err("uncal"); }
@@ -217,12 +217,12 @@ class Bridge {
         out.put("ok",false).put("state","need-perm").put("askSettings",!a.locked()).put("line","달력 권한 필요");
         return out;
       }
-      if(n.calEventId>0) MemoCal.delete(a,n.calEventId);
-      long eid=MemoCal.insert(a,h);
-      if(eid>0){
-        n.calEventId=eid; n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; a.store.update(n);
+      MemoCal.deleteAll(a,n.allCalIds());
+      long[] ids=MemoCal.insertAll(a,h);
+      if(ids.length>0){
+        n.setCalIds(ids); n.calNeedPerm=false; n.calTitle=h.title; n.calLocation=h.location; n.calStart=h.when.when; a.store.update(n);
         AlarmLog.addCal(a,n,"ok",h.title,h.when.when,true,"");
-        out.put("ok",true).put("state","ok").put("eventId",eid); return out;
+        out.put("ok",true).put("state","ok").put("eventId",ids[0]).put("eventCount",ids.length); return out;
       }
       AlarmLog.addCal(a,n,"error",h.title,h.when.when,false,MemoCal.err(a));
       out.put("ok",false).put("state","error"); return out;
