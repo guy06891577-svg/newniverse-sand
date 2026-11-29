@@ -516,6 +516,32 @@
   #nhMic.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(150,180,255,.55);animation:nhPulse 1.2s ease-out infinite}
   @keyframes nhPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   #nh.listen #nhBar{border-color:rgba(170,200,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(160,200,255,.22),0 0 36px rgba(120,160,255,.2)}
+  /* v48 운전 모드: 홈을 건드리지 않는 큰 유리 화면(검색창만 있는 홈 위에 덮음). 하늘→보라, 선 아이콘만. */
+  #nhDrive{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;padding:28px 22px 24px;box-sizing:border-box;
+    background:linear-gradient(180deg,rgba(8,18,46,.58),rgba(24,10,48,.78));-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15)}
+  #nhDrive.on{display:flex}
+  #nh.drive #nhUI{opacity:0!important;pointer-events:none!important}
+  #nhDrive .drv-hd{text-align:center;margin:6px 0 4px}
+  #nhDrive .drv-hd b{display:block;font:800 28px/1.2 var(--nv-font,system-ui,sans-serif);letter-spacing:-.4px;
+    background:linear-gradient(135deg,#9ae8ff,#c3b6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #nhDrive .drv-hd small{display:block;margin-top:6px;color:rgba(220,230,255,.7);font:500 14px/1.4 var(--nv-font,system-ui,sans-serif)}
+  #nhDrive .drv-line{min-height:44px;margin:8px 0 14px;padding:10px 14px;border-radius:16px;text-align:center;
+    background:rgba(255,255,255,.06);border:1px solid rgba(180,200,255,.2);color:rgba(230,238,255,.9);font:500 15px/1.45 var(--nv-font,system-ui,sans-serif)}
+  #nhDrive .drv-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  #nhDrive .drv-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:16px 8px;
+    border-radius:22px;border:1px solid transparent;color:#eef4ff;font:700 17px/1.2 var(--nv-font,system-ui,sans-serif);
+    background:linear-gradient(rgba(16,18,48,.62),rgba(16,18,48,.62)) padding-box,linear-gradient(135deg,#7fe7ff,#9b8cff) border-box}
+  #nhDrive .drv-btn .ni{width:36px;height:36px;stroke-width:1.7;color:#d7ecff}
+  #nhDrive .drv-btn:active{filter:brightness(1.12)}
+  #nhDrive .drv-yesno{display:none;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  #nhDrive.ask .drv-yesno{display:grid}
+  #nhDrive.ask .drv-grid{display:none}
+  #nhDrive .drv-foot{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  #nhDrive .drv-mic,#nhDrive .drv-off{height:54px;border-radius:27px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+    color:#e8efff;font:700 16px/1 var(--nv-font,system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px}
+  #nhDrive .drv-mic .ni,#nhDrive .drv-off .ni{width:20px;height:20px}
+  #nhDrive .drv-mic.on{border-color:rgba(160,190,255,.7);background:linear-gradient(135deg,rgba(110,190,255,.35),rgba(160,120,255,.35))}
+  #nh.listen #nhDrive .drv-mic{border-color:rgba(170,200,255,.7)}
   #nhCue{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;pointer-events:none;opacity:0;z-index:3;
     border:2px solid rgba(180,205,255,.55);box-shadow:0 0 28px rgba(140,180,255,.3);will-change:transform,opacity}
   #nhCue.go{animation:nhCueRipple .7s ease-out forwards}
@@ -4068,6 +4094,7 @@ function badgesFor(pi){if(!badgeOn()||EDIT)return;const H0=hitRects[pi]||[];cons
 let notifT=0;function notifRefresh(){clearTimeout(notifT);notifT=setTimeout(()=>{if(!notifRead())return;if(!GW||anim||dragging){notifRefresh();return}
   for(let i=0;i<PAGES.length;i++){renderPage(i);upload(i)}draw()},120)}
 window.NV_onNotif=notifRefresh;
+{const _n=window.NV_onNotif;window.NV_onNotif=()=>{try{_n&&_n()}catch(_){};try{if(typeof drvOnNotif==='function')drvOnNotif()}catch(_){}}}
 function notifList(a){a=a&&(a.__base||a);if(!badgeOn()||!a||a.folder)return [];
   if(NATIVE){if(!a.pkg||!nat('notifList'))return [];try{return JSON.parse(NVNative.notifList(a.pkg)||'[]')}catch(_){return []}}return NLIST_DEMO[a.n]||[]}
 function notifPre(a){const L=notifList(a);if(!L.length)return '';
@@ -4201,7 +4228,9 @@ openRecents=function(){const el=$('recents'),L=RK.map(k=>{try{return byKey(k)}ca
     const hd=mk('div','ph',`<button aria-label="뒤로">${ico('chevL')}</button><h2>${it.n}</h2>`);hd.querySelector('button').onclick=()=>settingsBack();sc.appendChild(hd);const add=x=>sc.appendChild(x);
     if(id==='noti')buildNotiPage(add);else if(id==='acct')buildBackupPage(add);else buildConnPage(add);return pg}
   const pg=_bp(id);if(id==='home'){const sc=pg.querySelector('.scroll');const sw=swRow('검색에서 연락처도 찾기','이름·초성·번호로 찾고 바로 전화·문자'+(NATIVE?' · 켤 때 연락처 허락을 물어봐요':' · 웹은 예시'),!!S.conSearch,false,on=>conEnable(on));
-    window.__conSync=()=>{const b=sw.querySelector('.sw');if(b)b.classList.toggle('on',!!S.conSearch)};const c=sCard(sw);const first=sc.querySelector('.card');if(first&&first.nextSibling)sc.insertBefore(c,first.nextSibling);else sc.appendChild(c)}
+    window.__conSync=()=>{const b=sw.querySelector('.sw');if(b)b.classList.toggle('on',!!S.conSearch)};const c=sCard(sw);const first=sc.querySelector('.card');if(first&&first.nextSibling)sc.insertBefore(c,first.nextSibling);else sc.appendChild(c);
+    const dw=swRow('운전 중 문자 답장 초안','문자를 읽어 준 뒤 기본 답장 문구를 문자 앱 보내기 화면에만 열어 줘요. 기본은 꺼짐 · 런처가 문자를 보내지 않아요',!!S.driveDraft,false,on=>{S.driveDraft=!!on;saveS()});
+    sc.appendChild(sCard(dw))}
   return pg}}
 SITEM.noti.sub='앱 아이콘 배지 · 알림 미리보기';SITEM.acct.sub='홈 배치 백업 · 복원';SITEM.acct.kw+=' 백업 복원 내보내기 가져오기 파일 배치';SITEM.noti.kw+=' 배지 숫자 미리보기';
 if(NATIVE)SITEM.conn.sub='Wi-Fi · 블루투스 · 모바일 데이터 (실제 상태)';
@@ -4334,6 +4363,7 @@ function nhMatch(q){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'',tile
   try{const mg=nhSmxGroup(q);if(mg)groups.push(mg)}catch(_){}
   try{const kg=nhCalGroup(q);if(kg)groups.push(kg)}catch(_){}
   try{const yg=nhMoneyGroup(q);if(yg)groups.push(yg)}catch(_){}
+  try{const dg=nhDriveGroup(q);if(dg)groups.push(dg)}catch(_){}
   try{const pg=nhPwrGroup(q);if(pg)groups.push(pg)}catch(_){}
   try{const cg=nhCtlGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const sg=nhWebGroup(q);if(sg)groups.push(sg)}catch(_){}
@@ -4401,7 +4431,7 @@ function nhStarsClose(){NH.stars=false;NHST.style.transition='opacity .3s';NHST.
 NHST.querySelector('.all').addEventListener('click',e=>{e.stopPropagation();nhStarsClose();openDR()});
 lpBind(NHST.querySelector('.st'),'.sa',el=>el._a);lpBind(NHGRID,'.nht',el=>el._a);lpBind($('recents').querySelector('.rlist'),'.rc',el=>el._a);
 // ---- 손짓: 위로 = 별, 아래로 = 빠른 설정, 두 번 톡톡 = 말로 찾기, 길게 = 메뉴 ----
-NHEL.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('#nhBar,#nhSug,.nht,.sa,.all,#nhCard,#nhWx,#nhSm,#nhSi,#nhPwr'))return;if(NHCARD)nhCardOff(true);if(NHWX)nhWxOff(true);if(NHSM)nhSmxOff(true);if(NHPWR)nhPwrOff(true);
+NHEL.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('#nhBar,#nhSug,.nht,.sa,.all,#nhCard,#nhWx,#nhSm,#nhSi,#nhPwr,#nhDrive'))return;if(NHCARD)nhCardOff(true);if(NHWX)nhWxOff(true);if(NHSM)nhSmxOff(true);if(NHPWR)nhPwrOff(true);
   if(menuOpen()){closeMenu();return}
   const r=phone.getBoundingClientRect();NH.pt={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX-r.left,py:e.clientY-r.top,t:e.timeStamp,m:false,ax:null,vy:0,ly:e.clientY,lt:e.timeStamp,lp:false};
   try{NHEL.setPointerCapture(e.pointerId)}catch(_){}
@@ -4433,7 +4463,7 @@ NHQ.addEventListener('keydown',e=>{if(e.key==='Enter'&&!(e.nativeEvent||e).isCom
 const NHMIC=$('nhMic');
 function nhCue(x,y){let el=$('nhCue');if(!el){el=document.createElement('div');el.id='nhCue';el.setAttribute('aria-hidden','true');NHEL.appendChild(el)}
   el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
-function nhMicUI(){const on=!!(NH.listen||NH.speechUi);NHMIC.classList.toggle('on',on);NHEL.classList.toggle('listen',on);NHQ.placeholder=on?'듣고 있어요…':'무엇을 하실 건가요?';try{busTick()}catch(_){}}
+function nhMicUI(){const on=!!(NH.listen||NH.speechUi);NHMIC.classList.toggle('on',on);NHEL.classList.toggle('listen',on);NHQ.placeholder=on?'듣고 있어요…':'무엇을 하실 건가요?';try{busTick()}catch(_){};try{if(typeof drvPaint==='function'&&drvOn())drvPaint()}catch(_){}}
 function nhListenStop(){if(!NH.listen&&!NH.speechUi)return;if(NH.speechUi)return;NH.listen=false;nhMicUI();try{if(NATIVE&&NVNative.speechCancelJs)NVNative.speechCancelJs()}catch(_){}try{NH.web&&NH.web.abort()}catch(_){}NH.web=null}
 function nhSpeechErr(code){const M={perm:'마이크를 허락해야 말로 할 수 있어요 · 글자로도 돼요',nomatch:'잘 못 알아들었어요 · 다시 눌러 말해 주세요',none:'이 폰에서는 음성 인식을 쓸 수 없어요 · 글자로 입력해 주세요',network:'음성 인식이 인터넷을 못 찾았어요 · 글자로 입력해 주세요',cancel:'',audio:'마이크를 쓰지 못했어요 · 글자로 입력해 주세요',server:'음성 인식 서버에 문제가 있어요 · 글자로 입력해 주세요',client:'음성 인식을 시작하지 못했어요 · 다시 눌러 보세요',timeout:'말이 들리지 않았어요 · 다시 눌러 말해 주세요',busy:'음성 인식이 다른 일을 하고 있어요 · 잠시 후 다시 눌러 주세요',many:'요청이 너무 많아요 · 잠시 후 다시 눌러 주세요',lang:'이 폰의 음성 인식이 한국어를 지원하지 않아요 · 글자로 입력해 주세요',langun:'한국어 음성 인식을 쓸 수 없어요 · 글자로 입력해 주세요','e-start':'음성 인식을 시작하지 못했어요 · 글자로 입력해 주세요'};
   if(M[code]!==undefined)return M[code];return '음성 인식이 멈췄어요 · 글자로도 돼요'}
@@ -4443,6 +4473,7 @@ function nhPickHeard(cands){const list=(cands||[]).map(s=>String(s||'').trim()).
   return {q:bestQ,r:bestR,sc:bestSc,cands:list}}
 function nhHeard(cands,auto){const p=nhPickHeard(Array.isArray(cands)?cands:[cands]);NH.heard=p.q;NH.cands=p.cands;
   if(!p.q){toast('잘 못 알아들었어요 · 다시 눌러 말해 주세요');return p}
+  if(typeof drvOn==='function'&&drvOn()&&typeof drvHeard==='function'&&drvHeard(p.q,p.cands))return p;
   nhSetQ(p.q,true);   // 들은 말을 입력칸에 보여 줌
   if(auto){const t=NH.top;if(t&&t.I&&t.I.auto&&t.sc>=100&&NH.tiles[0]){const x=NH.tiles[0],el=NHGRID.querySelector('.nht');clearTimeout(NH.aT);NH.aT=setTimeout(()=>{if(NH.q===p.q)nhRun(x,el)},650)}}
   return p}
@@ -5198,15 +5229,164 @@ function nhPlace(){if(!nhOn()||!W)return;NHUI.style.bottom=Math.round(H-navY()+3
 function nhApply(){const on=nhOn();phone.classList.toggle('nh',on);if(on){nhPlace();nhSug();NH.still=nhStill();nhDrift();try{closeRecents()}catch(_){}}else{NHCOS.classList.remove('mo');nhReset()}
   try{wSync()}catch(_){}try{BUS.plk='';BUS.html='';busPlace();busTick()}catch(_){}}
 function nhSet(on){S.nh=!!on;saveS();nhApply();if(!on){try{spaceKick()}catch(_){}try{relayoutSoon()}catch(_){}toast('예전 아이콘 홈으로 바꿨어요 · 설정에서 다시 켤 수 있어요')}else toast('앱 없는 홈 켜짐 · 무엇을 하실 건가요?')}
+Object.assign(GLY,{xmark:'M6 6l12 12 M18 6L6 18'});
+// ---- v48 운전 모드: 큰 유리 화면 + 뉴니버스 전화의 기존 상황 모드(운전 중)를 함께 켬. 홈은 검색창만, 이 화면은 덮개. ----
+const DRV={on:false,wait:null,seen:{},line:'',phone:'',lastSms:null,pinged:false};
+const DRV_DRAFT='지금 운전 중이라 바로 답하기 어려워요. 도착하면 연락드릴게요.';
+const DRV_NAV={kakao:'카카오내비',kakaomap:'카카오맵',tmap:'티맵',naver:'네이버 지도',gmap:'구글 지도'};
+function drvOn(){return !!DRV.on}
+function drvState(){if(!NATIVE||!nat('driveState'))return {phone:false,sms:false,notif:false,contacts:false,nav:[],music:true};try{return JSON.parse(NVNative.driveState()||'{}')}catch(_){return {phone:false,nav:[],music:false}}}
+function nhDrive(raw){const q=String(raw||'').trim(),s=nhNorm(q);if(!s)return null;
+  if(/면허|음주|학원|보험|적성|벌점|면허증|운전대|운전기사/.test(s))return null;
+  const on=/(운전모드|운전중)(를)?(켜|시작|온)/.test(s)||/^(나)?운전(할게|한다|합니다|중이야|중이에요|할거야|할께요|할게요)$/.test(s)||s==='운전시작해'||s==='운전시작'||s==='운전해줘'||s==='운전모드'||s==='운전중';
+  const off=/(운전모드|운전중)(를)?(꺼|끄|종료|그만|오프)/.test(s)||s==='운전끝'||s==='운전종료'||s==='운전그만'||s==='운전모드종료'||s==='운전모드꺼줘'||s==='운전모드꺼'||s==='운전중꺼';
+  if(off)return {act:'off',sc:210,label:'운전 모드 끄기'};
+  if(on||s==='운전해')return {act:'on',sc:210,label:'운전 모드 켜기'};
+  return null}
+function nhDriveTiles(c){return [{k:'act',t:c.label,ic:'car',drv:c,fn:()=>nhDriveDo(c)}]}
+function nhDriveGroup(q){const c=nhDrive(q);if(!c)return null;return {sc:c.sc,I:{id:'drive',hd:'운전 모드',auto:true,none:''},tiles:nhDriveTiles(c),drive:true}}
+async function nhDriveDo(c){nhClear(false);if(!c||c.act==='off'){drvOff();return}await drvStart()}
+async function drvStart(){if(DRV.on){drvSay('이미 운전 모드예요',false);return}
+  if(!S.driveOk){const ok=await ask('운전 모드','운전할 때 큰 단추만 있는 화면이 열려요.<br>· 말로 「운전 모드 켜」「운전 모드 꺼」하거나 단추를 누르면 돼요<br>· <b>뉴니버스 전화</b>가 있으면 그 앱의 운전 중 상황 모드도 함께 켜져요(방해 금지 · 못 받은 전화 답장은 전화 앱 설정을 따름)<br>· 문자를 소리 내 읽으려면 알림 접근이 필요해요. 내용은 이 폰에서만 읽고, 저장하거나 밖으로 보내지 않아요<br>· 런처는 문자를 몰래 보내지 않아요. 답장은 말한 뒤 확인을 거치고 문자 앱 보내기 화면을 엽니다',{ok:'켜기'});if(!ok)return;S.driveOk=1;saveS()}
+  try{nhCardOff(false);nhWxOff(false);nhSmxOff(false);nhPwrOff(false);if(NH.stars)nhStarsClose()}catch(_){}
+  DRV.on=true;DRV.wait=null;DRV.seen={};DRV.line='말할 수 있어요';drvPaint();
+  const st=drvState();
+  if(NATIVE&&nat('driveMode')&&st.phone){let r='ok';try{r=NVNative.driveMode('on')}catch(_){r='fail'}DRV.phone=r;if(r==='nophone')DRV.phone='';}
+  else DRV.phone=st.phone?'':'nophone';
+  if(DRV.phone==='nophone'||(!st.phone&&NATIVE))drvLine('뉴니버스 전화를 설치하면 방해 금지와 못 받은 전화 답장도 함께 켜져요');
+  else drvLine('말할 수 있어요 · 전화 · 문자 읽기 · 내비 · 음악');
+  drvSay('운전 모드예요. 전화, 문자 읽기, 내비, 음악을 말해 주세요.',true);
+}
+function drvOff(){if(!DRV.on&&!$('nhDrive'))return;const was=DRV.on;DRV.on=false;DRV.wait=null;DRV.line='';DRV.lastSms=null;nhTtsStop();
+  const el=$('nhDrive');if(el)el.classList.remove('on','ask');NHEL.classList.remove('drive');
+  if(was&&NATIVE&&nat('driveMode')&&drvState().phone){try{NVNative.driveMode('off')}catch(_){}}
+  if(was){toast('운전 모드를 껐어요');drvSay('운전 모드를 껐어요',true)}}
+window.NV_onDrive=(a,ok)=>{if(a==='on'&&DRV.on){if(+ok)drvLine('뉴니버스 전화의 운전 중 모드도 켜졌어요');else if(drvState().phone)drvLine('전화 상황 모드는 열리지 않았어요. 방해 금지 허락이 필요할 수 있어요')}};
+function drvEl(){let el=$('nhDrive');if(el)return el;
+  el=document.createElement('div');el.id='nhDrive';el.setAttribute('role','dialog');el.setAttribute('aria-label','운전 모드');
+  el.innerHTML=`<div class="drv-hd"><b>운전 중</b><small>뉴니버스 · 말로도 할 수 있어요</small></div>
+    <div class="drv-line" id="drvLine">말할 수 있어요</div>
+    <div class="drv-yesno"><button type="button" class="drv-btn" data-a="yes">${ico('phone')}<span>확인</span></button><button type="button" class="drv-btn" data-a="no">${ico('xmark')}<span>취소</span></button></div>
+    <div class="drv-grid">
+      <button type="button" class="drv-btn" data-a="call">${ico('phone')}<span>전화</span></button>
+      <button type="button" class="drv-btn" data-a="sms">${ico('message')}<span>문자 읽기</span></button>
+      <button type="button" class="drv-btn" data-a="nav">${ico('pin')}<span>내비 열기</span></button>
+      <button type="button" class="drv-btn" data-a="music">${ico('music')}<span>음악</span></button>
+    </div>
+    <div class="drv-foot">
+      <button type="button" class="drv-mic" data-a="mic" aria-label="말로 하기">${ico('mic')}<span>말하기</span></button>
+      <button type="button" class="drv-off" data-a="off">${ico('car')}<span>운전 모드 끄기</span></button>
+    </div>`;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();drvTap(b.dataset.a)});
+  NHEL.appendChild(el);return el}
+function drvPaint(){const el=drvEl();el.classList.toggle('on',!!DRV.on);el.classList.toggle('ask',!!(DRV.on&&DRV.wait&&(DRV.wait.kind==='call'||DRV.wait.kind==='send')));NHEL.classList.toggle('drive',!!DRV.on);
+  const line=$('drvLine');if(line)line.textContent=DRV.line||'말할 수 있어요';
+  const mic=el.querySelector('.drv-mic');if(mic)mic.classList.toggle('on',!!(NH.listen||NH.speechUi))}
+function drvLine(s){DRV.line=s||'';const el=$('drvLine');if(el)el.textContent=DRV.line;return s}
+function drvSay(s,force){drvLine(s);try{nhTts(s,!!force)}catch(_){}}
+function drvTap(a){if(a==='off'){drvOff();return}if(a==='mic'){nhMic();return}
+  if(a==='yes'){drvConfirm(true);return}if(a==='no'){drvConfirm(false);return}
+  if(a==='call'){drvCallAsk();return}if(a==='sms'){drvReadSms(true);return}
+  if(a==='nav'){drvOpenNav('');return}if(a==='music'){drvOpenMusic();return}}
+function drvConfirm(yes){const w=DRV.wait;DRV.wait=null;drvPaint();
+  if(!w){drvSay('확인할 일이 없어요',true);return}
+  if(!yes){drvSay('취소했어요',true);return}
+  if(w.kind==='call'){drvDial(w);return}
+  if(w.kind==='send'){drvOpenDraft(w);return}}
+function drvContacts(){if(!NATIVE)return CON_DEMO;if(!nat('contactsAll'))return null;try{const a=JSON.parse(NVNative.contactsAll()||'null');return a}catch(_){return null}}
+function drvFindName(name){const L=drvContacts();if(!L)return {need:true,hits:[]};const n=nhNorm(name);if(!n)return {hits:[]};
+  const exact=L.filter(c=>nhNorm(c.n)===n);if(exact.length)return {hits:exact};
+  const inc=L.filter(c=>nhNorm(c.n).includes(n)||(n.length>=2&&nhNorm(c.n).startsWith(n)));if(inc.length===1)return {hits:inc};
+  if(inc.length>1){const tight=inc.filter(c=>nhNorm(c.n).startsWith(n)||nhNorm(c.n).endsWith(n));return {hits:tight.length?tight:inc}}
+  if(/^[ㄱ-ㅎ]+$/.test(n)){const ch=L.filter(c=>cho(String(c.n)).startsWith(n));if(ch.length)return {hits:ch}}
+  return {hits:[]}}
+function drvCallAsk(){DRV.wait=null;drvPaint();drvSay('누구에게 전화를 걸까요?',true);setTimeout(()=>{try{nhMic()}catch(_){}},500)}
+function drvDial(w){if(!w||!w.p){drvSay('번호를 찾지 못했어요',true);return}
+  drvSay(w.n+'에게 전화할게요',true);
+  try{if(NATIVE&&nat('dial'))NVNative.dial(w.p);else toast('시제품 · 폰에서는 전화 앱이 열려요')}catch(_){toast('전화를 열지 못했어요')}}
+function drvCallName(name){const r=drvFindName(name);
+  if(r.need){drvSay('연락처 허락이 있어야 이름으로 전화를 걸 수 있어요. 설정에서 연락처 찾기를 켜 주세요',true);return true}
+  if(!r.hits.length){drvSay(name+'을 연락처에서 찾지 못했어요',true);return true}
+  if(r.hits.length>1){const names=r.hits.slice(0,4).map(c=>c.n).join(', ');drvSay('여러 명이 있어요. '+names+' 중 누구인지 다시 말해 주세요',true);return true}
+  const c=r.hits[0];DRV.wait={kind:'call',n:c.n,p:c.p};drvPaint();drvSay(c.n+'에게 전화를 걸까요? 걸면 확인, 아니면 취소라고 해 주세요',true);return true}
+function drvMsgs(){if(!NATIVE||!nat('driveMsgs'))return [];try{return JSON.parse(NVNative.driveMsgs()||'[]')||[]}catch(_){return []}}
+function drvReadSms(manual){const st=drvState();
+  if(NATIVE&&!st.notif){drvSay('문자를 읽으려면 알림 접근에서 뉴니버스를 켜 주세요. 내용은 이 폰에서만 읽어요',true);try{if(nat('notifOpenAccess'))NVNative.notifOpenAccess()}catch(_){}return}
+  const L=drvMsgs();if(!L.length){drvSay(manual?'지금 읽을 새 문자가 없어요':'',true);return}
+  const m=L[0];DRV.lastSms=m;DRV.seen[m.key+'@'+m.at]=1;
+  const who=m.who||'누군가',text=m.text||'';
+  const say=(m.pkg==='com.kakao.talk'?'카카오톡. ':'')+who+'님 문자. '+text;
+  if(manual&&S.driveDraft){DRV.wait={kind:'send',n:who,p:'',text:DRV_DRAFT,from:m};drvPaint();drvSay(say+' 기본 답장 초안을 열어 드릴까요? 열면 확인이라고 해 주세요',true)}
+  else drvSay(say,true)}
+function drvOnNotif(){if(!DRV.on)return;const L=drvMsgs();if(!L.length)return;
+  const m=L[0],k=m.key+'@'+m.at;if(DRV.seen[k])return;DRV.seen[k]=1;DRV.lastSms=m;
+  const who=m.who||'누군가';drvSay((m.pkg==='com.kakao.talk'?'카카오톡. ':'')+who+'님 문자. '+(m.text||''),true)}
+function drvOnSmsPing(){if(!DRV.on||drvState().notif||DRV.pinged)return;DRV.pinged=true;drvSay('새 문자가 왔어요. 알림 접근을 켜면 읽어 드릴 수 있어요',true)}
+function drvOpenDraft(w){const body=(w&&w.text)||DRV_DRAFT,num=(w&&w.p)||'';
+  drvSay('문자 보내기 화면을 열었어요. 보내기는 그 화면에서 확인해 주세요',true);
+  try{if(NATIVE&&nat('smsDraft'))NVNative.smsDraft(num,body);else if(NATIVE&&nat('sms'))NVNative.sms(num);else toast('시제품 · 폰에서는 문자 앱이 열려요')}catch(_){toast('문자 앱을 열지 못했어요')}}
+function drvReplyStart(){const m=DRV.lastSms;if(!m){drvSay('바로 전에 읽은 문자가 없어요. 먼저 문자 읽기를 해 주세요',true);return}
+  DRV.wait={kind:'compose',n:m.who||'상대',p:'',from:m};drvPaint();drvSay((m.who||'상대')+'에게 보낼 말을 들려 주세요',true);setTimeout(()=>{try{nhMic()}catch(_){}},600)}
+function drvComposeHeard(q){const t=String(q||'').trim();if(!t)return false;
+  if(drvIsNo(t)){DRV.wait=null;drvPaint();drvSay('취소했어요',true);return true}
+  const w=DRV.wait||{};DRV.wait={kind:'send',n:w.n,p:w.p,text:t,from:w.from};drvPaint();
+  drvSay((w.n||'상대')+'에게 「'+t+'」라고 보낼까요? 보내면 확인, 아니면 취소라고 해 주세요',true);return true}
+function drvIsYes(s){const t=nhNorm(s);return /^(네|예|응|어|맞아|그래|좋아|확인|보내|보내줘|보내요|전화|걸어|걸어요|ㅇㅇ|yes|ok)$/.test(t)||t==='보내주세요'}
+function drvIsNo(s){const t=nhNorm(s);return /^(아니|아니요|아니오|취소|그만|싫어|안돼|안보내|나중에|no)$/.test(t)||/취소해|그만해|보내지마/.test(t)}
+function drvOpenNav(which){const st=drvState(),list=st.nav||[];
+  const alias={카카오내비:'kakao',카카오네비:'kakao',카카오맵:'kakaomap',카카오지도:'kakaomap',티맵:'tmap',tmap:'tmap',네이버지도:'naver',네이버맵:'naver',구글지도:'gmap',구글맵:'gmap',내비:'',네비:'',내비게이션:'',네비게이션:''};
+  let w=which||'';if(alias[nhNorm(w)]!==undefined)w=alias[nhNorm(w)];
+  if(!NATIVE){toast('시제품 · 폰에서는 지도 앱이 열려요');drvSay('내비 앱을 열었어요',true);return}
+  if(!list.length){drvSay('설치된 내비 앱을 찾지 못했어요. 카카오내비, 티맵, 네이버 지도를 설치해 주세요',true);return}
+  if(!w&&list.length>1){drvSay(list.map(id=>DRV_NAV[id]||id).join(', ')+' 중에 어떤 앱을 열까요?',true);return}
+  if(w&&list.indexOf(w)<0){w=list[0]}
+  if(!w)w=list[0];
+  let r='none';try{r=NVNative.driveOpenNav(w)}catch(_){r='none'}
+  if(r==='none')drvSay('내비 앱을 열지 못했어요',true);else drvSay((DRV_NAV[r]||'내비')+'를 열었어요',true)}
+function drvOpenMusic(){if(!NATIVE){toast('시제품 · 폰에서는 음악 앱이 열려요');drvSay('음악을 열었어요',true);return}
+  let r='none';try{r=NVNative.driveOpenMusic()}catch(_){r='none'}
+  if(r==='none')drvSay('음악 앱을 찾지 못했어요',true);else drvSay('음악 앱을 열었어요',true)}
+function drvHeard(q,cands){if(!drvOn())return false;
+  const list=[q].concat(cands||[]).map(s=>String(s||'').trim()).filter(Boolean);
+  if(DRV.wait&&(DRV.wait.kind==='call'||DRV.wait.kind==='send')){
+    if(list.some(drvIsYes)){drvConfirm(true);return true}if(list.some(drvIsNo)){drvConfirm(false);return true}}
+  if(DRV.wait&&DRV.wait.kind==='compose'){drvComposeHeard(q);return true}
+  let c=null;for(const s of list){const d=nhDrive(s);if(d){c=d;break}}
+  if(c&&c.act==='off'){drvOff();return true}if(c&&c.act==='on'){drvSay('이미 운전 모드예요',true);return true}
+  const s=nhNorm(q);
+  if(/문자읽|메시지읽|카톡읽|문자좀읽|문자봐/.test(s)||s==='문자읽기'||s==='메시지'&&s.length<6){drvReadSms(true);return true}
+  if(/^답장(해|할게|할래|보내|보내줘)?$/.test(s)||s==='문자답장'||s==='답장해줘'){drvReplyStart();return true}
+  const call=drvParseCall(q);if(call){drvCallName(call);return true}
+  if(/^(전화|전화걸어|전화해|전화해줘)$/.test(s)){drvCallAsk();return true}
+  const nav=drvParseNav(q);if(nav!==null){drvOpenNav(nav);return true}
+  if(/^(음악|음악틀어|음악켜|음악켜줘|노래틀어|노래켜|뮤직|음악재생)$/.test(s)||/음악(을)?(틀|켜|재생)/.test(s)||/노래(를)?(틀|켜)/.test(s)){drvOpenMusic();return true}
+  return false}
+function drvParseCall(raw){const s=nhNorm(raw);if(!s||s.indexOf('전화')<0)return '';
+  if(/전화앱|전화번호|전화설정|전화와서|전화벨|인터넷전화/.test(s))return '';
+  let m=s.match(/^(.+?)(한테|에게|으로)?전화(를)?(걸어|걸어줘|해줘|해|쳐줘|쳐)?$/);
+  if(m&&m[1]&&!/^(그|저|나|내|좀|제발)$/.test(m[1])){const n=m[1].replace(/(한테|에게|으로)$/,'');if(n&&n!=='전화')return n}
+  m=s.match(/^전화(를)?(걸어|해줘|해)?(.+?)(한테|에게)$/);
+  if(m&&m[3])return m[3];
+  return ''}
+function drvParseNav(raw){const s=nhNorm(raw);
+  if(/카카오내비|카카오네비/.test(s))return 'kakao';
+  if(/카카오맵|카카오지도/.test(s))return 'kakaomap';
+  if(/티맵|tmap/.test(s))return 'tmap';
+  if(/네이버지도|네이버맵/.test(s))return 'naver';
+  if(/구글지도|구글맵/.test(s))return 'gmap';
+  if(/^(내비|네비|내비게이션|네비게이션)(열어|켜|켜줘|실행|틀어)?$/.test(s)||/^(내비열어|네비열어|길안내|길안내열어)$/.test(s))return '';
+  return null}
+
+
 function nhReset(){clearTimeout(NH.aT);nhCardOff(false);nhWxOff(false);nhSmxOff(false);nhPwrOff(false);nhListenStop();if(NH.stars||NHST.classList.contains('on')){NH.stars=false;NHST.classList.remove('on');NHST.style.opacity=0;NHUI.style.opacity=1;NHUI.style.pointerEvents=''}NHQ.blur();if(NH.q||NHQ.value)nhSetQ('');if(nhOn())nhSug()}
-function nhBack(){if(NHCARD){nhCardOff(true);return true}if(NHWX){nhWxOff(true);return true}if(NHSM){nhSmxOff(true);return true}if(NHPWR){nhPwrOff(true);return true}if(NH.stars){nhStarsClose();return true}if(NH.listen){nhListenStop();return true}if(NH.q||document.activeElement===NHQ){nhClear(true);return true}return false}
+function nhBack(){if(typeof drvOn==='function'&&drvOn()){drvOff();return true}if(NHCARD){nhCardOff(true);return true}if(NHWX){nhWxOff(true);return true}if(NHSM){nhSmxOff(true);return true}if(NHPWR){nhPwrOff(true);return true}if(NH.stars){nhStarsClose();return true}if(NH.listen){nhListenStop();return true}if(NH.q||document.activeElement===NHQ){nhClear(true);return true}return false}
 window.addEventListener('resize',()=>setTimeout(nhPlace,30));
 {const oi=window.NV_onInsets;window.NV_onInsets=()=>{try{oi&&oi()}catch(_){}nhPlace()}}
 {const orz=window.NV_onResume;window.NV_onResume=()=>{try{orz&&orz()}catch(_){}NH.paused=false;SMX.hid={};SMX.items=null;setTimeout(()=>{try{smxIdle(true)}catch(_){}},500);try{if(NH.pendPwr){setTimeout(async()=>{try{if(!S.pwr){NH.pendPwr=false;return}const t0=Date.now();while(!pwrEnabled()&&Date.now()-t0<2400)await pwrSleep(250);NH.pendPwr=false;if(pwrEnabled())await nhPwrDo({kind:'menu',label:'전원 메뉴 열기'})}catch(_){NH.pendPwr=false}},300)}}catch(_){};try{if(NH.pend){const c=NH.pend;NH.pend=null;setTimeout(()=>{try{nhCtlDo(c,true)}catch(_){}},450)}}catch(_){}if(nhOn()){if(NH.hold||NH.speechUi){NH.hold=false}else nhReset();NH.still=nhStill();nhDrift();nhPlace()}}}
 setInterval(()=>{if(nhOn()&&!document.hidden&&!NH.q)nhSug()},60000);
 nhApply();
 setTimeout(()=>{try{smxIdle(true)}catch(_){}},1500);
-window.NV_onSms=()=>{SMX.items=null;MONEY.at=0;try{smxIdle(true)}catch(_){}};
+window.NV_onSms=()=>{SMX.items=null;MONEY.at=0;try{smxIdle(true)}catch(_){};try{if(typeof drvOnSmsPing==='function')drvOnSmsPing()}catch(_){}};
 // v47: 음력 기념일 알림 목록을 켤 때마다 다시 계산해 앱에 넘김(해가 바뀌어도 800일 앞까지 채워 둠(최대 80건)) · 알림 권한 답이 오면 한 번 더
 setTimeout(()=>{try{calSync()}catch(_){}},2500);
 window.NV_onNotiPerm=r=>{try{calSync()}catch(_){}if(r==='no')toast('알림이 꺼져 있어요 · 홈 카드로만 알려 드려요')};
@@ -5221,6 +5401,7 @@ window.__nv.nh={on:nhOn,set:nhSet,q:v=>nhSetQ(v),tiles:()=>NH.tiles.map(x=>x.k==
   wx:q=>{const c=nhWx(q);return c?{id:c.id,ask:c.ask||'',auto:!!c.auto,label:c.label}:null},
   web:q=>{const c=nhWeb(q);return c?{engine:c.engine,q:c.q,auto:!!c.auto,label:c.label}:null},
   wxLine:wxLineS,wxDir:wxDir,
+  drive:{parse:q=>nhDrive(q),on:()=>drvOn(),start:()=>drvStart(),off:drvOff,heard:(q,c)=>drvHeard(q,c),heardAuto:c=>nhHeard(c,true),setOk:v=>{S.driveOk=v;try{saveS()}catch(_){}},setDraft:v=>{S.driveDraft=!!v;try{saveS()}catch(_){}},state:()=>({on:drvOn(),line:DRV.line||'',wait:DRV.wait?DRV.wait.kind:'',nav:DRV.wait,last:DRV.lastSms,draft:!!S.driveDraft,ok:!!S.driveOk}),el:()=>$('nhDrive'),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,drive:!!(r.top&&r.top.drive)}}},
   ctl:q=>{const c=nhCtl(q);return c?{id:c.id,mode:c.mode||'',val:c.val===undefined?null:c.val,arg:c.arg||'',auto:!!c.auto,panel:!!c.panel,n:c.opts?c.opts.length:0,label:c.label||''}:null},
   stem:nhStem,match:q=>{const r=nhMatch(q);return {hd:r.hd,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a.__base||x.a).pkg),sc:r.top?r.top.sc:0}},pick:c=>nhPickHeard(c),heard:c=>{nhHeard(c,false);return {q:NH.q,hd:NHRES.querySelector('.hd').textContent,tiles:window.__nv.nh.tiles()}}};
 

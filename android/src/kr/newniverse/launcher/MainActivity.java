@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
       if(Build.VERSION.SDK_INT>=33) registerReceiver(smsRx,f,SMS_PERM,null,Context.RECEIVER_EXPORTED); else registerReceiver(smsRx,f,SMS_PERM,null); }catch(Exception e){} }
   final Runnable notifPing=()->js("window.NV_onNotif&&NV_onNotif()");
   ValueCallback<Uri[]> fileCb;
-  @Override protected void onActivityResult(int req,int res,Intent data){ if(req==REQ_SPEECH){ speechResult(res,data); return; } if(widgetResult(req,res)) return; if(req==REQ_EXP||req==REQ_IMP){ bakResult(req,res,data); return; } if(req==77&&fileCb!=null){ fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)); fileCb=null; } else super.onActivityResult(req,res,data); }
+  @Override protected void onActivityResult(int req,int res,Intent data){ if(req==REQ_SPEECH){ speechResult(res,data); return; } if(widgetResult(req,res)) return; if(req==REQ_EXP||req==REQ_IMP){ bakResult(req,res,data); return; } if(req==REQ_DRIVE){ String a=pendDrive; pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',"+(res==RESULT_OK?1:0)+")"); return; } if(req==77&&fileCb!=null){ fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)); fileCb=null; } else super.onActivityResult(req,res,data); }
 
   // v21: 앱 설치·삭제·업데이트를 바로 반영 (브로드캐스트 + LauncherApps 콜백, 같은 변화가 겹치면 JS 쪽에서 한 번만 처리)
   final BroadcastReceiver pkgRx=new BroadcastReceiver(){ @Override public void onReceive(Context c,Intent i){
@@ -171,6 +171,8 @@ public class MainActivity extends Activity {
     return a.toString(); }
   // v47: 알림 권한(안드로이드 13+) — 음력 기념일을 등록할 때 한 번만 묻는다. yes / no(거절·미요청) / na(13 미만, 필요 없음)
   static final int REQ_NOTI=7047;
+  static final int REQ_DRIVE=7048;
+  volatile String pendDrive="";
   String notifPermState(){ if(Build.VERSION.SDK_INT<33) return "na"; return checkSelfPermission("android.permission.POST_NOTIFICATIONS")==PackageManager.PERMISSION_GRANTED?"yes":"no"; }
   boolean askNotif(){ if(Build.VERSION.SDK_INT<33) return true; if(checkSelfPermission("android.permission.POST_NOTIFICATIONS")==PackageManager.PERMISSION_GRANTED) return true;
     try{ requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},REQ_NOTI); }catch(Exception e){ return false; } return false; }
@@ -389,6 +391,11 @@ public class MainActivity extends Activity {
       startI(i); }
     @JavascriptInterface public void sms(String num){ String n=num==null?"":num.replaceAll("[^0-9+]",""); Intent i=new Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:"+n));
       // v37: 뉴니버스 문자가 깔려 있으면 그 앱으로 (기본 문자 앱이 아니어도) · 전화와 같은 방식
+      try{ Intent t=new Intent(i).setPackage("kr.newniverse.sms"); if(t.resolveActivity(getPackageManager())!=null) i=t; }catch(Exception e){}
+      startI(i); }
+    // v48: 답장 초안만 연다. 런처는 SEND_SMS가 없고, 보내기는 문자 앱에서.
+    @JavascriptInterface public void smsDraft(String num,String body){ String n=num==null?"":num.replaceAll("[^0-9+]",""); Intent i=new Intent(Intent.ACTION_SENDTO,Uri.parse("smsto:"+n));
+      if(body!=null&&!body.isEmpty()){ i.putExtra("sms_body",body); i.putExtra(Intent.EXTRA_TEXT,body); }
       try{ Intent t=new Intent(i).setPackage("kr.newniverse.sms"); if(t.resolveActivity(getPackageManager())!=null) i=t; }catch(Exception e){}
       startI(i); }
     @JavascriptInterface public void openContact(String id){ try{ startI(new Intent(Intent.ACTION_VIEW,Uri.withAppendedPath(android.provider.ContactsContract.Contacts.CONTENT_URI,id.replaceAll("[^0-9]","")))); }catch(Exception e){} }
@@ -748,6 +755,66 @@ public class MainActivity extends Activity {
       try{ Uri u=Uri.parse(url); String sch=u.getScheme(); if(sch==null) return false; sch=sch.toLowerCase(java.util.Locale.US);
         if(!"https".equals(sch)&&!"http".equals(sch)) return false;
         startI(new Intent(Intent.ACTION_VIEW,u)); return true; }catch(Exception e){ return false; } }
+    // v48 운전 모드: 뉴니버스 전화의 상황 모드 문(ModeShortcutActivity)을 startActivityForResult로 연다.
+    // getCallingPackage()로 같은 서명만 받도록 전화 앱이 이미 막아 두었음. NEW_TASK를 붙이면 호출 패키지가 비어 거부됨.
+    boolean pkgOn(String pkg){ try{ getPackageManager().getPackageInfo(pkg,0); return true; }catch(Exception e){ return false; } }
+    @JavascriptInterface public String driveMode(final String on){
+      final String a=("1".equals(on)||"on".equals(on)||"true".equals(on))?"on":"off";
+      if(!pkgOn("kr.newniverse.phone")) return "nophone";
+      ui.post(()->{
+        try{
+          Intent i=new Intent("on".equals(a)?"kr.newniverse.phone.MODE_ON":"kr.newniverse.phone.MODE_OFF");
+          i.setClassName("kr.newniverse.phone","kr.newniverse.phone.ModeShortcutActivity");
+          i.putExtra("mode","drive");
+          if("on".equals(a)) i.putExtra("say","운전 중");
+          pendDrive=a;
+          startActivityForResult(i,REQ_DRIVE);
+        }catch(Exception e){ pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',0)"); }
+      });
+      return "wait";
+    }
+    @JavascriptInterface public String driveState(){
+      JSONObject o=new JSONObject(); JSONArray nav=new JSONArray();
+      try{
+        o.put("phone",pkgOn("kr.newniverse.phone"));
+        o.put("sms",pkgOn("kr.newniverse.sms"));
+        o.put("notif",notifGranted());
+        o.put("contacts",checkSelfPermission(android.Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_GRANTED);
+        String[][] N={{"kakao","com.kakao.navi"},{"kakaomap","net.daum.android.map"},{"tmap","com.skt.tmap.ku"},{"tmap","com.skt.tmap"},{"naver","com.nhn.android.nmap"},{"gmap","com.google.android.apps.maps"}};
+        java.util.Set<String> seen=new java.util.HashSet<>();
+        for(String[] x:N){ if(pkgOn(x[1])&&seen.add(x[0])) nav.put(x[0]); }
+        o.put("nav",nav);
+        boolean music=false;
+        try{ Intent mi=new Intent(Intent.ACTION_MAIN); mi.addCategory(Intent.CATEGORY_APP_MUSIC); music=getPackageManager().resolveActivity(mi,PackageManager.MATCH_DEFAULT_ONLY)!=null; }catch(Exception e){}
+        if(!music){ String[] mp={"com.sec.android.app.music","com.samsung.android.app.music.chn","com.spotify.music","com.iloen.melon","com.google.android.apps.youtube.music"}; for(String p:mp) if(pkgOn(p)){ music=true; break; } }
+        o.put("music",music);
+      }catch(Exception e){}
+      return o.toString();
+    }
+    @JavascriptInterface public String driveMsgs(){ return NotifService.msgPeek(); }
+    @JavascriptInterface public String driveOpenNav(String which){
+      String w=which==null?"":which.trim().toLowerCase(java.util.Locale.US);
+      String[][] N={{"kakao","com.kakao.navi"},{"kakaomap","net.daum.android.map"},{"tmap","com.skt.tmap.ku"},{"tmap","com.skt.tmap"},{"naver","com.nhn.android.nmap"},{"gmap","com.google.android.apps.maps"}};
+      try{
+        for(String[] x:N){
+          if(!pkgOn(x[1])) continue;
+          if(w.length()>0 && !w.equals(x[0]) && !("map".equals(w)&&("kakaomap".equals(x[0])||"gmap".equals(x[0])||"naver".equals(x[0])))) continue;
+          Intent i=getPackageManager().getLaunchIntentForPackage(x[1]);
+          if(i==null){ i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_LAUNCHER); i.setPackage(x[1]); }
+          startI(i); return x[0];
+        }
+      }catch(Exception e){}
+      return "none";
+    }
+    @JavascriptInterface public String driveOpenMusic(){
+      try{
+        Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_APP_MUSIC);
+        if(i.resolveActivity(getPackageManager())!=null){ startI(i); return "ok"; }
+        String[] mp={"com.sec.android.app.music","com.samsung.android.app.music.chn","com.spotify.music","com.iloen.melon","com.google.android.apps.youtube.music"};
+        for(String p:mp){ if(!pkgOn(p)) continue; Intent j=getPackageManager().getLaunchIntentForPackage(p); if(j!=null){ startI(j); return "ok"; } }
+      }catch(Exception e){}
+      return "none";
+    }
     @JavascriptInterface public boolean isDefaultHome(){ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME); ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY); return r!=null&&r.activityInfo!=null&&getPackageName().equals(r.activityInfo.packageName); }
   }
 }

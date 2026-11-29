@@ -42,6 +42,13 @@
     <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="geo"/></intent>
+    <package android:name="com.kakao.navi"/>
+    <package android:name="net.daum.android.map"/>
+    <package android:name="com.skt.tmap.ku"/>
+    <package android:name="com.skt.tmap"/>
+    <package android:name="com.nhn.android.nmap"/>
+    <package android:name="com.google.android.apps.maps"/>
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.APP_MUSIC"/></intent>
   </queries>
   <application android:label="뉴니버스" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
       android:hardwareAccelerated="true" android:usesCleartextTraffic="false" android:supportsRtl="true">

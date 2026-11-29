@@ -37,4 +37,37 @@ public class NotifService extends NotificationListenerService {
         JSONObject o=new JSONObject(); o.put("key",s.getKey()); o.put("t",cut(t,40)); o.put("x",cut(x,90)); o.put("at",s.getPostTime()); a.put(o); }
     }catch(Exception e){} return a.toString(); }
   static StatusBarNotification byKey(String key){ for(StatusBarNotification s:act()) if(s.getKey().equals(key)) return s; return null; }
+
+  /** v48 운전 모드: 문자·카카오톡 알림만 골라 읽기(저장·전송 없음). READ_SMS 없음. */
+  static boolean isMsg(StatusBarNotification s){
+    if(!counts(s)) return false;
+    Notification n=s.getNotification();
+    if(n!=null && Notification.CATEGORY_MESSAGE.equals(n.category)) return true;
+    String p=s.getPackageName();
+    return "kr.newniverse.sms".equals(p)||"com.samsung.android.messaging".equals(p)
+      ||"com.android.mms".equals(p)||"com.google.android.apps.messaging".equals(p)
+      ||"com.android.messaging".equals(p)||"com.kakao.talk".equals(p);
+  }
+  static String msgPeek(){
+    JSONArray a=new JSONArray();
+    try{
+      java.util.List<StatusBarNotification> L=new java.util.ArrayList<>();
+      for(StatusBarNotification s:act()) if(isMsg(s)) L.add(s);
+      java.util.Collections.sort(L,(x,y)->Long.compare(y.getPostTime(),x.getPostTime()));
+      java.util.Set<String> seen=new java.util.HashSet<>();
+      for(int k=0;k<L.size()&&a.length()<8;k++){
+        StatusBarNotification s=L.get(k);
+        android.os.Bundle e=s.getNotification().extras;
+        CharSequence t=e.getCharSequence(Notification.EXTRA_TITLE), x=e.getCharSequence(Notification.EXTRA_BIG_TEXT);
+        if(x==null) x=e.getCharSequence(Notification.EXTRA_TEXT);
+        String who=cut(t,40), text=cut(x,140);
+        if(who.isEmpty()&&text.isEmpty()) continue;
+        String key=s.getKey(); if(!seen.add(key)) continue;
+        JSONObject o=new JSONObject();
+        o.put("key",key); o.put("pkg",s.getPackageName()); o.put("who",who); o.put("text",text); o.put("at",s.getPostTime());
+        a.put(o);
+      }
+    }catch(Exception e){}
+    return a.toString();
+  }
 }
