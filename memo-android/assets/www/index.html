@@ -79,6 +79,10 @@ p.sb{font-size:14.5px;color:var(--sub);text-align:center;line-height:1.5;max-wid
 .head{display:flex;align-items:center;padding:8px 8px 4px 8px;gap:4px}
 .head h1{flex:1;font-size:24px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:8px}
 .head h1 small{font-size:13px;font-weight:600;color:var(--a1)}
+.head.set-head{align-items:flex-start}
+.head .htitle{flex:1;min-width:0;padding-top:6px}
+.head .htitle h1{flex:none}
+.sver{font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:-.2px;margin-top:2px;margin-bottom:4px;line-height:1.35}
 .sbox{margin:6px 14px 10px;border-radius:18px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;height:46px}
 .sbox>span{flex:none;display:flex;color:var(--sub)}.sbox>span .i{width:18px;height:18px}
 .sbox input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:15.5px}
@@ -197,7 +201,7 @@ mark{background:rgba(111,211,255,.25);color:#fff;border-radius:4px;padding:0 1px
  </section>
 
  <section id="set" class="view" hidden>
-  <div class="head"><button class="icb" id="sBack" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h1>설정</h1></div>
+  <div class="head set-head"><button class="icb" id="sBack" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><div class="htitle"><h1>설정</h1><div class="sver" id="sVer"></div></div></div>
   <div class="scroll"><div class="body" id="sBody"></div></div>
  </section>
  <div id="toast"></div>
@@ -553,6 +557,7 @@ $('nPlay').onclick=function(){
 function row(title,sub,right){ var r=el('div','srow'); r.innerHTML='<div class="l"><b>'+esc(title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'; if(right) r.appendChild(right); return r; }
 function toggle(key,val){ var s=el('button','sw'+(val?' on':'')); s.setAttribute('role','switch'); s.setAttribute('aria-checked',val?'true':'false'); s.onclick=function(){ val=!val; call('setSetting',key,String(val)); s.className='sw'+(val?' on':''); s.setAttribute('aria-checked',val?'true':'false'); }; return s; }
 function loadSettings(){
+  var ver=$('sVer'); if(ver) ver.textContent='뉴니버스 빠른 메모 · 버전 '+(call('version')||'');
   var r=J(call('settings')), host=$('sBody'); host.innerHTML='';
   if(r.locked){ lockedView(host); return; }
   var st=J(call('status'));
@@ -598,7 +603,6 @@ function loadSettings(){
   host.appendChild(el('div','sec','측면 버튼으로 열기'));
   var gd=el('div','guide glass set','<b>설정 › 유용한 기능 › 측면 버튼 › 두 번 누르기</b>를 켜고 <b>앱 열기</b> 옆 톱니바퀴에서 <b>뉴니버스 빠른 메모</b>를 고르세요. (폰·버전에 따라 이름이 조금 다를 수 있어요)');
   host.appendChild(gd);
-  host.appendChild(el('div','cd','뉴니버스 빠른 메모 · 버전 '+(call('version')||'')));
 }
 function btn(t,fn){ var b=el('button','btn',esc(t)); b.onclick=fn; return b; }
 
