@@ -128,7 +128,7 @@ public class MainActivity extends Activity {
       c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS); }
   }
   @Override public void onWindowFocusChanged(boolean h){ super.onWindowFocusChanged(h); if(h) applyBars(); }
-  @Override protected void onResume(){ super.onResume(); applyBars(); js("window.NV_onResume&&NV_onResume()"); }
+  @Override protected void onResume(){ super.onResume(); applyBars(); try{ if(nvTts!=null) nvTts.onHostResume(); }catch(Exception e){} js("window.NV_onResume&&NV_onResume()"); }
   @Override protected void onPause(){ super.onPause(); speechCancel(); js("window.NV_onPause&&NV_onPause()"); }
   static final int REQ_LOC=7301;
   static final int REQ_EXP=7302, REQ_IMP=7303, REQ_CON=7304, REQ_MIC=7305, REQ_SPEECH=7306;
@@ -741,6 +741,8 @@ public class MainActivity extends Activity {
       return nvTts.speak(text,force); }
     @JavascriptInterface public void ttsStop(){ if(nvTts!=null) nvTts.stop(); }
     @JavascriptInterface public String ttsState(){ return nvTts==null?"fail":nvTts.state(); }
+    @JavascriptInterface public boolean ttsOpenSettings(){
+      try{ return NvTts.openSettings(MainActivity.this); }catch(Exception e){ return false; } }
     // 기본 브라우저로 http(s)만 연다 (검색 결과)
     @JavascriptInterface public boolean openUrl(String url){
       try{ Uri u=Uri.parse(url); String sch=u.getScheme(); if(sch==null) return false; sch=sch.toLowerCase(java.util.Locale.US);

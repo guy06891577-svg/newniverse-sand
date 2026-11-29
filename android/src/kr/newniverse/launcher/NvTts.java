@@ -1,16 +1,30 @@
 package kr.newniverse.launcher;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-/** v47b: 한국어 TTS. 엔진 초기화·언어·오디오 포커스를 한곳에서 다루고, 실패 시 한 번만 다시 시도한다. */
+/**
+ * v47c: 한국어 TTS.
+ * 미디어 스트림(USAGE_MEDIA / STREAM_MUSIC)으로 읽는다. USAGE_ASSISTANT는
+ * 삼성(One UI)·Android 16에서 어시스턴트가 아닌 앱의 소리를 삼키는 경우가 있어 쓰지 않는다.
+ * 생성·speak는 반드시 메인 스레드. 기본 엔진이 안 되면 삼성 TTS·Google TTS 순으로 시도.
+ */
 final class NvTts {
   interface Sink {
     Context ctx();
@@ -21,11 +35,11 @@ final class NvTts {
     void setAudioAttributes(AudioAttributes a);
     int setLanguage(Locale loc);
     void setOnUtteranceProgressListener(UtteranceProgressListener l);
-    int speak(String text, int queue, android.os.Bundle params, String id);
+    int speak(String text, int queue, Bundle params, String id);
     void stop();
     void shutdown();
   }
-  interface Maker { Eng make(Context c, TextToSpeech.OnInitListener l); }
+  interface Maker { Eng make(Context c, TextToSpeech.OnInitListener l, String engine); }
 
   static final class AndroidEng implements Eng {
     final TextToSpeech t;
@@ -33,28 +47,43 @@ final class NvTts {
     public void setAudioAttributes(AudioAttributes a){ t.setAudioAttributes(a); }
     public int setLanguage(Locale loc){ return t.setLanguage(loc); }
     public void setOnUtteranceProgressListener(UtteranceProgressListener l){ t.setOnUtteranceProgressListener(l); }
-    public int speak(String text, int queue, android.os.Bundle params, String id){ return t.speak(text, queue, params, id); }
+    public int speak(String text, int queue, Bundle params, String id){ return t.speak(text, queue, params, id); }
     public void stop(){ t.stop(); }
     public void shutdown(){ t.shutdown(); }
   }
 
-  static final int MAX_TRIES=2, WAIT_MS=3500;
+  static final int WAIT_MS=3500, SPEAK_WATCH_MS=2000, RESUME_GAP_MS=350;
   final Sink sink; final Handler ui;
-  Maker maker=(c,l)->new AndroidEng(new TextToSpeech(c,l));
+  Maker maker=(c,l,engine)->{
+    TextToSpeech t=(engine==null||engine.isEmpty())?new TextToSpeech(c,l):new TextToSpeech(c,l,engine);
+    return new AndroidEng(t);
+  };
+  /** 시험이 순서를 정할 수 있음. null이면 기본 계획(기본 엔진→삼성→Google→설치된 엔진). */
+  List<String> plan;
   Eng eng;
   boolean ready, talking, failed, starting, haveFocus;
   int tries;
   String pend;
   AudioFocusRequest focusReq;
+  long resumeAt;
 
   final Runnable waitTimeout=()->{
     if(ready||failed) return;
     starting=false;
-    if(tries<MAX_TRIES) start();
+    if(hasMoreEngines()) start();
+    else finishFail();
+  };
+  final Runnable speakWatch=()->{
+    if(talking||failed) return;
+    // speak는 성공을 돌려줬지만 실제 읽기가 시작되지 않음 → 다음 엔진 또는 실패
+    if(hasMoreEngines()){ ready=false; start(); }
     else finishFail();
   };
 
   NvTts(Sink sink, Handler ui){ this.sink=sink; this.ui=ui; }
+
+  boolean onMain(){ return Looper.myLooper()==Looper.getMainLooper(); }
+  void runMain(Runnable r){ if(onMain()) r.run(); else ui.post(r); }
 
   boolean muted(){
     try{
@@ -66,6 +95,13 @@ final class NvTts {
       if(nm!=null && nm.getCurrentInterruptionFilter()>android.app.NotificationManager.INTERRUPTION_FILTER_ALL) return true;
     }catch(Exception e){}
     return false;
+  }
+
+  boolean mediaSilent(){
+    try{
+      AudioManager am=(AudioManager)sink.ctx().getSystemService(Context.AUDIO_SERVICE);
+      return am!=null && am.getStreamVolume(AudioManager.STREAM_MUSIC)<=0;
+    }catch(Exception e){ return false; }
   }
 
   String state(){
@@ -80,27 +116,28 @@ final class NvTts {
     final String t=text==null?"":text.trim();
     if(t.isEmpty()) return "fail";
     if(!"1".equals(force) && muted()) return "mute";
-    if(failed && tries>=MAX_TRIES) return "fail";
+    if(failed && !starting){ tries=0; plan=null; failed=false; ready=false; } // 스피커 단추·다시 묻기
     if(ready && eng!=null){
       pend=null;
-      ui.post(()->doSpeak(t));
-      return "ok";
+      runMain(()->doSpeak(t));
+      return mediaSilent()?"vol0":"ok";
     }
     pend=t;
-    start();
-    if(failed) return "fail";
+    failed=false;
+    runMain(this::start);
+    if(failed && !hasMoreEngines()) return "fail";
     if(ready && eng!=null){
-      // start()가 동기로 준비된 경우(시험)
       pend=null;
-      ui.post(()->doSpeak(t));
-      return "ok";
+      runMain(()->doSpeak(t));
+      return mediaSilent()?"vol0":"ok";
     }
     return "wait";
   }
 
   void stop(){
     pend=null;
-    ui.post(()->{
+    runMain(()->{
+      ui.removeCallbacks(speakWatch);
       try{ if(eng!=null) eng.stop(); }catch(Exception e){}
       talking=false;
       dropFocus();
@@ -108,19 +145,25 @@ final class NvTts {
     });
   }
 
+  void onHostResume(){ resumeAt=SystemClock.uptimeMillis(); }
+
   void start(){
+    if(!onMain()){ ui.post(this::start); return; }
     if(ready && eng!=null) return;
     if(starting && eng!=null) return;
-    if(failed && tries>=MAX_TRIES) return;
+    if(failed && !hasMoreEngines()) return;
+    if(plan==null) plan=defaultPlan();
+    if(tries>=plan.size()){ finishFail(); return; }
     starting=true;
+    String engine=plan.get(tries);
     tries++;
-    shutdownQuiet(false);
+    shutdownQuiet();
     ready=false;
     try{
-      eng=maker.make(sink.ctx(), this::onInit);
+      eng=maker.make(sink.ctx(), this::onInit, engine);
     }catch(Exception e){
       eng=null; starting=false;
-      if(tries<MAX_TRIES) ui.post(this::start);
+      if(hasMoreEngines()) ui.post(this::start);
       else finishFail();
       return;
     }
@@ -132,7 +175,7 @@ final class NvTts {
     ui.post(()->{
       starting=false;
       if(st!=TextToSpeech.SUCCESS || eng==null){
-        if(tries<MAX_TRIES) start();
+        if(hasMoreEngines()) start();
         else finishFail();
         return;
       }
@@ -141,26 +184,53 @@ final class NvTts {
         if(attrs!=null) eng.setAudioAttributes(attrs);
       }catch(Exception e){}
       int lang=TextToSpeech.LANG_NOT_SUPPORTED;
-      try{ lang=eng.setLanguage(Locale.KOREAN); }catch(Exception e){}
+      try{ lang=eng.setLanguage(new Locale("ko","KR")); }catch(Exception e){}
+      if(badLang(lang)){
+        try{ lang=eng.setLanguage(Locale.KOREAN); }catch(Exception e){}
+      }
       if(badLang(lang)){
         try{ lang=eng.setLanguage(Locale.KOREA); }catch(Exception e){}
       }
       if(badLang(lang)){
-        if(tries<MAX_TRIES) start();
+        if(hasMoreEngines()) start();
         else finishFail();
         return;
       }
       try{
         eng.setOnUtteranceProgressListener(new UtteranceProgressListener(){
-          @Override public void onStart(String id){ talking=true; sink.onTts("start"); }
-          @Override public void onDone(String id){ talking=false; dropFocus(); sink.onTts("done"); }
-          @Override public void onError(String id){ talking=false; dropFocus(); sink.onTts("error"); }
+          @Override public void onStart(String id){ ui.post(()->{ talking=true; ui.removeCallbacks(speakWatch); sink.onTts("start"); }); }
+          @Override public void onDone(String id){ ui.post(()->{ talking=false; dropFocus(); sink.onTts("done"); }); }
+          @Override public void onError(String id){ ui.post(()->{ talking=false; dropFocus(); sink.onTts("error"); }); }
         });
       }catch(Exception e){}
       ready=true; failed=false;
       ui.removeCallbacks(waitTimeout);
       if(pend!=null){ String p=pend; pend=null; doSpeak(p); }
     });
+  }
+
+  boolean hasMoreEngines(){
+    if(plan==null) plan=defaultPlan();
+    return tries<plan.size();
+  }
+
+  List<String> defaultPlan(){
+    List<String> L=new ArrayList<>();
+    L.add(null); // 사용자 기본 엔진
+    try{
+      String def=Settings.Secure.getString(sink.ctx().getContentResolver(),"tts_default_synth");
+      if(def!=null && !def.isEmpty() && !L.contains(def)) L.add(def);
+    }catch(Exception e){}
+    for(String p:new String[]{"com.samsung.SMT","com.google.android.tts"}) if(!L.contains(p)) L.add(p);
+    try{
+      Intent qi=new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+      for(ResolveInfo ri:sink.ctx().getPackageManager().queryIntentServices(qi, PackageManager.MATCH_DEFAULT_ONLY)){
+        if(ri.serviceInfo==null) continue;
+        String p=ri.serviceInfo.packageName;
+        if(p!=null && !p.isEmpty() && !L.contains(p)) L.add(p);
+      }
+    }catch(Exception e){}
+    return L;
   }
 
   static boolean badLang(int lang){
@@ -170,8 +240,9 @@ final class NvTts {
   static AudioAttributes attrs(){
     try{
       return new AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+        .setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .setLegacyStreamType(AudioManager.STREAM_MUSIC)
         .build();
     }catch(Exception e){ return null; }
   }
@@ -179,17 +250,35 @@ final class NvTts {
   void finishFail(){
     ready=false; failed=true; starting=false;
     ui.removeCallbacks(waitTimeout);
+    ui.removeCallbacks(speakWatch);
     pend=null;
-    shutdownQuiet(false);
+    shutdownQuiet();
     sink.onTts("error");
   }
 
   void doSpeak(String t){
+    if(!onMain()){ ui.post(()->doSpeak(t)); return; }
     if(eng==null || !ready) return;
+    long gap=SystemClock.uptimeMillis()-resumeAt;
+    if(resumeAt>0 && gap>=0 && gap<RESUME_GAP_MS){
+      ui.postDelayed(()->doSpeakNow(t), RESUME_GAP_MS-gap);
+      return;
+    }
+    doSpeakNow(t);
+  }
+
+  void doSpeakNow(String t){
+    if(eng==null || !ready) return;
+    if(mediaSilent()) sink.onTts("vol0");
     takeFocus();
     try{
-      int r=eng.speak(t, TextToSpeech.QUEUE_FLUSH, null, "nv");
-      if(r!=TextToSpeech.SUCCESS){ dropFocus(); sink.onTts("error"); }
+      Bundle b=new Bundle();
+      b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+      b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
+      int r=eng.speak(t, TextToSpeech.QUEUE_FLUSH, b, "nv");
+      if(r!=TextToSpeech.SUCCESS){ dropFocus(); sink.onTts("error"); return; }
+      ui.removeCallbacks(speakWatch);
+      ui.postDelayed(speakWatch, SPEAK_WATCH_MS);
     }catch(Exception e){ dropFocus(); sink.onTts("error"); }
   }
 
@@ -224,17 +313,36 @@ final class NvTts {
     haveFocus=false; focusReq=null;
   }
 
-  void shutdownQuiet(boolean keepTries){
+  void shutdownQuiet(){
     dropFocus();
+    ui.removeCallbacks(speakWatch);
     Eng old=eng; eng=null; ready=false; talking=false;
     if(old!=null) try{ old.stop(); old.shutdown(); }catch(Exception e){}
-    if(!keepTries){ /* tries는 재시도 횟수라 여기서 건드리지 않음 */ }
   }
 
   void destroy(){
     pend=null;
     ui.removeCallbacks(waitTimeout);
+    ui.removeCallbacks(speakWatch);
     starting=false;
-    shutdownQuiet(false);
+    shutdownQuiet();
+  }
+
+  /** 텍스트 음성 변환 설정 화면. 못 열면 접근성 설정으로. */
+  static boolean openSettings(Context c){
+    if(c==null) return false;
+    Intent[] list=new Intent[]{
+      new Intent("com.android.settings.TTS_SETTINGS"),
+      new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+      new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+    };
+    for(Intent i:list){
+      try{
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if(i.resolveActivity(c.getPackageManager())==null && !("com.android.settings.TTS_SETTINGS".equals(i.getAction()))) continue;
+        c.startActivity(i); return true;
+      }catch(Exception e){}
+    }
+    return false;
   }
 }
