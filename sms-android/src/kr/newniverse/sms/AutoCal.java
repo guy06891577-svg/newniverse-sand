@@ -310,4 +310,69 @@ final class AutoCal {
   static CalLogic.Entry get(Intent i,String p){ if(!i.hasExtra(p+"id")) return null; CalLogic.Entry e=new CalLogic.Entry();
     e.id=i.getLongExtra(p+"id",0); e.sender=nz(i.getStringExtra(p+"s")); e.org=nz(i.getStringExtra(p+"o")); e.title=nz(i.getStringExtra(p+"t")); e.start=i.getLongExtra(p+"st",0); e.allDay=i.getBooleanExtra(p+"ad",false); return e; }
   static String nz(String s){ return s==null?"":s; }
+
+  // ---------- v12: 대화방 말풍선 아래 일정 카드 ----------
+  /** 설정에서 명시적으로 끈 경우에만 대화 카드를 숨김. 권한이 아직 없어도 카드는 보여 줌 */
+  static boolean showConvCards(Context c){ return MsgCal.showCards(on(c),asked(c)); }
+  static java.util.Set<String> msgNoSet(Context c){
+    java.util.Set<String> s=new java.util.HashSet<>();
+    try{ org.json.JSONArray a=new org.json.JSONArray(c.getSharedPreferences(PREF,Context.MODE_PRIVATE).getString("msg_no","[]"));
+      for(int i=0;i<a.length();i++){ String k=a.optString(i,""); if(!k.isEmpty()) s.add(k); } }catch(Throwable e){}
+    return s;
+  }
+  static void msgNoAdd(Context c,String key){
+    if(key==null||key.isEmpty()) return;
+    try{ java.util.Set<String> s=msgNoSet(c); s.add(key); org.json.JSONArray a=new org.json.JSONArray();
+      int n=0; for(String k:s){ a.put(k); if(++n>=100) break; }
+      c.getSharedPreferences(PREF,Context.MODE_PRIVATE).edit().putString("msg_no",a.toString()).apply();
+    }catch(Throwable e){}
+  }
+  static boolean alreadyAdded(Context c,ApptParser.R r,String addr){
+    try{ return MsgCal.already(new CalStore(c).load(),r,addr); }catch(Throwable e){ return false; }
+  }
+  /** key: s123 / m123. add=true 넣기, false 아니요. 돌려줌: ok · dup · perm · fail · no · none */
+  static String msgAct(Context c,String key,boolean add){
+    try{
+      if(key==null||key.isEmpty()) return "none";
+      if(!add){ msgNoAdd(c,key); SmsDiag.cal(c,"ask>no","declined"); return "no"; }
+      if(!perm(c)) return "perm";
+      String[] m=loadKey(c,key); if(m==null) return "none";
+      String addr=m[0], body=m[1]; long at=0; try{ at=Long.parseLong(m[2]); }catch(Exception e){ at=System.currentTimeMillis(); }
+      ApptParser.R r=ApptParser.parse(body,at,contactName(c,addr),addr);
+      if(r==null) return "none";
+      if(!CalStore.hasProvider(c)){ warnNoCalendar(c,true); SmsDiag.cal(c,"ask>fail","nocalapp"); return "fail"; }
+      if(!on(c)) setOn(c,true); // 대화에서 넣기를 누르면 자동 넣기도 켬(권한은 이미 있음)
+      CalStore st=new CalStore(c); CalLogic.Out o=CalLogic.apply(st,r,addr,true);
+      if("fail".equals(o.op)){ SmsDiag.cal(c,"ask>fail","insert"+(st.err.isEmpty()?"":":"+st.err)); return "fail"; }
+      SmsDiag.cal(c,"ask>ok","dup".equals(o.op)?"dup":""); String res="dup".equals(o.op)?"dup":"ok";
+      if(!CalStore.hasViewer(c)&&"ok".equals(res)) warnNoCalendar(c,false);
+      return res;
+    }catch(Throwable e){ return "fail"; }
+  }
+  /** {addr, body, dateMs} 또는 null */
+  static String[] loadKey(Context c,String key){
+    if(key==null||key.length()<2) return null;
+    char kind=key.charAt(0); long id; try{ id=Long.parseLong(key.substring(1)); }catch(Exception e){ return null; }
+    android.content.ContentResolver cr=c.getContentResolver();
+    try{
+      if(kind=='s'){
+        try(android.database.Cursor q=cr.query(android.net.Uri.parse("content://sms"),new String[]{"address","body","date","type"},"_id=?",new String[]{String.valueOf(id)},null)){
+          if(q!=null&&q.moveToFirst()) return new String[]{nz(q.getString(0)),nz(q.getString(1)),String.valueOf(q.getLong(2))};
+        }
+      }else if(kind=='m'){
+        String addr=""; long date=0;
+        try(android.database.Cursor q=cr.query(android.net.Uri.parse("content://mms/"+id),new String[]{"date","msg_box"},null,null,null)){
+          if(q==null||!q.moveToFirst()) return null;
+          date=MmsLogic.msFromMmsDate(q.getLong(0));
+        }
+        addr=MmsInbox.from(cr,id,1);
+        StringBuilder sb=new StringBuilder();
+        try(android.database.Cursor p=cr.query(android.net.Uri.parse("content://mms/part"),new String[]{"ct","text"},"mid=?",new String[]{String.valueOf(id)},"seq ASC")){
+          while(p!=null&&p.moveToNext()){ if("text/plain".equalsIgnoreCase(nz(p.getString(0)))){ String t=p.getString(1); if(t!=null&&!t.isEmpty()){ if(sb.length()>0) sb.append('\n'); sb.append(t);} } }
+        }
+        return new String[]{addr,sb.toString(),String.valueOf(date)};
+      }
+    }catch(Throwable e){}
+    return null;
+  }
 }

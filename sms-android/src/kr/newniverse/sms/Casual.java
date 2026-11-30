@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.regex.*;
 
 /**
- * v9: 사람끼리 주고받는 짧은 약속 문자(순수 자바). 예: ‘다음주 목요일 2시에 안동대학교서 봐’ → 12월 3일(목) 오후 2시 · 안동대학교.
+ * v9: 사람끼리 주고받는 짧은 약속 문자(순수 자바). v12: 예약·진료·검진·내원, 시각이 있는 병원·치과 이름도 약속 말로 봄. 예: ‘다음주 목요일 2시에 안동대학교서 봐’ → 12월 3일(목) 오후 2시 · 안동대학교.
  * 규칙(사용자 승인):
  *  날짜  오늘=0 · 내일/낼=+1 · 모레=+2 · 글피=+3.
  *        요일만(목요일·목요·목요일날·목요일에·목욕) = 다가오는 그 요일. 오늘은 시각이 아직 남았을 때만(시각이 없으면 다음 주).
@@ -29,7 +29,10 @@ final class Casual {
   static final String[] KNUM={"열두","열한","열","아홉","여덟","일곱","여섯","다섯","네","세","두","한"};
   static final int[] KVAL={12,11,10,9,8,7,6,5,4,3,2,1};
   static final Pattern TIME=Pattern.compile("(?:(오전|오후|아침|점심|저녁|밤|새벽|낮)\\s*)?(?:(?<!\\d)(\\d{1,2})\\s*:\\s*(\\d{2})|((?<!\\d)\\d{1,2}|(?:(?<=오전|오후|아침|점심|저녁|새벽|밤|낮)|(?<![가-힣]))(?:열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한))\\s*시(?![간청장작험계골])\\s*(?:(\\d{1,2})\\s*분|(반))?)");
-  static final Pattern CUE=Pattern.compile("봐|보자|만나|약속|모임|미팅");
+  static final Pattern CUE=Pattern.compile("봐|보자|만나|약속|모임|미팅|예약|진료|검진|내원");
+  // 병원·치과 이름(제일치과, 치과). 시각이 있으면 약속 말로 봄
+  static final Pattern HOSP_NAME=Pattern.compile("(?:[가-힣A-Za-z0-9]{1,12})?(?:"+ApptParser.HOSP+")");
+  static String hospName(String s){ if(s==null) return ""; Matcher m=HOSP_NAME.matcher(s); String best=""; while(m.find()){ String g=m.group(); if(g.length()>best.length()) best=g; } return best; }
   // 지난 일 · 부정
   static final Pattern NEG=Pattern.compile("봤|만났|모였|못\\s*(?:봐|보|만나|가|와|갈|올)|안\\s*(?:돼|되|봐|보|만나|가|와)|않|취소|말자|미루자|미뤄|연기|불가");
   // 장소: 이름 + (앞에서|앞|에서|서) + (약속 말). 이름은 띄어쓴 두 낱말까지
@@ -67,13 +70,15 @@ final class Casual {
     if(day==null){ if(VAGUE.matcher(s).find()){ out.why="casual-vague"; return out; } return null; }
     if(s.length()>MAXLEN){ out.why="casual-long"; return out; }
     if(NEG.matcher(s).find()){ out.why="casual-negated"; return out; }
-    if(!CUE.matcher(s).find()){ out.why=TIME.matcher(s).find()?"casual-no-cue":"casual-no-day"; return out; } // 시각도 없으면 평범한 대화(‘오늘 뭐해?’)로 봄
+    boolean cue=CUE.matcher(s).find(); boolean hosp=!hospName(s).isEmpty();
+    if(!cue&&!hosp){ out.why=TIME.matcher(s).find()?"casual-no-cue":"casual-no-day"; return out; } // 시각도 없으면 평범한 대화(‘오늘 뭐해?’)로 봄
     // 시각: 날짜 말 뒤에서 먼저, 없으면 앞에서
     int mins=-1; Matcher t=TIME.matcher(s);
     if(numeric!=null){ if(numeric.hasTime){ Calendar q=ApptParser.cal(numeric.ms); mins=q.get(Calendar.HOUR_OF_DAY)*60+q.get(Calendar.MINUTE); } }
     else
     if(t.find(Math.max(0,dayEnd))) mins=minutes(t); else { t=TIME.matcher(s); if(t.find()) mins=minutes(t); }
     boolean ht=mins>=0;
+    if(!cue&&hosp&&!ht){ out.why="casual-no-cue"; return out; } // 병원 말만 있고 시각이 없으면 약속으로 보지 않음
     Calendar c=(Calendar)day.clone(); c.set(Calendar.HOUR_OF_DAY,0); c.set(Calendar.MINUTE,0); c.set(Calendar.SECOND,0); c.set(Calendar.MILLISECOND,0);
     if(ht){ if(mins>=24*60){ c.add(Calendar.DATE,1); mins-=24*60; } c.set(Calendar.HOUR_OF_DAY,mins/60); c.set(Calendar.MINUTE,mins%60); }
     if(bare){ // 요일만: 다가오는 그 요일. 오늘이면 시각이 아직 남았을 때만
@@ -83,6 +88,7 @@ final class Casual {
     out.when=c.getTimeInMillis(); out.hasTime=ht;
     if(ht?out.when<=at:ApptParser.dayOf(out.when)<ApptParser.dayOf(at)){ out.why="casual-past"; return out; }
     out.place=place(s);
+    if(out.place.isEmpty()) out.place=hospName(s);
     return out;
   }
   static int idx(String wd){ return "월화수목금토일".indexOf(wd); } // 0=월

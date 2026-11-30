@@ -30,7 +30,8 @@ public class CalTest{
     r=ApptParser.parse("[안동병원] 1/5 14:00 예약되었습니다",AT,null);
     t("next year",r!=null&&r.when==ms(2027,1,5,14,0));
     r=ApptParser.parse("내일 3시 병원 예약했어 같이 가자",AT,"엄마");
-    t("contact no confirm word",r==null);
+    // v12: 사람끼리의 짧은 병원 약속도 읽음(언제나 ask). 예전에는 예약 확정 말이 없어 건너뜀.
+    t("contact informal hospital is casual ask",r!=null&&"casual".equals(r.src)&&r.ask&&r.trusted&&"병원".equals(r.location)&&r.hasTime);
     r=ApptParser.parse("12/3 오후 3시 예약 확인했어. 그때 보자",AT,"김철수");
     t("contact confirm",r!=null&&r.src.equals("contact")&&r.trusted&&r.org.equals("김철수")&&r.when==ms(2026,12,3,15,0));
     r=ApptParser.parse("12/3 오후 3시 예약 확인했어. 그때 보자",AT,null);

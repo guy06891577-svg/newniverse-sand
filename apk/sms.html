@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>뉴니버스 문자 v11 (시험판) 설치</title>
+<title>뉴니버스 문자 v12 (시험판) 설치</title>
 <style>body{font-family:system-ui,"Noto Sans KR",sans-serif;background:#07061a;color:#fff;margin:0;padding:22px;line-height:1.7;font-size:18px}
 h1{font-size:26px;margin:0 0 6px}h2{font-size:20px;margin:28px 0 8px;color:#9fd8ff}.sub{opacity:.72;font-size:15px}
 a.dl{display:block;text-align:center;margin:18px 0;padding:18px;border-radius:22px;background:linear-gradient(135deg,#6fd3ff,#8f6bff);color:#0a0820;font-weight:800;font-size:21px;text-decoration:none}
@@ -9,10 +9,20 @@ a.dl{display:block;text-align:center;margin:18px 0;padding:18px;border-radius:22
 ol,ul{padding-left:22px}li{margin:7px 0}b{color:#c9b8ff}
 img.shot{width:31%;border-radius:14px;margin:1%;vertical-align:top}</style></head><body>
 <img src="sms-icon-512.png" width="88" height="88" alt="" style="border-radius:22px;float:right">
-<h1>뉴니버스 문자 v11 (시험판)</h1><div class="sub">버전 11-test · 뉴니버스 고정 서명(런처·전화와 같은 서명) · 따로 까는 앱 · 인터넷 권한 없음</div>
-<a class="dl" href="newniverse-sms-v11-test.apk" download>내려받기 · 뉴니버스 문자 v11 (약 0.20MB)</a>
+<h1>뉴니버스 문자 v12 (시험판)</h1><div class="sub">버전 12-test · 뉴니버스 고정 서명(런처·전화와 같은 서명) · 따로 까는 앱 · 인터넷 권한 없음</div>
+<a class="dl" href="newniverse-sms-v12-test.apk" download>내려받기 · 뉴니버스 문자 v12 (약 0.20MB)</a>
 
 
+<h2>v12에서 고친 것 · 짧은 약속 문자 일정 카드</h2><ul>
+<li>병원 예약 안내 장문(예: 더브레인정신건강의학과)은 예전처럼 달력에 잘 들어갔어요. 그런데 <b>「내일 오후5시 치과」</b>, <b>「내일 오전 9시 30분 제일치과 예약」</b>처럼 짧게 온 문장은 일정을 읽지 못해, 대화에 일정 카드가 뜨지 않았어요.</li>
+<li>이제 <b>내일·모레</b>와 <b>오후5시</b>처럼 붙여 쓴 시각, <b>예약·진료·검진·내원</b>, <b>치과·병원</b> 이름이 있으면 사람끼리 온 짧은 약속도 읽어요. 이런 문자는 <b>저절로 넣지 않고</b> 대화 말풍선 아래에서 <b>“달력에 넣을까요?”</b> 하고 물어요. <b>넣기</b>를 누르면 뉴니버스 달력에 들어가요.</li>
+<li>이미 달력에 넣은 예약 안내는 말풍선 아래에 <b>달력에 넣었어요</b>라고 보여 줘요. 입금 합계 등 다른 기능은 그대로예요.</li></ul>
+<h2>v12 시험 방법 (실제 폰)</h2><ol>
+<li>이미 v11이 있으면 이 페이지에서 v12를 덮어 설치해요. 문자는 그대로예요.</li>
+<li>S25+에서 시험폰으로 <b>내일 오후5시 치과</b>와 <b>내일 오전 9시 30분 제일치과 예약</b>을 각각 보내 주세요.</li>
+<li>시험폰 뉴니버스 문자에서 그 대화를 열면, 말풍선 아래에 일정 카드가 보여야 해요. 날짜가 <b>내일의 실제 날짜</b>로 풀려 있어야 해요.</li>
+<li>카드를 누르거나 <b>넣기</b>를 눌러 달력에 들어가는지 확인해 주세요. 달력 권한을 한 번 물어볼 수 있어요.</li>
+<li>예전에 넣었던 병원 예약 안내 장문과, 목록 맨 위 <b>입금 합계</b> 카드도 그대로인지 봐 주세요.</li></ol>
 <h2>v11에서 새로 된 것 · 실물 농협 문자 · 종류별 합계</h2><ul>
 <li><b>대표님 실제 농협 입금 문자</b>(발신 1588-2100)를 그대로 읽어 시험했어요. 「농협 입금173,688원」 형식과 <b>「자동입금」</b>(출금으로 오인하지 않음)을 읽어요. 잔액 숫자는 입금액으로 세지 않아요.</li>
 <li>합계 카드 아래에 <b>계좌이체 / 카드 정산 / 상품권 정산</b> 종류별 금액·건수를 나눠 보여 줘요(0건인 종류는 숨겨요).</li>
@@ -120,7 +130,7 @@ img.shot{width:31%;border-radius:14px;margin:1%;vertical-align:top}</style></hea
 
 <h2>1. 설치하기</h2><ol>
 <li><b>Play 프로텍트 검사 잠시 끄기</b>: Play 스토어 → 프로필 사진 → Play 프로텍트 → 톱니바퀴 → ‘Play 프로텍트로 앱 검사’ 끄기.</li>
-<li>이 폰의 크롬에서 위 <b>내려받기</b> → 내 파일 › 다운로드 › <b>newniverse-sms-v11-test.apk</b> → (출처 허용) → <b>설치</b>(이미 이전 버전이 있으면 덮어 깔아요. 문자는 그대로예요).</li>
+<li>이 폰의 크롬에서 위 <b>내려받기</b> → 내 파일 › 다운로드 › <b>newniverse-sms-v12-test.apk</b> → (출처 허용) → <b>설치</b>(이미 이전 버전이 있으면 덮어 깔아요. 문자는 그대로예요).</li>
 <li>설치가 끝나면 <b>Play 프로텍트 검사를 다시 켜기</b>.</li></ol>
 
 <h2>2. 처음 켜기 (권한)</h2><ol>

@@ -71,6 +71,9 @@ class Bridge {
   @JavascriptInterface public String calPendAdd(String id){ try{ return AutoCal.pendAct(a.getApplicationContext(),Long.parseLong(id),true); }catch(Throwable e){ return "fail"; } }
   /** v8: 카드의 「아니요」 */
   @JavascriptInterface public String calPendNo(String id){ try{ return AutoCal.pendAct(a.getApplicationContext(),Long.parseLong(id),false); }catch(Throwable e){ return "fail"; } }
+  /** v12: 대화 말풍선 아래 카드 — 넣기 / 아니요. 본문은 저장소에서 다시 읽음 */
+  @JavascriptInterface public String calMsgAdd(String key){ try{ return AutoCal.msgAct(a.getApplicationContext(),key,true); }catch(Throwable e){ return "fail"; } }
+  @JavascriptInterface public String calMsgNo(String key){ try{ return AutoCal.msgAct(a.getApplicationContext(),key,false); }catch(Throwable e){ return "fail"; } }
   /** v8: 이 앱의 알림 설정 화면 열기(알림 권한·알림 종류가 꺼져 있을 때) */
   @JavascriptInterface public void openNotifSettings(){ a.runOnUiThread(()->{ try{ Intent i=new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,a.getPackageName()); a.startActivity(i); }catch(Exception e){ try{ a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.getPackageName()))); }catch(Exception x){} } }); }
   /** v4: 못 받은 장문 다시 받기 → 다시 시도한 개수 */
@@ -151,6 +154,19 @@ class Bridge {
       while(q!=null&&q.moveToNext()&&mms.size()<Math.min(lim,300)){ int box=q.getInt(2);
         MsgMerge.Item it=new MsgMerge.Item(true,q.getLong(0),thread,MmsLogic.msFromMmsDate(q.getLong(1)),box==1,false); it.box=box; mms.add(it); }
     }catch(Exception e){}
+    String addr="";
+    try(Cursor q=cr.query(SMS,new String[]{"address"},"thread_id=? AND type!=3",new String[]{String.valueOf(thread)},"date DESC")){
+      if(q!=null&&q.moveToFirst()) addr=nz(q.getString(0));
+    }catch(Exception e){}
+    if(addr.isEmpty()){ try{ // MMS 만 있는 대화
+        for(MsgMerge.Item it:mms){ addr=MmsInbox.from(cr,it.id,it.in?1:2); if(!addr.isEmpty()) break; }
+      }catch(Exception e){} }
+    String contact=AutoCal.contactName(a,addr);
+    long now=System.currentTimeMillis();
+    boolean show=AutoCal.showConvCards(a);
+    java.util.Set<String> no=AutoCal.msgNoSet(a);
+    java.util.List<CalLogic.Entry> added=java.util.Collections.emptyList();
+    try{ if(show) added=new CalStore(a).load(); }catch(Throwable e){}
     for(MsgMerge.Item it:MsgMerge.conversation(sms,mms,lim)){
       try{
         JSONObject j=new JSONObject();
@@ -168,10 +184,28 @@ class Bridge {
           if(!sub.isEmpty()&&!MmsLogic.isNoSubject(sub)&&!sb.toString().contains(sub.trim())) j.put("sub",sub.trim());
           j.put("body",sb.toString()); j.put("imgs",imgs);
         }
+        attachCal(j,it.in,j.optString("body"),it.date,addr,contact,now,show,no,added);
         arr.put(j);
       }catch(Exception e){}
     }
     return arr.toString();
+  }
+
+  /** 대화 카드: 권한·알림 실패와 무관하게, 받은 문자 본문을 다시 읽어 붙임. 한 통의 오류는 그 카드만 생략 */
+  void attachCal(JSONObject j,boolean incoming,String body,long at,String addr,String contact,long now,boolean show,java.util.Set<String> no,java.util.List<CalLogic.Entry> added){
+    try{
+      String key=j.optString("id");
+      boolean dismissed=no!=null&&no.contains(key);
+      ApptParser.R r=null;
+      try{ r=ApptParser.parse(body,at,contact,addr); }catch(Throwable e){ return; }
+      boolean isAdd=r!=null&&MsgCal.already(added,r,addr);
+      MsgCal.Card c=MsgCal.card(body,at,contact,addr,now,show,incoming,dismissed,isAdd);
+      if(c==null) return;
+      JSONObject o=new JSONObject();
+      o.put("state",c.state); o.put("title",c.title); o.put("label",c.label); o.put("loc",c.loc); o.put("org",c.org);
+      o.put("when",c.when); o.put("end",c.endMs); o.put("hasTime",c.hasTime);
+      j.put("cal",o);
+    }catch(Throwable e){}
   }
 
   /** MMS 사진 한 장 → 작게 줄인 data URL (화면에서만 씀) */

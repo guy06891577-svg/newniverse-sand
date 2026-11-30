@@ -252,7 +252,10 @@ final class ApptParser {
     Casual.Res c=Casual.find(n,at); if(c==null) return null;
     R r=new R(); r.kind=NEW; r.when=c.when; r.hasTime=c.hasTime; r.location=c.place; r.src="casual"; r.trusted=true; r.ask=true;
     String who=contact!=null&&!contact.trim().isEmpty()?contact.trim():Casual.last4(addr);
-    r.org=who.isEmpty()?"약속":who; r.title="약속"+(who.isEmpty()?"":" · "+who);
+    r.org=who.isEmpty()?"약속":who;
+    String hosp=Casual.hospName(c.place);
+    if(hosp!=null&&!hosp.isEmpty()&&hosp.equals(c.place)) r.title=hosp+" 예약"+(who.isEmpty()?"":" · "+who);
+    else r.title="약속"+(who.isEmpty()?"":" · "+who);
     return r;
   }
   static R parse0(String b,long at,String contact,String addr){

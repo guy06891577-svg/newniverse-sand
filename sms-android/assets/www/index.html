@@ -90,6 +90,12 @@ em{font-style:normal;color:var(--a1);font-weight:700}
 .mimg.ok{min-height:0;background:none}
 .mbad{font-size:13px;color:var(--sub)}
 .msub{display:block;font-weight:700;margin-bottom:2px}
+.mwrap{display:flex;flex-direction:column;max-width:100%}
+.mwrap.out{align-items:flex-end}
+.acard{margin:4px 0 10px;max-width:86%;padding:12px 14px;border-radius:16px;background:rgba(143,107,255,.18);font-size:13.5px;line-height:1.5;text-align:left}
+.acard b{display:block;font-size:15px;font-weight:800;margin-bottom:2px}
+.acard .arow{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.acard.done{background:rgba(255,255,255,.07)}
 #cBar{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(var(--sab) + 10px)}
 .inw{flex:1;min-width:0;border-radius:22px;padding:4px 6px 4px 14px;display:flex;flex-direction:column}
 #cIn{width:100%;background:none;border:none;outline:none;resize:none;font-size:16px;line-height:1.4;max-height:120px;padding:7px 0;display:block}
@@ -366,9 +372,16 @@ function renderMsgs(scroll){const L=$('#cList'),all=MSGS.concat(PENDING);const a
   if(m.sub)body+=`<b class="msub">${esc(m.sub)}</b>`;
   if(m.body)body+=esc(m.body);else if(!(m.imgs||[]).length&&m.mms)body+='<span class="mbad">(멀티미디어 문자)</span>';
   const meta=m.st==='fail'?`<span class="f">전송 실패</span>`:m.st==='sending'?'보내는 중':(last?hm(m.date):'');
-  h+=`<div class="m ${m.dir}${first?' g':''}${m.st!=='ok'?' '+m.st:''}" data-id="${esc(m.id)}"><div class="bb">${body}</div>${meta?`<div class="mt">${meta}</div>`:''}</div>`});
- L.innerHTML=h;loadImgs();
+  h+=`<div class="mwrap ${m.dir}"><div class="m ${m.dir}${first?' g':''}${m.st!=='ok'?' '+m.st:''}" data-id="${esc(m.id)}"><div class="bb">${body}</div>${meta?`<div class="mt">${meta}</div>`:''}</div>${calCard(m)}</div>`});
+ L.innerHTML=h;loadImgs();bindB(L);
  if(scroll||atBottom)L.scrollTop=L.scrollHeight}
+function calCard(m){try{const c=m&&m.cal;if(!c||!c.state)return '';
+  const when=c.label?String(c.label).replace(/\s*—\s*달력에 넣을까요\??$/,''):'';
+  if(c.state==='added')return `<div class="acard done"><b>${esc(c.title||'일정')}</b><div>${esc(when||'')}</div><small>달력에 넣었어요</small></div>`;
+  if(c.state!=='ask')return '';
+  const id=esc(m.id);
+  return `<div class="acard" data-b="msgadd:${id}"><b>${esc(c.title||'일정')}</b><div>${esc(c.label||'달력에 넣을까요?')}</div><div class="arow"><button class="sbtn pri" data-b="msgadd:${id}">넣기</button><button class="sbtn" data-b="msgno:${id}">아니요</button></div></div>`;
+ }catch(e){return ''}}
 function loadImgs(){$$('#cList img.mimg:not(.ok)').forEach(im=>{const p=im.dataset.p;setTimeout(()=>{const u=NV?NV.getPart(p):'';if(u){im.src=u;im.classList.add('ok');im.onload=()=>{const L=$('#cList');if(L.scrollHeight-L.scrollTop-L.clientHeight<400)L.scrollTop=L.scrollHeight}}else im.outerHTML='<span class="mbad">사진을 불러오지 못했어요</span>\n'},0)})}
 // 길게 누르기: 복사 / 실패 문자 다시 보내기
 let lpT,lpX,lpY;
@@ -461,6 +474,11 @@ function pendDo(k){const add=k.startsWith('pendadd:');const id=k.slice(add?8:7);
  if(r==='perm'){toast('달력 권한이 필요해요');NV&&NV.requestPerms&&NV.requestPerms()}
  else toast(({ok:'달력에 넣었어요',dup:'이미 달력에 있어요',no:'넣지 않을게요',none:'이미 처리된 카드예요',fail:'달력에 넣지 못했어요'})[r]||r);
  pendRender();if(cur==='set')renderSettings()}
+function msgDo(k){const add=k.startsWith('msgadd:');const id=k.slice(add?7:6);let r='fail';
+ try{r=add?(NV&&NV.calMsgAdd?NV.calMsgAdd(id):'fail'):(NV&&NV.calMsgNo?NV.calMsgNo(id):'fail')}catch(e){r='fail'}
+ if(r==='perm'){toast('달력 권한이 필요해요');if(NV&&NV.calSet)NV.calSet(true)}
+ else toast(({ok:'달력에 넣었어요',dup:'이미 달력에 있어요',no:'넣지 않을게요',none:'일정을 읽지 못했어요',fail:'달력에 넣지 못했어요'})[r]||r);
+ if(cur==='conv')loadMsgs(false);pendRender();if(cur==='set')renderSettings()}
 function act(k){menuClose();
  if(k.startsWith('mtab:')){mTab=k.slice(5);if(cur!=='money'){openMoney(mTab)}else moneyView();return}
  if(k==='money'){openMoney('today');return}
@@ -472,6 +490,7 @@ function act(k){menuClose();
  else if(k==='rolewarn')roleWarn();
  else if(k==='calreread')rereadStart();
  else if(k.startsWith('pendadd:')||k.startsWith('pendno:'))pendDo(k);
+ else if(k.startsWith('msgadd:')||k.startsWith('msgno:'))msgDo(k);
  else if(k==='notifset'){NV&&NV.openNotifSettings&&NV.openNotifSettings()}
  else if(k==='mmsretry'){const n=NV&&NV.mmsRetry?NV.mmsRetry():0;toast(n?'장문을 다시 받고 있어요':'다시 받을 장문이 없어요');setTimeout(()=>{if(cur==='set')renderSettings()},1500)}
  else if(k==='appset'){NV&&NV.openAppSettings()}
@@ -485,7 +504,7 @@ function act(k){menuClose();
  else if(k==='caldel2'){closeSheet();NV&&NV.calDelete();toast('뉴니버스 달력을 지웠어요')}}
 /* 달력: 처음 한 번만 묻기 */
 function calAsk(){sheet(`<h3>문자 속 일정을 달력에 넣어 드릴까요?</h3><div class="steps2">병원·공공기관·학교의 <b>예약·행사 일정</b>과 <b>택배 도착 예정</b> 문자를 <b>‘뉴니버스’ 전용 달력</b>에 넣어요.<ul><li>주소록에 있는 사람, 또는 병원·학교·택배·공공기관 문자만 넣어요</li><li><b>신청·모집 안내</b>는 마음대로 넣지 않고 알림으로 <b>“달력에 넣을까요?”</b> 하고 물어요</li><li>광고 문자와 수상한 링크 문자는 넣지 않아요</li><li>넣을 때마다 알림이 오고, 알림에서 <b>취소</b>할 수 있어요</li><li>기본 달력은 건드리지 않고, 설정에서 언제든 끌 수 있어요</li></ul>다음 창에서 <b>달력 권한</b>을 한 번 물어봐요.</div><button class="opt pri" data-b="calon"><span data-i="check"></span>달력에 넣기</button><button class="opt" data-b="calno"><span data-i="x"></span>안 할래요</button>`)}
-window.NV_cal=()=>{calStatus();if(cur==='set')renderSettings();if(CAL.on)toast('이제 문자 속 일정을 달력에 넣어요')}
+window.NV_cal=()=>{calStatus();if(cur==='set')renderSettings();if(cur==='conv')loadMsgs(false);if(CAL.on)toast('이제 문자 속 일정을 달력에 넣어요')}
 function roleWarn(){sheet(`<h3>기본 문자 앱으로 바꾸기 전에</h3><div class="steps2">기본으로 바꾸면 받은 문자를 <b>뉴니버스 문자가 직접 받아 저장</b>해요. 병원·택배·카드 같은 <b>장문(LMS)·사진 문자</b>도 통신사에서 내려받아 보여 줘요.<br>사진·장문을 <b>보내기</b>는 아직 안 돼요(긴 글은 여러 개의 문자로 나눠 보내요). 장문을 못 받으면 ‘장문을 받지 못했어요’ 알림에서 <b>다시 받기</b>를 누르면 돼요.</div>
  <button class="opt pri" data-b="role"><span data-i="msg"></span>그래도 기본으로 설정</button><button class="opt" data-a="close"><span data-i="x"></span>나중에</button>`)}
 function restrictedSheet(kind){const perm=kind==='perm';
