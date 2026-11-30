@@ -59,7 +59,7 @@ class Bridge {
     try{ if(!ModeDefs.valid(id)) return "{}";
       JSONObject s=ModeStore.saveCfg(a,id,new JSONObject(json==null?"{}":json));
       JSONObject act=ModeStore.active(a);
-      if(act!=null&&id.equals(act.optString("id"))&&act.optBoolean("dnd")&&!act.optBoolean("keep")) Dnd.reapply(a,s.optString("allow"),s.optBoolean("repeat"));
+      if(act!=null&&id.equals(act.optString("id"))&&act.optBoolean("dnd")&&!act.optBoolean("keep")) Dnd.reapply(a,s.optString("allow"),s.optBoolean("repeat"),ModeDefs.DRIVE.equals(id));
       return s.toString();
     }catch(Exception e){ return "{}"; } }
   @JavascriptInterface public String modeSummary(){ JSONObject s=ModeManager.summaryFull(a); return s==null?"{}":s.toString(); }

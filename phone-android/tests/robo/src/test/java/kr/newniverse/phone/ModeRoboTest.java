@@ -110,6 +110,33 @@ public class ModeRoboTest {
     assertEquals("원래 설정으로",NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES|NotificationManager.Policy.PRIORITY_CATEGORY_EVENTS,p.priorityCategories);
     assertEquals(NotificationManager.Policy.PRIORITY_SENDERS_CONTACTS,p.priorityMessageSenders);
   }
+  // v9: 운전 모드 방해 금지는 미디어(음악·뉴니버스 문자 읽어 주기)를 막지 않음. 회의 모드는 사용자가 원래 정한 미디어·시스템 허용을 그대로
+  @Test public void driveDndAllowsMediaSoReadingAloudIsHeard(){
+    start("drive");
+    NotificationManager.Policy p=nm.getNotificationPolicy();
+    assertNotEquals("운전 모드: 미디어 허용",0,p.priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA);
+    assertEquals("문자 알림 소리는 여전히 막음",0,p.priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES);
+    ModeManager.stop(app,"manual");
+    assertEquals("끄면 원래대로(미디어 허용 없던 설정)",NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES|NotificationManager.Policy.PRIORITY_CATEGORY_EVENTS,nm.getNotificationPolicy().priorityCategories);
+  }
+  @Test public void meetingKeepsUsersMediaAndSystemChoice(){
+    nm.setNotificationPolicy(new NotificationManager.Policy(NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA|NotificationManager.Policy.PRIORITY_CATEGORY_SYSTEM|NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES,NotificationManager.Policy.PRIORITY_SENDERS_ANY,NotificationManager.Policy.PRIORITY_SENDERS_CONTACTS,0));
+    start("meeting");
+    NotificationManager.Policy p=nm.getNotificationPolicy();
+    assertNotEquals("원래 켜 둔 미디어 허용을 지우지 않음",0,p.priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA);
+    assertNotEquals("원래 켜 둔 시스템 소리 허용도",0,p.priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_SYSTEM);
+    assertEquals(0,p.priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES);
+    ModeManager.stop(app,"manual");
+    nm.setNotificationPolicy(new NotificationManager.Policy(0,NotificationManager.Policy.PRIORITY_SENDERS_ANY,NotificationManager.Policy.PRIORITY_SENDERS_ANY,0));
+    start("meeting");
+    assertEquals("원래 미디어 허용이 없으면 회의 모드는 미디어도 막음",0,nm.getNotificationPolicy().priorityCategories&NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA);
+  }
+  @Test public void dndCategoriesRule(){
+    int M=NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA,A=NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS,C=NotificationManager.Policy.PRIORITY_CATEGORY_CALLS,R=NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS;
+    assertEquals(A|M,Dnd.categories(0,"none",false,true));
+    assertEquals(A,Dnd.categories(NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES,"none",false,false));
+    assertEquals(A|M|C|R,Dnd.categories(M,"contacts",true,false));
+  }
   @Test public void allowStarredAndContactsAndRepeat() throws Exception {
     setCfg("drive","allow","starred"); setCfg("drive","repeat",true);
     start("drive");

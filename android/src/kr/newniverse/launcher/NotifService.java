@@ -13,8 +13,13 @@ public class NotifService extends NotificationListenerService {
   @Override public void onListenerConnected(){ inst=this; connectedAt=System.currentTimeMillis(); fire(); }
   @Override public void onListenerDisconnected(){ inst=null; fire(); }
   @Override public void onDestroy(){ inst=null; super.onDestroy(); }
-  static volatile long connectedAt, postedCount;
-  @Override public void onNotificationPosted(StatusBarNotification s){ postedCount++; DriveReader.onPosted(this,s); fire(); }   // v49: 운전 모드면 여기서 바로 읽음
+  static volatile long connectedAt, postedCount, lastPostedAt;
+  @Override public void onNotificationPosted(StatusBarNotification s){ onNotificationPosted(s,null); }
+  // v49: 운전 모드면 여기서 바로 읽음. v50: 방해 금지가 막은 알림(Ranking.matchesInterruptionFilter=false)도 리스너에는 오므로 읽고, 진단에만 적음
+  @Override public void onNotificationPosted(StatusBarNotification s,RankingMap rm){ postedCount++; lastPostedAt=System.currentTimeMillis();
+    boolean blocked=false;
+    try{ if(rm!=null&&s!=null){ Ranking r=new Ranking(); if(rm.getRanking(s.getKey(),r)) blocked=!r.matchesInterruptionFilter(); } }catch(Exception e){}
+    DriveReader.onPosted(this,s,blocked); fire(); }
   @Override public void onNotificationRemoved(StatusBarNotification s){ fire(); }
   static void fire(){ Runnable r=onChange; if(r!=null) r.run(); }
 
@@ -44,6 +49,8 @@ public class NotifService extends NotificationListenerService {
     if(!counts(s)) return false;
     Notification n=s.getNotification();
     if(n!=null && Notification.CATEGORY_MESSAGE.equals(n.category)) return true;
+    // v50: 문자 앱이라도 일정·오류·상태 알림(예: 뉴니버스 문자 「달력에 넣었어요」)은 문자가 아님
+    if(n!=null && n.category!=null) return false;
     String p=s.getPackageName();
     return "kr.newniverse.sms".equals(p)||"com.samsung.android.messaging".equals(p)
       ||"com.android.mms".equals(p)||"com.google.android.apps.messaging".equals(p)

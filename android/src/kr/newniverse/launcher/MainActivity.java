@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
       public void post(Runnable r){ ui.post(r); }
       public void onTts(String type){ js("window.NV_onTts&&NV_onTts("+org.json.JSONObject.quote(type)+")"); }
     }, ui);
+    nvTts.navMode=()->DriveReader.on(MainActivity.this);   // v50: 운전 모드 동안 화면 쪽 말(운전 모드 켰어요 등)도 내비 안내 소리로
     nvTts.start();
     web.setWebChromeClient(new WebChromeClient(){
       @Override public boolean onConsoleMessage(ConsoleMessage m){ android.util.Log.i("NVWeb", m.messageLevel()+" "+m.message()+" @"+m.sourceId()+":"+m.lineNumber()); return true; }
@@ -535,10 +536,23 @@ public class MainActivity extends Activity {
         return "data:image/png;base64,"+Base64.encodeToString(bo.toByteArray(),Base64.NO_WRAP);
       }catch(Exception e){ return ""; }
     }
+    /**
+     * v50: 앱 열기. act가 비었거나 JS에서 "undefined"/"null" 글자로 오면 ComponentName이 틀려 실패했음 → 패키지의 실행 화면으로.
+     * 실패 이유를 lastLaunchErr에 남겨 화면이 짧게 안내함(조용히 무시하지 않음).
+     */
+    volatile String lastLaunchErr="";
+    @JavascriptInterface public String launchErr(){ return lastLaunchErr; }
     @JavascriptInterface public boolean launch(String pkg,String act){
-      try{ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_LAUNCHER); i.setComponent(new ComponentName(pkg,act));
+      lastLaunchErr="";
+      if(pkg==null||pkg.trim().isEmpty()){ lastLaunchErr="nopkg"; return false; }
+      boolean actOk=act!=null&&!act.trim().isEmpty()&&!"undefined".equals(act)&&!"null".equals(act);
+      if(actOk) try{ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_LAUNCHER); i.setComponent(new ComponentName(pkg,act.startsWith(".")?pkg+act:act));
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED); startActivity(i); return true; }
-      catch(Exception e){ try{ Intent i=getPackageManager().getLaunchIntentForPackage(pkg); if(i!=null){ i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return true; } }catch(Exception e2){} }
+      catch(Exception e){ android.util.Log.w("NVWeb","launch "+pkg+"/"+act+" "+e); lastLaunchErr=e instanceof SecurityException?"sec":"act"; }
+      try{ Intent i=getPackageManager().getLaunchIntentForPackage(pkg);
+        if(i!=null){ i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED); startActivity(i); lastLaunchErr=""; return true; }
+        if(lastLaunchErr.isEmpty()) lastLaunchErr=pkgOn(pkg)?"nolaunch":"gone";
+      }catch(Exception e2){ android.util.Log.w("NVWeb","launch2 "+pkg+" "+e2); lastLaunchErr=e2 instanceof SecurityException?"sec":"fail"; }
       return false;
     }
     @JavascriptInterface public void openSettings(String which){
@@ -798,6 +812,8 @@ public class MainActivity extends Activity {
         o.put("notif",notifGranted());
         o.put("notifLive",NotifService.inst!=null);
         o.put("nativeRead",true);
+        o.put("diag",new JSONObject(DriveReader.diagJson()));   // v50: 마지막 문자 시각·읽기 결과(내용 없음)
+        try{ android.app.NotificationManager nm=(android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE); o.put("dnd",nm.getCurrentInterruptionFilter()>android.app.NotificationManager.INTERRUPTION_FILTER_ALL); }catch(Exception e){}
         o.put("contacts",checkSelfPermission(android.Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_GRANTED);
         String[][] N={{"kakao","com.kakao.navi"},{"kakaomap","net.daum.android.map"},{"tmap","com.skt.tmap.ku"},{"tmap","com.skt.tmap"},{"naver","com.nhn.android.nmap"},{"gmap","com.google.android.apps.maps"}};
         java.util.Set<String> seen=new java.util.HashSet<>();

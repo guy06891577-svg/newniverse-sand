@@ -67,6 +67,11 @@ final class NvTts {
   /** 시험이 순서를 정할 수 있음. null이면 기본 계획(기본 엔진→삼성→Google→설치된 엔진). */
   List<String> plan;
   Eng eng;
+  /** v50: 운전 모드면 내비 안내 소리(USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)로 읽음 — 방해 금지가 미디어를 막아도 들림. null이면 미디어 */
+  java.util.function.BooleanSupplier navMode;
+  boolean nav(){ try{ return navMode!=null&&navMode.getAsBoolean(); }catch(Exception e){ return false; } }
+  /** v50 진단: 마지막으로 읽을 때 쓴 소리 종류 "nav" / "media" */
+  volatile String lastUsage="";
   boolean ready, talking, failed, starting, haveFocus;
   int tries;
   String pend;
@@ -186,7 +191,7 @@ final class NvTts {
         return;
       }
       try{
-        AudioAttributes attrs=attrs();
+        AudioAttributes attrs=attrs(nav());
         if(attrs!=null) eng.setAudioAttributes(attrs);
       }catch(Exception e){}
       int lang=TextToSpeech.LANG_NOT_SUPPORTED;
@@ -246,7 +251,21 @@ final class NvTts {
     return lang==TextToSpeech.LANG_MISSING_DATA || lang==TextToSpeech.LANG_NOT_SUPPORTED;
   }
 
-  static AudioAttributes attrs(){
+  static AudioAttributes attrs(){ return attrs(false); }
+  /**
+   * v50: nav=true → USAGE_ASSISTANCE_NAVIGATION_GUIDANCE. 방해 금지(우선순위만)는 미디어(USAGE_MEDIA)를 막을 수 있지만
+   * 내비 안내 소리는 막지 않는다(안드로이드 AudioAttributes.SUPPRESSIBLE_NEVER). setLegacyStreamType를 같이 부르면 용도가 미디어로
+   * 바뀌어 버리므로 내비일 때는 부르지 않는다.
+   */
+  static AudioAttributes attrs(boolean nav){
+    if(nav){
+      try{
+        return new AudioAttributes.Builder()
+          .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+          .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+          .build();
+      }catch(Exception e){ return null; }
+    }
     try{
       return new AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -279,10 +298,13 @@ final class NvTts {
   void doSpeakNow(String t){
     if(eng==null || !ready) return;
     if(mediaSilent()) sink.onTts("vol0");
+    final boolean nv=nav();
+    try{ AudioAttributes a=attrs(nv); if(a!=null) eng.setAudioAttributes(a); }catch(Exception e){}   // 운전 모드를 중간에 켜고 꺼도 맞는 소리로
+    lastUsage=nv?"nav":"media";
     takeFocus();
     try{
       Bundle b=new Bundle();
-      b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+      if(!nv) b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);   // 내비일 때 스트림을 적으면 미디어로 되돌아갈 수 있어 뺌
       b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
       int r=eng.speak(t, TextToSpeech.QUEUE_FLUSH, b, "nv");
       if(r!=TextToSpeech.SUCCESS){ dropFocus(); sink.onTts("error"); return; }
@@ -295,7 +317,7 @@ final class NvTts {
     try{
       AudioManager am=(AudioManager)sink.ctx().getSystemService(Context.AUDIO_SERVICE);
       if(am==null) return;
-      AudioAttributes a=attrs();
+      AudioAttributes a=attrs(nav());
       if(Build.VERSION.SDK_INT>=26){
         AudioFocusRequest.Builder b=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
           .setAcceptsDelayedFocusGain(false)

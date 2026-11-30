@@ -47,7 +47,7 @@ final class ModeManager {
         JSONObject a=new JSONObject(); long t=now();
         a.put("id",id); a.put("start",t); a.put("end",endAt>t+60000L?endAt:(tm>0?t+tm*60000L:0)); a.put("sent",0);
         a.put("replied",new JSONArray()); a.put("log",new JSONArray()); a.put("skips",new JSONObject()); a.put("seen",new JSONObject());
-        JSONObject prev=Dnd.apply(c,cfg.optString("allow"),cfg.optBoolean("repeat"));
+        JSONObject prev=Dnd.apply(c,cfg.optString("allow"),cfg.optBoolean("repeat"),ModeDefs.DRIVE.equals(id));
         a.put("dnd",prev!=null); a.put("keep",prev!=null&&prev.optBoolean("keep"));
         if(prev!=null) a.put("prev",prev);
         ModeStore.clearSummary(c);   // 새로 켜면 전의 요약은 치움(통화 기록에는 그대로 있음)
