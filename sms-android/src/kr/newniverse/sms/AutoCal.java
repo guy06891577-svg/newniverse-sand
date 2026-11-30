@@ -25,28 +25,31 @@ final class AutoCal {
   static String contactName(Context c,String addr){ try{ return Nv.lookupName(c,addr); }catch(Exception e){ return null; } }
 
   /** 새 문자·장문을 받을 때(기본 문자 앱). 결과는 설정 › 달력 등록 진단에 남김 */
-  static void onSms(Context c,String addr,String body,long at){ onSms(c,addr,body,at,"SMS"); }
+  static void onSms(Context c,String addr,String body,long at){ onSms(c,addr,body,at,"SMS",""); }
+  static void onSms(Context c,String addr,String body,long at,String source){ onSms(c,addr,body,at,source,""); }
   /**
    * v8: 받는 순간의 자동 처리 — 어디서 불렸는지(SMS/MMS)·글자 수·읽기 단계·결과를 ‘자동 처리’ 기록(auto_*)에 남김
    * (‘다시 읽기’ 기록과 따로). 어떤 오류도 밖으로 던지지 않음.
+   * v13: msgKey(s123/m123)가 있으면 같은 문자로 두 번 넣지 않음.
    */
-  static void onSms(Context c,String addr,String body,long at,String source){
+  static void onSms(Context c,String addr,String body,long at,String source,String msgKey){
     int len=body==null?0:body.length(); String stage="";
     try{ stage=ApptParser.stage(body,at,contactName(c,addr),addr); }catch(Throwable e){ stage="parse:error"; }
     boolean nd="parse:no-date".equals(stage); // 날짜가 없는 평범한 문자는 ‘마지막 자동 처리’ 기록을 덮어쓰지 않음(시각만)
     try{
       if(nd) SmsDiag.autoNoDate(c,source); else SmsDiag.autoPhase(c,source,"enter");
-      String[] r=process(c,addr,body,at,false);
+      String[] r=process(c,addr,body,at,false,false,msgKey);
       if(!nd) SmsDiag.auto(c,source,len,stage,r[0],r[1]);
     }catch(Throwable e){ try{ SmsDiag.auto(c,source,len,stage.isEmpty()?"error":stage,"try>fail","error:"+errDesc(e)); }catch(Throwable x){} }
   }
 
   /** 처리하고 {단계, 이유} 를 돌려줌. recordNoDate: 날짜 없는 문자도 기록(‘다시 읽기’ 때) */
-  static String[] process(Context c,String addr,String body,long at,boolean recordNoDate){ return process(c,addr,body,at,recordNoDate,false); }
+  static String[] process(Context c,String addr,String body,long at,boolean recordNoDate){ return process(c,addr,body,at,recordNoDate,false,""); }
   /** force: 시험용 다시 읽기 — 보낸 곳을 못 믿어도 자동 대신 ‘넣을까요?’ 알림 */
-  static String[] process(Context c,String addr,String body,long at,boolean recordNoDate,boolean force){
+  static String[] process(Context c,String addr,String body,long at,boolean recordNoDate,boolean force){ return process(c,addr,body,at,recordNoDate,force,""); }
+  static String[] process(Context c,String addr,String body,long at,boolean recordNoDate,boolean force,String msgKey){
     try{
-      CalDecide.D d=CalDecide.decide(on(c),perm(c),body,at,contactName(c,addr),addr,force);
+      CalDecide.D d=CalDecide.afterSeen(CalDecide.decide(on(c),perm(c),body,at,contactName(c,addr),addr,force),msgKey,msgOkSet(c));
       if("nodate".equals(d.reason)&&d.r==null){ if(recordNoDate) SmsDiag.cal(c,"skip","nodate"); return new String[]{"skip","nodate"}; }
       if("skip".equals(d.act)){ SmsDiag.cal(c,"skip",d.reason); return new String[]{"skip",d.reason}; }
       if("ask".equals(d.act)){
@@ -54,7 +57,7 @@ final class AutoCal {
         if("posted".equals(st)){ SmsDiag.cal(c,"ask",d.reason); return new String[]{"ask",d.reason}; }
         pendStore(c,d.r,addr,at); // 알림을 못 띄웠으면 앱 안 카드로 대신 물어봄
         String why="notif-"+st; SmsDiag.cal(c,"ask>blocked",why); return new String[]{"ask>blocked",why}; }
-      return insertAuto(c,d.r,addr);
+      return insertAuto(c,d.r,addr,msgKey,true);
     }catch(Throwable e){ String why="error:"+errDesc(e); try{ SmsDiag.cal(c,"try>fail",why); }catch(Throwable x){} return new String[]{"try>fail",why}; } // Error 도 잡음: 받기 처리가 죽지 않게
   }
 
@@ -144,17 +147,37 @@ final class AutoCal {
     SmsDiag.rr(c,type,msgAt,len,nSms,nMms,qerr.trim(),stage,steps,reason,lines,rank);
     return "{\"ok\":true,\"steps\":\""+jq(steps)+"\",\"stage\":\""+jq(stage)+"\",\"type\":\""+jq(type)+"\",\"len\":"+len+",\"sms\":"+nSms+",\"mms\":"+nMms+",\"rank\":"+rank+",\"label\":\""+jq(label)+"\"}";
   }
-  private static String[] insertAuto(Context c,ApptParser.R r,String addr){
-    if(!CalStore.hasProvider(c)){ SmsDiag.cal(c,"try>fail","nocalapp"); warnNoCalendar(c,true); return new String[]{"try>fail","nocalapp"}; }
+  private static String[] insertAuto(Context c,ApptParser.R r,String addr){ return insertAuto(c,r,addr,"",true); }
+  private static String[] insertAuto(Context c,ApptParser.R r,String addr,String msgKey,boolean notify){
+    if(!CalStore.hasProvider(c)){ SmsDiag.cal(c,"try>fail","nocalapp"); if(notify) warnNoCalendar(c,true); return new String[]{"try>fail","nocalapp"}; }
     CalStore st=new CalStore(c);
     CalLogic.Out o=CalLogic.apply(st,r,addr,false);
-    if("fail".equals(o.op)){ String why="insert"+(st.err.isEmpty()?"":":"+st.err); SmsDiag.cal(c,"try>fail",why); noticeFail(c); return new String[]{"try>fail",why}; }
-    if("dup".equals(o.op)){ SmsDiag.cal(c,"skip","dup"); return new String[]{"skip","dup"}; }
+    if("fail".equals(o.op)){ String why="insert"+(st.err.isEmpty()?"":":"+st.err); SmsDiag.cal(c,"try>fail",why); if(notify) noticeFail(c); return new String[]{"try>fail",why}; }
+    if("dup".equals(o.op)){ SmsDiag.cal(c,"skip","dup"); msgOkAdd(c,msgKey); return new String[]{"skip","dup"}; }
     if("none".equals(o.op)){ SmsDiag.cal(c,"skip","noparse"); return new String[]{"skip","noparse"}; }
-    SmsDiag.cal(c,"try>ok",""); notifyOut(c,o);
-    if(!CalStore.hasViewer(c)) warnNoCalendar(c,false);
+    SmsDiag.cal(c,"try>ok",""); msgOkAdd(c,msgKey);
+    if(notify) notifyOut(c,o);
+    if(notify&&!CalStore.hasViewer(c)) warnNoCalendar(c,false);
     return new String[]{"try>ok",""};
   }
+
+  /**
+   * v13: 대화방을 열 때 확실한 확정 문자가 아직 안 들어갔으면 알림 없이 넣음(이미 받은 문자가 알림을 여러 장 띄우지 않게).
+   * 카드는 ‘넣었어요 · 취소’로 보여 줌. 권한이 없거나 자동 넣기가 꺼져 있으면 false(카드로 물음).
+   */
+  static boolean tryAutoOnOpen(Context c,String key,String addr,String body,long at){
+    try{
+      if(!on(c)||!perm(c)) return false;
+      if(key!=null&&msgNoSet(c).contains(key)) return false;
+      if(key!=null&&msgOkSet(c).contains(key)) return alreadyAdded(c,ApptParser.parse(body,at,contactName(c,addr),addr),addr);
+      CalDecide.D d=CalDecide.afterSeen(CalDecide.decide(on(c),perm(c),body,at,contactName(c,addr),addr,false),key,msgOkSet(c));
+      if(d.r==null||!"auto".equals(d.act)) return false;
+      if(alreadyAdded(c,d.r,addr)){ msgOkAdd(c,key); return true; }
+      String[] r=insertAuto(c,d.r,addr,key,false);
+      return "try>ok".equals(r[0])||"dup".equals(r[1]);
+    }catch(Throwable e){ return false; }
+  }
+
   /** 카드의 「달력에 추가」·‘넣기’ 단추: ok / dup / perm / unsafe / none / fail */
   static String manual(Context c,String addr,String body,long at){
     try{ if(!perm(c)) return "perm";
@@ -330,6 +353,20 @@ final class AutoCal {
   static boolean alreadyAdded(Context c,ApptParser.R r,String addr){
     try{ return MsgCal.already(new CalStore(c).load(),r,addr); }catch(Throwable e){ return false; }
   }
+  static java.util.Set<String> msgOkSet(Context c){
+    java.util.Set<String> s=new java.util.LinkedHashSet<>();
+    try{ org.json.JSONArray a=new org.json.JSONArray(c.getSharedPreferences(PREF,Context.MODE_PRIVATE).getString("msg_ok","[]"));
+      for(int i=0;i<a.length();i++){ String k=a.optString(i,""); if(!k.isEmpty()) s.add(k); } }catch(Throwable e){}
+    return s;
+  }
+  static void msgOkAdd(Context c,String key){
+    if(key==null||key.isEmpty()) return;
+    try{ java.util.Set<String> s=msgOkSet(c); CalIds.mark(s,key);
+      org.json.JSONArray a=new org.json.JSONArray();
+      for(String k:CalIds.cap(s,CalIds.MAX)) a.put(k);
+      c.getSharedPreferences(PREF,Context.MODE_PRIVATE).edit().putString("msg_ok",a.toString()).apply();
+    }catch(Throwable e){}
+  }
   /** key: s123 / m123. add=true 넣기, false 아니요. 돌려줌: ok · dup · perm · fail · no · none */
   static String msgAct(Context c,String key,boolean add){
     try{
@@ -345,8 +382,32 @@ final class AutoCal {
       CalStore st=new CalStore(c); CalLogic.Out o=CalLogic.apply(st,r,addr,true);
       if("fail".equals(o.op)){ SmsDiag.cal(c,"ask>fail","insert"+(st.err.isEmpty()?"":":"+st.err)); return "fail"; }
       SmsDiag.cal(c,"ask>ok","dup".equals(o.op)?"dup":""); String res="dup".equals(o.op)?"dup":"ok";
+      msgOkAdd(c,key);
       if(!CalStore.hasViewer(c)&&"ok".equals(res)) warnNoCalendar(c,false);
       return res;
+    }catch(Throwable e){ return "fail"; }
+  }
+
+  /** 대화 카드의 ‘취소’: 넣은 일정을 지움. 같은 문자를 자동으로 다시 넣지 않음(직접 넣기는 가능). */
+  static String msgUndo(Context c,String key){
+    try{
+      if(key==null||key.isEmpty()) return "none";
+      if(!perm(c)) return "perm";
+      String[] m=loadKey(c,key); if(m==null) return "none";
+      String addr=m[0], body=m[1]; long at=0; try{ at=Long.parseLong(m[2]); }catch(Exception e){ at=System.currentTimeMillis(); }
+      ApptParser.R r=ApptParser.parse(body,at,contactName(c,addr),addr);
+      if(r==null) return "none";
+      CalStore st=new CalStore(c);
+      CalLogic.Entry hit=null;
+      for(CalLogic.Entry e:st.load()){
+        if(e==null||e.undone) continue;
+        if(MsgCal.already(java.util.Collections.singletonList(e),r,addr)){ hit=e; break; }
+      }
+      if(hit==null) return "none";
+      CalLogic.undo(st,"add",hit,null);
+      msgOkAdd(c,key); // 자동으로 다시 넣지 않음
+      SmsDiag.cal(c,"undo","ok");
+      return "undone";
     }catch(Throwable e){ return "fail"; }
   }
   /** {addr, body, dateMs} 또는 null */

@@ -3,7 +3,7 @@ package kr.newniverse.sms;
 /**
  * v12: 대화방 말풍선 아래 일정 카드(순수 자바).
  * 받은 문자를 열 때마다 본문을 다시 읽어 카드를 그릴지 정함(받을 때 알림이 떠야만 하는 것이 아님).
- * 설정에서 자동 넣기를 끈 적 없으면(또는 켜져 있으면) 카드를 보여 줌. 달력 권한이 아직 없어도 카드는 뜨고, 넣기를 누르면 권한을 묻게 함.
+ * v13: 자동 넣기를 꺼도 카드는 보여 줌. 달력 권한이 아직 없어도 카드는 뜨고, 넣기를 누르면 권한을 묻게 함. 자동으로 넣은 카드는 ‘넣었어요 · 취소’.
  */
 final class MsgCal {
   static final class Card {
@@ -47,6 +47,13 @@ final class MsgCal {
     return false;
   }
 
-  /** 설정: 끈 적이 없으면 대화 카드는 보여 줌(권한은 넣기 때 물음). asked+off 만 숨김 */
-  static boolean showCards(boolean on,boolean asked){ return on||!asked; }
+  /** v13: 자동 넣기를 꺼도 카드는 보여 줌(확정은 묻고, 친구 약속도 물음). 숨김은 문자마다 ‘아니요’. */
+  static boolean showCards(boolean on,boolean asked){ return true; }
+
+  static String addedLine(ApptParser.R r){
+    if(r==null) return "달력에 넣었어요";
+    String when=Casual.label(r.when,r.hasTime);
+    String loc=r.location==null||r.location.isEmpty()?"":" · "+r.location;
+    return when+loc;
+  }
 }

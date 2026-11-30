@@ -75,11 +75,17 @@ final class SmsInbox {
   }
 
   /** 저장 성공/실패에 맞는 알림 + 런처 신호 + 달력 + 화면 새로 고침 */
-  static void announce(Context c,String addr,String body,boolean saved){
+  static void announce(Context c,String addr,String body,boolean saved){ announce(c,addr,body,saved,""); }
+  static void announce(Context c,String addr,String body,android.net.Uri row){
+    String key="";
+    try{ if(row!=null){ long id=android.content.ContentUris.parseId(row); if(id>0) key="s"+id; } }catch(Exception e){}
+    announce(c,addr,body,row!=null,key);
+  }
+  static void announce(Context c,String addr,String body,boolean saved,String msgKey){
     // v8: 알림·신호가 던져도 달력 처리는 건너뛰지 않게 각각 따로 감쌈
     try{ notify(c,addr,body,saved); }catch(Throwable e){}
     if(saved){ try{ FeedProvider.ping(c); }catch(Throwable e){} }
-    if(body!=null&&!body.isEmpty()){ try{ AutoCal.onSms(c,addr,body,System.currentTimeMillis(),"SMS"); }catch(Throwable e){} } // v8: saved 와 무관(저장이 실패한 문자도 일정은 읽음)
+    if(body!=null&&!body.isEmpty()){ try{ AutoCal.onSms(c,addr,body,System.currentTimeMillis(),"SMS",msgKey==null?"":msgKey); }catch(Throwable e){} } // v8: saved 와 무관(저장이 실패한 문자도 일정은 읽음)
     try{ BillScheduler.refresh(c); }catch(Throwable e){} // v10: 출금 예정 문자가 왔으면 하루 전 알림 맞춤
     MainActivity.refresh();
   }

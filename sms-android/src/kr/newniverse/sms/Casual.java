@@ -30,6 +30,8 @@ final class Casual {
   static final int[] KVAL={12,11,10,9,8,7,6,5,4,3,2,1};
   static final Pattern TIME=Pattern.compile("(?:(오전|오후|아침|점심|저녁|밤|새벽|낮)\\s*)?(?:(?<!\\d)(\\d{1,2})\\s*:\\s*(\\d{2})|((?<!\\d)\\d{1,2}|(?:(?<=오전|오후|아침|점심|저녁|새벽|밤|낮)|(?<![가-힣]))(?:열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한))\\s*시(?![간청장작험계골])\\s*(?:(\\d{1,2})\\s*분|(반))?)");
   static final Pattern CUE=Pattern.compile("봐|보자|만나|약속|모임|미팅|예약|진료|검진|내원");
+  // v13: ‘내일 치과 갈까?’ 처럼 제안하는 말도, 병원 이름이 있을 때만 약속으로 봄(시각 없어도 카드로 물음)
+  static final Pattern Q_CUE=Pattern.compile("갈까|가볼까|볼까|만날까");
   // 병원·치과 이름(제일치과, 치과). 시각이 있으면 약속 말로 봄
   static final Pattern HOSP_NAME=Pattern.compile("(?:[가-힣A-Za-z0-9]{1,12})?(?:"+ApptParser.HOSP+")");
   static String hospName(String s){ if(s==null) return ""; Matcher m=HOSP_NAME.matcher(s); String best=""; while(m.find()){ String g=m.group(); if(g.length()>best.length()) best=g; } return best; }
@@ -70,15 +72,15 @@ final class Casual {
     if(day==null){ if(VAGUE.matcher(s).find()){ out.why="casual-vague"; return out; } return null; }
     if(s.length()>MAXLEN){ out.why="casual-long"; return out; }
     if(NEG.matcher(s).find()){ out.why="casual-negated"; return out; }
-    boolean cue=CUE.matcher(s).find(); boolean hosp=!hospName(s).isEmpty();
-    if(!cue&&!hosp){ out.why=TIME.matcher(s).find()?"casual-no-cue":"casual-no-day"; return out; } // 시각도 없으면 평범한 대화(‘오늘 뭐해?’)로 봄
+    boolean cue=CUE.matcher(s).find(); boolean qcue=Q_CUE.matcher(s).find(); boolean hosp=!hospName(s).isEmpty();
+    if(!cue&&!(qcue&&hosp)&&!hosp){ out.why=TIME.matcher(s).find()?"casual-no-cue":"casual-no-day"; return out; } // 시각도 없으면 평범한 대화(‘오늘 뭐해?’)로 봄
     // 시각: 날짜 말 뒤에서 먼저, 없으면 앞에서
     int mins=-1; Matcher t=TIME.matcher(s);
     if(numeric!=null){ if(numeric.hasTime){ Calendar q=ApptParser.cal(numeric.ms); mins=q.get(Calendar.HOUR_OF_DAY)*60+q.get(Calendar.MINUTE); } }
     else
     if(t.find(Math.max(0,dayEnd))) mins=minutes(t); else { t=TIME.matcher(s); if(t.find()) mins=minutes(t); }
     boolean ht=mins>=0;
-    if(!cue&&hosp&&!ht){ out.why="casual-no-cue"; return out; } // 병원 말만 있고 시각이 없으면 약속으로 보지 않음
+    if(!cue&&hosp&&!ht&&!qcue){ out.why="casual-no-cue"; return out; } // 병원 말만 있고 시각·제안(갈까)이 없으면 약속으로 보지 않음
     Calendar c=(Calendar)day.clone(); c.set(Calendar.HOUR_OF_DAY,0); c.set(Calendar.MINUTE,0); c.set(Calendar.SECOND,0); c.set(Calendar.MILLISECOND,0);
     if(ht){ if(mins>=24*60){ c.add(Calendar.DATE,1); mins-=24*60; } c.set(Calendar.HOUR_OF_DAY,mins/60); c.set(Calendar.MINUTE,mins%60); }
     if(bare){ // 요일만: 다가오는 그 요일. 오늘이면 시각이 아직 남았을 때만

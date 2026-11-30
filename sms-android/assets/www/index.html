@@ -377,9 +377,9 @@ function renderMsgs(scroll){const L=$('#cList'),all=MSGS.concat(PENDING);const a
  if(scroll||atBottom)L.scrollTop=L.scrollHeight}
 function calCard(m){try{const c=m&&m.cal;if(!c||!c.state)return '';
   const when=c.label?String(c.label).replace(/\s*—\s*달력에 넣을까요\??$/,''):'';
-  if(c.state==='added')return `<div class="acard done"><b>${esc(c.title||'일정')}</b><div>${esc(when||'')}</div><small>달력에 넣었어요</small></div>`;
+  const id=esc(m.id||'');
+  if(c.state==='added')return `<div class="acard done"><b>${esc(c.title||'일정')}</b><div>${esc(when||'')}</div><div class="arow"><small>달력에 넣었어요</small><button class="sbtn" data-b="msgundo:${id}">취소</button></div></div>`;
   if(c.state!=='ask')return '';
-  const id=esc(m.id);
   return `<div class="acard" data-b="msgadd:${id}"><b>${esc(c.title||'일정')}</b><div>${esc(c.label||'달력에 넣을까요?')}</div><div class="arow"><button class="sbtn pri" data-b="msgadd:${id}">넣기</button><button class="sbtn" data-b="msgno:${id}">아니요</button></div></div>`;
  }catch(e){return ''}}
 function loadImgs(){$$('#cList img.mimg:not(.ok)').forEach(im=>{const p=im.dataset.p;setTimeout(()=>{const u=NV?NV.getPart(p):'';if(u){im.src=u;im.classList.add('ok');im.onload=()=>{const L=$('#cList');if(L.scrollHeight-L.scrollTop-L.clientHeight<400)L.scrollTop=L.scrollHeight}}else im.outerHTML='<span class="mbad">사진을 불러오지 못했어요</span>\n'},0)})}
@@ -474,10 +474,12 @@ function pendDo(k){const add=k.startsWith('pendadd:');const id=k.slice(add?8:7);
  if(r==='perm'){toast('달력 권한이 필요해요');NV&&NV.requestPerms&&NV.requestPerms()}
  else toast(({ok:'달력에 넣었어요',dup:'이미 달력에 있어요',no:'넣지 않을게요',none:'이미 처리된 카드예요',fail:'달력에 넣지 못했어요'})[r]||r);
  pendRender();if(cur==='set')renderSettings()}
-function msgDo(k){const add=k.startsWith('msgadd:');const id=k.slice(add?7:6);let r='fail';
- try{r=add?(NV&&NV.calMsgAdd?NV.calMsgAdd(id):'fail'):(NV&&NV.calMsgNo?NV.calMsgNo(id):'fail')}catch(e){r='fail'}
+function msgDo(k){let kind='no',id='';
+ if(k.startsWith('msgadd:')){kind='add';id=k.slice(7)}else if(k.startsWith('msgundo:')){kind='undo';id=k.slice(8)}else id=k.slice(6);
+ let r='fail';
+ try{r=kind==='add'?(NV&&NV.calMsgAdd?NV.calMsgAdd(id):'fail'):kind==='undo'?(NV&&NV.calMsgUndo?NV.calMsgUndo(id):'fail'):(NV&&NV.calMsgNo?NV.calMsgNo(id):'fail')}catch(e){r='fail'}
  if(r==='perm'){toast('달력 권한이 필요해요');if(NV&&NV.calSet)NV.calSet(true)}
- else toast(({ok:'달력에 넣었어요',dup:'이미 달력에 있어요',no:'넣지 않을게요',none:'일정을 읽지 못했어요',fail:'달력에 넣지 못했어요'})[r]||r);
+ else toast(({ok:'달력에 넣었어요',dup:'이미 달력에 있어요',no:'넣지 않을게요',none:'일정을 읽지 못했어요',fail:'달력에 넣지 못했어요',undone:'취소했어요'})[r]||r);
  if(cur==='conv')loadMsgs(false);pendRender();if(cur==='set')renderSettings()}
 function act(k){menuClose();
  if(k.startsWith('mtab:')){mTab=k.slice(5);if(cur!=='money'){openMoney(mTab)}else moneyView();return}
@@ -490,7 +492,7 @@ function act(k){menuClose();
  else if(k==='rolewarn')roleWarn();
  else if(k==='calreread')rereadStart();
  else if(k.startsWith('pendadd:')||k.startsWith('pendno:'))pendDo(k);
- else if(k.startsWith('msgadd:')||k.startsWith('msgno:'))msgDo(k);
+ else if(k.startsWith('msgadd:')||k.startsWith('msgno:')||k.startsWith('msgundo:'))msgDo(k);
  else if(k==='notifset'){NV&&NV.openNotifSettings&&NV.openNotifSettings()}
  else if(k==='mmsretry'){const n=NV&&NV.mmsRetry?NV.mmsRetry():0;toast(n?'장문을 다시 받고 있어요':'다시 받을 장문이 없어요');setTimeout(()=>{if(cur==='set')renderSettings()},1500)}
  else if(k==='appset'){NV&&NV.openAppSettings()}
@@ -503,7 +505,7 @@ function act(k){menuClose();
  else if(k==='caldel')sheet(`<h3>뉴니버스 달력을 지울까요?</h3><div class="steps2">문자에서 자동으로 넣은 일정이 <b>모두</b> 지워져요. 다른 달력과 일정은 그대로예요.</div><button class="opt pri" data-b="caldel2"><span data-i="x"></span>지우기</button><button class="opt" data-a="close"><span data-i="x"></span>그만두기</button>`)
  else if(k==='caldel2'){closeSheet();NV&&NV.calDelete();toast('뉴니버스 달력을 지웠어요')}}
 /* 달력: 처음 한 번만 묻기 */
-function calAsk(){sheet(`<h3>문자 속 일정을 달력에 넣어 드릴까요?</h3><div class="steps2">병원·공공기관·학교의 <b>예약·행사 일정</b>과 <b>택배 도착 예정</b> 문자를 <b>‘뉴니버스’ 전용 달력</b>에 넣어요.<ul><li>주소록에 있는 사람, 또는 병원·학교·택배·공공기관 문자만 넣어요</li><li><b>신청·모집 안내</b>는 마음대로 넣지 않고 알림으로 <b>“달력에 넣을까요?”</b> 하고 물어요</li><li>광고 문자와 수상한 링크 문자는 넣지 않아요</li><li>넣을 때마다 알림이 오고, 알림에서 <b>취소</b>할 수 있어요</li><li>기본 달력은 건드리지 않고, 설정에서 언제든 끌 수 있어요</li></ul>다음 창에서 <b>달력 권한</b>을 한 번 물어봐요.</div><button class="opt pri" data-b="calon"><span data-i="check"></span>달력에 넣기</button><button class="opt" data-b="calno"><span data-i="x"></span>안 할래요</button>`)}
+function calAsk(){sheet(`<h3>확실한 예약 문자는 자동으로 달력에 넣을까요?</h3><div class="steps2">병원·가게에서 온 <b>예약 확정·완료·안내</b>처럼 날짜와 시각이 분명한 문자만 <b>‘뉴니버스’ 전용 달력</b>에 자동으로 넣어요.<ul><li>넣은 뒤에는 알림과 대화 카드에서 <b>취소</b>할 수 있어요</li><li>친구에게 받은 애매한 약속은 자동으로 넣지 않고 <b>“달력에 넣을까요?”</b> 하고 물어요</li><li>광고 문자와 수상한 링크 문자는 넣지 않아요</li><li>기본 달력은 건드리지 않고, 설정에서 언제든 끌 수 있어요</li></ul>다음 창에서 <b>달력 권한</b>을 한 번 물어봐요.</div><button class="opt pri" data-b="calon"><span data-i="check"></span>자동으로 넣기</button><button class="opt" data-b="calno"><span data-i="x"></span>안 할래요</button>`)}
 window.NV_cal=()=>{calStatus();if(cur==='set')renderSettings();if(cur==='conv')loadMsgs(false);if(CAL.on)toast('이제 문자 속 일정을 달력에 넣어요')}
 function roleWarn(){sheet(`<h3>기본 문자 앱으로 바꾸기 전에</h3><div class="steps2">기본으로 바꾸면 받은 문자를 <b>뉴니버스 문자가 직접 받아 저장</b>해요. 병원·택배·카드 같은 <b>장문(LMS)·사진 문자</b>도 통신사에서 내려받아 보여 줘요.<br>사진·장문을 <b>보내기</b>는 아직 안 돼요(긴 글은 여러 개의 문자로 나눠 보내요). 장문을 못 받으면 ‘장문을 받지 못했어요’ 알림에서 <b>다시 받기</b>를 누르면 돼요.</div>
  <button class="opt pri" data-b="role"><span data-i="msg"></span>그래도 기본으로 설정</button><button class="opt" data-a="close"><span data-i="x"></span>나중에</button>`)}
@@ -580,7 +582,7 @@ function renderSettings(){status();calStatus();const p=ST.perms||{};const yes=b=
   <div class="srow2"><div class="grow">입금 요약과 출금 예정 알림<small>은행 입금 문자와 공과금·카드 대금 출금 예정 문자를 이 폰 안에서만 읽어 모아 보여 줘요. 빠른 확인용이에요.</small></div>${MONEY&&MONEY.on===false?'<button class="sbtn pri" data-b="moneyon">켜기</button>':'<button class="sbtn" data-b="moneyoff">끄기</button>'}</div>
  </div>
  <div class="set glass"><h3>달력</h3>
-  <div class="srow2"><div class="grow">문자 속 일정을 달력에 넣기<small>병원·학교·공공기관의 예약·행사 일정과 택배 도착 예정 문자를 ‘뉴니버스’ 전용 달력에 넣어요. 확정된 예약은 자동으로, 신청·모집 안내는 “달력에 넣을까요?” 하고 물어요. 주소록에 있는 사람이나 병원·학교·택배·공공기관만, 광고·수상한 링크는 제외해요. 넣을 때마다 알림에서 취소할 수 있어요.</small></div><button class="sbtn${CAL.on?' pri':''}" data-b="${CAL.on?'caloff':'calon'}" aria-pressed="${CAL.on}">${CAL.on?'켜짐':'꺼짐'}</button></div>
+  <div class="srow2"><div class="grow">확실한 예약 문자는 자동으로 달력에 넣기<small>병원·가게의 예약 확정·완료·안내처럼 날짜와 시각이 분명한 문자만 자동으로 넣어요. 넣은 뒤 알림과 대화 카드에서 취소할 수 있어요. 친구 약속은 카드로 물어보고, 광고·수상한 링크는 넣지 않아요. 끄면 확정 문자도 카드로 물어봐요.</small></div><button class="sbtn${CAL.on?' pri':''}" data-b="${CAL.on?'caloff':'calon'}" aria-pressed="${CAL.on}">${CAL.on?'켜짐':'꺼짐'}</button></div>
   <div class="srow2"><div class="grow">뉴니버스 달력 지우기<small>자동으로 넣은 일정을 모두 지워요</small></div><button class="sbtn" data-b="caldel">지우기</button></div>
  </div>
  <div class="set glass"><h3>원래 문자 앱으로 돌아가려면</h3>
@@ -599,7 +601,7 @@ function renderSettings(){status();calStatus();const p=ST.perms||{};const yes=b=
  <div class="set glass" id="calBox"><h3>달력 등록 기록 (시험)</h3>
   <div class="srow2"><div class="grow">마지막 일정 후보 문자<small>날짜가 있는 문자를 받았을 때만 기록해요</small></div><span>${esc(fmtWhen(dv.d.calAt))}</span></div>
   <div class="srow2"><div class="grow">달력 등록<small>${calLabelHtml(dv.d)}</small></div>${dv.cal}</div>
-  <div class="srow2"><div class="grow">자동 넣기<small>끄면 ‘달력에 넣을까요?’도 뜨지 않아요</small></div>${yes(!!dv.d.calOn)}</div>
+  <div class="srow2"><div class="grow">자동 넣기<small>꺼져 있으면 확정 문자도 카드로 물어봐요</small></div>${yes(!!dv.d.calOn)}</div>
   <div class="srow2"><div class="grow">달력 권한</div>${yes(!!dv.d.calPerm)}</div>
   ${autoRows(dv.d)}
   <div class="srow2"><div class="grow">알림 상태<small>${notifLab(dv.d)}</small></div><button class="sbtn" data-b="notifset">알림 설정 열기</button></div>

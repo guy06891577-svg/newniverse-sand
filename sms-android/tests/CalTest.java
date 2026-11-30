@@ -14,6 +14,7 @@ public class CalTest{
   static CalLogic.Out run(Fake f,String body,String sender,String contact,boolean manual){
     if(SmsSafety.isAd(body)||SmsSafety.suspicious(body)) return new CalLogic.Out();
     ApptParser.R r=ApptParser.parse(body,AT,contact); if(r==null||(!r.trusted&&!manual)) return new CalLogic.Out();
+    if(r.ask&&!manual) return new CalLogic.Out(); // v13: 친구·애매한 문자는 자동으로 넣지 않음
     return CalLogic.apply(f,r,sender,manual); }
   public static void main(String[] a){
     // ---- 파싱 ----
@@ -33,7 +34,7 @@ public class CalTest{
     // v12: 사람끼리의 짧은 병원 약속도 읽음(언제나 ask). 예전에는 예약 확정 말이 없어 건너뜀.
     t("contact informal hospital is casual ask",r!=null&&"casual".equals(r.src)&&r.ask&&r.trusted&&"병원".equals(r.location)&&r.hasTime);
     r=ApptParser.parse("12/3 오후 3시 예약 확인했어. 그때 보자",AT,"김철수");
-    t("contact confirm",r!=null&&r.src.equals("contact")&&r.trusted&&r.org.equals("김철수")&&r.when==ms(2026,12,3,15,0));
+    t("contact confirm is ask, never auto",r!=null&&r.src.equals("contact")&&r.trusted&&r.ask&&r.org.equals("김철수")&&r.when==ms(2026,12,3,15,0));
     r=ApptParser.parse("12/3 오후 3시 예약 확인했어. 그때 보자",AT,null);
     t("stranger untrusted",r!=null&&!r.trusted);
     r=ApptParser.parse("[CJ대한통운] 고객님의 택배가 내일(11/27) 도착 예정입니다. 운송장 6891 2345 6789",AT,null);
@@ -95,6 +96,7 @@ public class CalTest{
     t("parcel allday add",o.op.equals("add")&&o.e.allDay&&o.e.title.equals("택배 도착 예정 · 롯데택배"));
     o=run(p,"[롯데택배] 택배가 모레(11/28) 도착 예정입니다. 송장번호 241234567890","1566-2222",null,false); t("parcel dedupe",o.op.equals("dup"));
     // ---- 연락처 ----
-    Fake c=new Fake(); o=run(c,"12/3 오후 3시 예약 확인했어. 그때 보자","010-1234-5678","김철수",false); t("contact auto add",o.op.equals("add")&&o.e.title.equals("예약 · 김철수"));
+    Fake c=new Fake(); o=run(c,"12/3 오후 3시 예약 확인했어. 그때 보자","010-1234-5678","김철수",false); t("contact does not auto add",o.op.equals("none")&&c.ins==0);
+    o=run(c,"12/3 오후 3시 예약 확인했어. 그때 보자","010-1234-5678","김철수",true); t("contact manual add",o.op.equals("add")&&o.e.title.equals("예약 · 김철수"));
     System.out.println("Calendar/safety Java tests: "+ok+" passed, "+bad+" failed"); if(bad>0) System.exit(1);
   }}

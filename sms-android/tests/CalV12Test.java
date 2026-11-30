@@ -54,7 +54,7 @@ public class CalV12Test{
     t("conv card added state",c!=null&&"added".equals(c.state));
     t("showCards when never asked",MsgCal.showCards(false,false));
     t("showCards when on",MsgCal.showCards(true,true));
-    t("hide cards when asked off",!MsgCal.showCards(false,true));
+    t("v13: cards still shown when auto off",MsgCal.showCards(false,true));
 
     // 기존 v9 약속 말은 그대로
     ApptParser.R r=ApptParser.parse("내일 2시에 강남역에서 보자",NOW,WHO,ADDR);

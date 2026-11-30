@@ -47,7 +47,7 @@ public class CalV9Test{
     // 언제나 묻기(자동으로 넣지 않음) — 주소록에 있어도, 없어도
     CalDecide.D d=CalDecide.decide(true,true,S,NOW,"김철수",ADDR); t("contact → ask (never auto)",d.act.equals("ask"));
     d=CalDecide.decide(true,true,S,NOW,null,ADDR); t("unknown number → ask",d.act.equals("ask"));
-    d=CalDecide.decide(false,true,S,NOW,"김철수",ADDR); t("auto off → skip off",d.act.equals("skip")&&d.reason.equals("off"));
+    d=CalDecide.decide(false,true,S,NOW,"김철수",ADDR); t("v13: auto off → ask off",d.act.equals("ask")&&d.reason.equals("off"));
     // ---- 주 단위 (월~일 주) ----
     at("담주 목요일 2시 반에 만나",ms(2026,12,3,14,30));
     at("다음 주 목 오후 3시 미팅",ms(2026,12,3,15,0));

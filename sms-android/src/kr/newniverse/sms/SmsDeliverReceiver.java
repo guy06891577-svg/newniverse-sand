@@ -16,7 +16,7 @@ public class SmsDeliverReceiver extends BroadcastReceiver {
       Msg m=parse(i);
       if(m==null){ SmsDiag.incoming(c,"deliver","parse",""); return; }
       Uri row=SmsInbox.save(c,m.addr,m.body,m.sent,SmsInbox.subIdFrom(i),"deliver");
-      SmsInbox.announce(c,m.addr,m.body,row!=null);
+      SmsInbox.announce(c,m.addr,m.body,row);
     }catch(Exception e){
       try{ SmsDiag.incoming(c,"deliver","fail",InboxLogic.errClass(e)); }catch(Exception x){}
     }finally{ try{ pr.finish(); }catch(Exception e){} }

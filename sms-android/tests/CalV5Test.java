@@ -50,8 +50,8 @@ public class CalV5Test{
     // 4. 결정: 신청 안내는 묻기, 확정은 자동, 이유 기록
     CalDecide.D x=CalDecide.decide(true,true,LMS,AT,"내 번호","01012345678");
     t("application → ask",x.act.equals("ask")&&x.r!=null);
-    x=CalDecide.decide(false,true,LMS,AT,"내 번호","01012345678"); t("off → skip(off)",x.act.equals("skip")&&x.reason.equals("off"));
-    x=CalDecide.decide(true,false,LMS,AT,"내 번호","01012345678"); t("no perm → skip(noperm)",x.act.equals("skip")&&x.reason.equals("noperm"));
+    x=CalDecide.decide(false,true,LMS,AT,"내 번호","01012345678"); t("v13: off → ask(off)",x.act.equals("ask")&&x.reason.equals("off")&&x.r!=null);
+    x=CalDecide.decide(true,false,LMS,AT,"내 번호","01012345678"); t("v13: no perm → ask(noperm)",x.act.equals("ask")&&x.reason.equals("noperm")&&x.r!=null);
     x=CalDecide.decide(true,true,LMS.replace("[길주중학교]",""),AT,null,"01012345678"); t("stranger without school tag → skip(untrusted)",x.act.equals("skip")&&x.reason.equals("untrusted"));
     x=CalDecide.decide(true,true,LMS,AT,null,"01012345678"); t("v7: school LMS from unknown mobile → ask",x.act.equals("ask"));
     x=CalDecide.decide(true,true,"안녕 오늘 저녁 뭐 먹어?",AT,"엄마","01011112222"); t("chat no date → skip(nodate)",x.reason.equals("nodate")&&x.r==null);

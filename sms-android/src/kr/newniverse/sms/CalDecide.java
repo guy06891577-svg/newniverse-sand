@@ -4,7 +4,7 @@ package kr.newniverse.sms;
  * v5: 받은 문자를 달력에 어떻게 할지 정하는 순수 논리(안드로이드 없음). 시험·진단 문구도 여기서.
  * act: auto(자동으로 넣기) · ask(‘달력에 넣을까요?’ 알림) · skip(건너뜀, reason 에 이유)
  * 이유 코드: ad 광고 · suspicious 수상한 링크 · nodate 날짜 없음(기록 안 함) · noparse 일정으로 안 보임 · untrusted 믿을 수 있는 보낸 곳 아님
- *          · off 자동 넣기 꺼짐 · noperm 달력 권한 없음 · dup 이미 있음 · nocalapp · insert 달력에 쓰기 실패
+ *          · off 자동 넣기 꺼짐(카드로 물음) · noperm 달력 권한 없음(카드로 물음) · dup 이미 있음 · nocalapp · insert 달력에 쓰기 실패
  */
 final class CalDecide {
   static final class D { String act="skip", reason=""; ApptParser.R r; }
@@ -22,10 +22,28 @@ final class CalDecide {
     d.r=r;
     boolean forced=!r.trusted&&force;
     if(!r.trusted&&!force){ d.reason="untrusted"; return d; }
-    if(!perm){ d.reason="noperm"; return d; } // 권한이 없으면 ‘꺼짐’이 아니라 ‘권한 없음’으로 말함
-    if(!on){ d.reason="off"; return d; }
-    d.act=(r.ask||forced)?"ask":"auto";
+    // v13: 달력 권한이 없거나 자동 넣기를 끄면 건너뛰지 않고 카드로 물어봄
+    if(!perm){ d.act="ask"; d.reason="noperm"; return d; }
+    if(!on){ d.act="ask"; d.reason="off"; return d; }
+    d.act=(r.ask||forced||!autoOk(r))?"ask":"auto";
     if(forced) d.reason="forced";
+    return d;
+  }
+
+  /**
+   * v13: 날짜와 시각이 모두 분명한 업체·병원 확정(또는 기존 택배 도착 예정)만 자동.
+   * 친구·주소록 문자, 시각이 없는 예약은 카드로 물음.
+   */
+  static boolean autoOk(ApptParser.R r){
+    if(r==null||r.ask) return false;
+    if("casual".equals(r.src)||"contact".equals(r.src)) return false;
+    if(r.kind==ApptParser.PARCEL) return true;
+    return r.hasTime;
+  }
+
+  /** 같은 문자 id 를 이미 넣었으면 자동 삽입을 건너뜀 */
+  static D afterSeen(D d,String msgId,java.util.Set<String> seen){
+    if(d!=null&&d.r!=null&&"auto".equals(d.act)&&CalIds.seen(seen,msgId)){ d.act="skip"; d.reason="dup"; }
     return d;
   }
 

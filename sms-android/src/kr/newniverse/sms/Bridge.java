@@ -74,6 +74,7 @@ class Bridge {
   /** v12: 대화 말풍선 아래 카드 — 넣기 / 아니요. 본문은 저장소에서 다시 읽음 */
   @JavascriptInterface public String calMsgAdd(String key){ try{ return AutoCal.msgAct(a.getApplicationContext(),key,true); }catch(Throwable e){ return "fail"; } }
   @JavascriptInterface public String calMsgNo(String key){ try{ return AutoCal.msgAct(a.getApplicationContext(),key,false); }catch(Throwable e){ return "fail"; } }
+  @JavascriptInterface public String calMsgUndo(String key){ try{ return AutoCal.msgUndo(a.getApplicationContext(),key); }catch(Throwable e){ return "fail"; } }
   /** v8: 이 앱의 알림 설정 화면 열기(알림 권한·알림 종류가 꺼져 있을 때) */
   @JavascriptInterface public void openNotifSettings(){ a.runOnUiThread(()->{ try{ Intent i=new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,a.getPackageName()); a.startActivity(i); }catch(Exception e){ try{ a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+a.getPackageName()))); }catch(Exception x){} } }); }
   /** v4: 못 받은 장문 다시 받기 → 다시 시도한 개수 */
@@ -165,8 +166,8 @@ class Bridge {
     long now=System.currentTimeMillis();
     boolean show=AutoCal.showConvCards(a);
     java.util.Set<String> no=AutoCal.msgNoSet(a);
-    java.util.List<CalLogic.Entry> added=java.util.Collections.emptyList();
-    try{ if(show) added=new CalStore(a).load(); }catch(Throwable e){}
+    java.util.List<CalLogic.Entry> added=new java.util.ArrayList<>();
+    try{ if(show) added.addAll(new CalStore(a).load()); }catch(Throwable e){}
     for(MsgMerge.Item it:MsgMerge.conversation(sms,mms,lim)){
       try{
         JSONObject j=new JSONObject();
@@ -199,6 +200,10 @@ class Bridge {
       ApptParser.R r=null;
       try{ r=ApptParser.parse(body,at,contact,addr); }catch(Throwable e){ return; }
       boolean isAdd=r!=null&&MsgCal.already(added,r,addr);
+      if(!isAdd&&incoming&&!dismissed&&r!=null&&AutoCal.tryAutoOnOpen(a,key,addr,body,at)){
+        isAdd=true;
+        try{ added.clear(); added.addAll(new CalStore(a).load()); }catch(Throwable e){}
+      }
       MsgCal.Card c=MsgCal.card(body,at,contact,addr,now,show,incoming,dismissed,isAdd);
       if(c==null) return;
       JSONObject o=new JSONObject();

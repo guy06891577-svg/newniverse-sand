@@ -19,7 +19,7 @@ final class ApptParser {
   static final Pattern AGEN_W=Pattern.compile("[가-힣A-Za-z0-9]{2,12}(?:"+AGEN+")");
   static final Pattern BRACKET=Pattern.compile("[\\[【]([^\\]】]{2,20})[\\]】]");
   static final Pattern COMPANY=Pattern.compile("CJ\\s*대한통운|대한통운|롯데택배|롯데글로벌로지스|한진택배|로젠택배|우체국택배|우체국|쿠팡|경동택배|대신택배|GS25\\s*택배|CU\\s*택배|마켓컬리|컬리");
-  static final Pattern CONFIRM=Pattern.compile("예약\\s*(?:되었|됐|확인|확정|안내|완료|접수|일시|내역|시간|일정|알림)|예약일|예약하신|진료\\s*(?:일시|예정|안내|예약)|내원|방문\\s*(?:예정|일시|예약)|접종\\s*예약|검진\\s*(?:예약|일정)|리마인드|진료\\s*시간");
+  static final Pattern CONFIRM=Pattern.compile("예약\\s*(?:이\\s*)?(?:되었|됐|확인|확정|안내|완료|접수|일시|내역|시간|일정|알림)|예약일|예약하신|진료\\s*(?:일시|예정|안내|예약)|내원|방문\\s*(?:예정|일시|예약)|접종\\s*예약|검진\\s*(?:예약|일정)|리마인드|진료\\s*시간");
   static final Pattern CANCEL_RX=Pattern.compile("취소\\s*(?:되었|됐|완료|처리|되어|접수|됨)|예약[^.\\n]{0,25}취소\\s*(?:되|됨|완료)");
   static final Pattern CHANGE_RX=Pattern.compile("(?:변경|조정|연기)\\s*(?:되었|됐|완료|안내|처리|되어|됨)|(?:으)?로\\s*변경");
   static final Pattern WHO=Pattern.compile("([가-힣]{2,4})\\s*(?:님|환자)");
@@ -79,10 +79,20 @@ final class ApptParser {
     Matcher a=AGEN_W.matcher(b); if(a.find()) return a.group();
     return "";
   }
-  static boolean isLandline(String addr){
+  static String digits(String addr){
     String d=addr==null?"":addr.replaceAll("[^0-9+]","");
-    if(d.startsWith("+82")) d="0"+d.substring(3); else if(d.startsWith("82")&&d.length()>=10) d="0"+d.substring(2);
-    return d.matches("0(?:2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)\\d{7,8}");
+    if(d.startsWith("+82")) d="0"+d.substring(3); else if(d.startsWith("82")&&d.length()>=9) d="0"+d.substring(2);
+    return d;
+  }
+  static boolean isLandline(String addr){
+    return digits(addr).matches("0(?:2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)\\d{7,8}");
+  }
+  /** 1588·15xx·16xx·18xx 대표번호, 또는 02·지역·070 일반전화. 010 휴대전화는 아님 */
+  static boolean isBizNumber(String addr){
+    String d=digits(addr);
+    if(d.isEmpty()) return false;
+    if(isLandline(addr)) return true;
+    return d.matches("1[568]\\d{6,8}");
   }
   static String clean(String x){ return x==null?"":x.replaceAll("\\s+"," ").trim(); }
   static String first(Pattern p,String b){ Matcher m=p.matcher(b); return m.find()?clean(m.group(1)):""; }
@@ -189,7 +199,7 @@ final class ApptParser {
     else r.trusted=false;
     String base=r.org.isEmpty()?"일정":r.org;
     r.title=topic.isEmpty()?(school||!hosp&&!agen?base+" 일정":base+" 예약"):base+" · "+topic;
-    r.ask=(APPLY.matcher(n).find()&&!CONFIRM.matcher(n).find())||schoolAsk;
+    r.ask=(APPLY.matcher(n).find()&&!CONFIRM.matcher(n).find())||schoolAsk||"contact".equals(r.src);
     return r;
   }
   static int endOfFirst(String when){ Matcher m=DT_RX.matcher(when); return m.find()?m.end():when.length(); }
@@ -274,9 +284,13 @@ final class ApptParser {
       r.kind=PARCEL; r.org=cm.group().replaceAll("\\s+",""); r.when=t.ms; r.hasTime=false; r.src="parcel"; r.trusted=true; r.title="택배 도착 예정 · "+r.org; return r; }
     boolean cancel=CANCEL_RX.matcher(b).find(), change=!cancel&&CHANGE_RX.matcher(b).find(), conf=CONFIRM.matcher(b).find();
     if(!(cancel||change||conf)) return null;
+    String tag=tag(b); boolean biz=isBizNumber(addr);
     if(!org.isEmpty()){ r.org=org; r.src=AGEN_W.matcher(org).find()&&!HOSP_W.matcher(org).find()?"agency":"hosp"; r.trusted=true; }
-    else if(contact!=null&&!contact.isEmpty()){ r.org=contact; r.src="contact"; r.trusted=true; }
+    else if(!tag.isEmpty()&&(biz||conf||cancel||change)){ r.org=tag; r.src="biz"; r.trusted=true; }
+    else if(biz&&(conf||cancel||change)){ r.org=""; r.src="biz"; r.trusted=true; }
+    else if(contact!=null&&!contact.isEmpty()){ r.org=contact; r.src="contact"; r.trusted=true; r.ask=true; }
     else { r.org=""; r.src=""; r.trusted=false; }
+    if("contact".equals(r.src)) r.ask=true;
     if(cancel){ r.kind=CANCEL; DT t=L.get(0); r.when=t.ms; r.hasTime=t.hasTime; }
     else if(change){ r.kind=CHANGE; DT n=L.get(L.size()-1); r.when=n.ms; r.hasTime=n.hasTime; if(L.size()>=2){ DT o=L.get(0); r.oldWhen=o.ms; r.oldHasTime=o.hasTime; } }
     else { r.kind=NEW; DT p=L.get(0); for(DT t:L) if(t.hasTime){ p=t; break; } r.when=p.ms; r.hasTime=p.hasTime; }
