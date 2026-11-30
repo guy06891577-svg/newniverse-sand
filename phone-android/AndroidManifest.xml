@@ -30,6 +30,8 @@
   <!-- v7 화면 보내기: 허용 창을 거친 뒤에만, 한 장 찍는 동안 알림을 띄움 (접근성·원격 조작 없음) -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+  <!-- v8: 허용 직후 가장자리 「찍기」 단추(다른 앱 위에 표시). 화면 찍기를 쓸 때 한 번만 물어요. 접근성 아님, 원격 조작 없음 -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <queries>
     <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent>
     <intent><action android:name="android.intent.action.INSERT"/><data android:mimeType="vnd.android.cursor.dir/raw_contact"/></intent>

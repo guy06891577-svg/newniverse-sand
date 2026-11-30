@@ -6,6 +6,7 @@ import android.app.Application;
 import android.content.Intent;
 import android.graphics.*;
 import android.net.Uri;
+import android.provider.Settings;
 import android.os.Parcelable;
 import java.io.File;
 import org.junit.Test;
@@ -105,5 +106,21 @@ public class V7ShareTest {
     assertFalse(ShareLogic.smsHandlesImage(app));
   }
 
-  @Test public void versionIs7(){ assertEquals("7-test",Nv.VER); }
+  @Test public void versionIs8(){ assertEquals("8-test",Nv.VER); }
+
+  @Test public void penOpDrawsWithoutThrowing(){
+    Bitmap b=solid(200,200,0xFF101018);
+    android.graphics.Path path=new android.graphics.Path();
+    path.moveTo(20,20); path.lineTo(80,40); path.lineTo(120,120);
+    new ShareDrawView.PenOp(path).apply(b,new Canvas(b));
+    assertEquals(200,b.getWidth());
+    assertEquals(ShareDrawView.PEN,4);
+    assertEquals(ShareDrawView.ARROW,1);
+  }
+
+  @Test public void overlayHelperMatchesCanDrawOverlays(){
+    Application app=RuntimeEnvironment.getApplication();
+    assertEquals(Settings.canDrawOverlays(app), ShareShotBubble.canShow(app));
+  }
+
 }

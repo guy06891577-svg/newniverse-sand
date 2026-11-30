@@ -149,7 +149,7 @@ public class ShortcutAndManifestTest {
     assertTrue(p.contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"));
     assertFalse("인터넷 권한 없음",p.contains("android.permission.INTERNET"));
     assertFalse("접근성 없음",p.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"));
-    assertFalse(p.contains("android.permission.SYSTEM_ALERT_WINDOW"));
+    assertTrue("가장자리 찍기 단추",p.contains("android.permission.SYSTEM_ALERT_WINDOW"));
     assertFalse(p.contains("android.permission.CAPTURE_VIDEO_OUTPUT"));
     Element svc=byName("service",".ShareCaptureService");
     assertNotNull(svc);

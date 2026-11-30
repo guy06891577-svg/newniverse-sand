@@ -16,7 +16,7 @@ import android.util.DisplayMetrics;
 import android.view.WindowManager;
 import java.nio.ByteBuffer;
 
-/** 허용을 받은 뒤, 알림의 「이 화면 찍기」를 누를 때까지 기다렸다가 한 장만 찍고 바로 끝냄 */
+/** 허용을 받은 뒤, 가장자리 「찍기」 단추(또는 알림)를 누를 때까지 기다렸다가 한 장만 찍고 바로 끝냄 */
 public class ShareCaptureService extends Service {
   static final String ACT_START="kr.newniverse.phone.SHARE_START";
   static final String ACT_SHOT="kr.newniverse.phone.SHARE_SHOT";
@@ -29,6 +29,7 @@ public class ShareCaptureService extends Service {
   ImageReader reader;
   VirtualDisplay vd;
   boolean shooting, startedFg;
+  ShareShotBubble bubble;
 
   final MediaProjection.Callback cb=new MediaProjection.Callback(){
     @Override public void onStop(){ h.post(()->teardown(false)); }
@@ -38,7 +39,7 @@ public class ShareCaptureService extends Service {
     String a=i==null?null:i.getAction();
     if(ACT_CANCEL.equals(a)||i==null){ cancel(); return START_NOT_STICKY; }
     if(ACT_SHOT.equals(a)){ h.removeCallbacks(timeout); beginShot(); return START_STICKY; }
-    if(!startedFg){ if(!fg(waitNotif("찍을 화면을 열어 주세요","화면을 연 다음, 「이 화면 찍기」를 누르세요"))) { fail("화면 찍기를 시작하지 못했어요"); return START_NOT_STICKY; } }
+    if(!startedFg){ if(!fg(waitNotif("찍을 화면을 열어 주세요","가장자리 「찍기」 단추를 누르거나, 이 알림을 내려 「이 화면 찍기」를 누르세요"))) { fail("화면 찍기를 시작하지 못했어요"); return START_NOT_STICKY; } }
     if(proj==null){
       int rc=i.getIntExtra("rc",0);
       Intent data=parcel(i);
@@ -49,6 +50,7 @@ public class ShareCaptureService extends Service {
       }catch(Exception e){ proj=null; }
       if(proj==null){ fail("화면 찍기 허용이 곧 만료되었어요. 다시 시도해 주세요"); return START_NOT_STICKY; }
       try{ proj.registerCallback(cb,h); }catch(Exception e){}
+      showBubble();
     }
     h.removeCallbacks(timeout); h.postDelayed(timeout,WAIT_MS);
     return START_STICKY;
@@ -70,13 +72,29 @@ public class ShareCaptureService extends Service {
     }catch(Exception e){ return false; }
   }
 
+  private void showBubble(){
+    hideBubble();
+    try{
+      bubble=new ShareShotBubble(this,new ShareShotBubble.Listener(){
+        public void onShot(){ h.removeCallbacks(timeout); beginShot(); }
+        public void onCancel(){ cancel(); }
+      });
+      if(!bubble.show()) bubble=null;
+    }catch(Exception e){ bubble=null; }
+  }
+  private void hideBubble(){
+    try{ if(bubble!=null) bubble.hide(); }catch(Exception e){}
+    bubble=null;
+  }
+
   private void beginShot(){
     if(shooting) return;
     if(proj==null){ fail("화면 찍기가 이미 끝났어요. 다시 시작해 주세요"); return; }
     shooting=true;
+    hideBubble(); // 단추 자체가 사진에 안 남게
     try{ if(startedFg) fg(waitNotif("화면을 찍는 중","잠시만 기다려 주세요")); }catch(Exception e){}
-    // 알림이 화면을 가리지 않게 잠깐 기다림
-    h.postDelayed(this::openDisplay,450);
+    // 가장자리 단추·알림이 화면을 가리지 않게 잠깐 기다림
+    h.postDelayed(this::openDisplay,350);
   }
 
   @SuppressWarnings("deprecation")
@@ -176,6 +194,7 @@ public class ShareCaptureService extends Service {
   private final Runnable timeout=()->fail("시간이 지나 화면 찍기를 끝냈어요. 다시 눌러 주세요");
 
   private void releaseProj(){
+    hideBubble();
     try{ if(reader!=null){ reader.setOnImageAvailableListener(null,null); reader.close(); } }catch(Exception e){}
     reader=null;
     try{ if(vd!=null) vd.release(); }catch(Exception e){}
@@ -200,6 +219,7 @@ public class ShareCaptureService extends Service {
       .setCategory(Notification.CATEGORY_SERVICE)
       .addAction(new Notification.Action.Builder(null,"이 화면 찍기",shot).build())
       .addAction(new Notification.Action.Builder(null,"취소",cancel).build());
+    if(Build.VERSION.SDK_INT>=31) try{ b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE); }catch(Exception e){}
     return b.build();
   }
 

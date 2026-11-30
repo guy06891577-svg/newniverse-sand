@@ -5,14 +5,15 @@ import android.graphics.*;
 import android.view.*;
 import java.util.ArrayList;
 
-/** 캡처한 사진 위에 화살표·동그라미·가리기(블러)를 그림. 되돌리기 가능 */
+/** 캡처한 사진 위에 그리기(펜)·화살표·동그라미·가리기(블러)를 그림. 되돌리기 가능 */
 final class ShareDrawView extends View {
-  static final int ARROW=1, CIRCLE=2, BLUR=3;
+  static final int ARROW=1, CIRCLE=2, BLUR=3, PEN=4;
   static final int COLOR=ShareUi.A1;
   Bitmap base, work;
   final ArrayList<Op> ops=new ArrayList<>();
   int tool=ARROW;
   float x0,y0,x1,y1; boolean drag;
+  final Path preview=new Path();
   final RectF img=new RectF();
   final Paint fit=new Paint(Paint.FILTER_BITMAP_FLAG|Paint.ANTI_ALIAS_FLAG);
   final Paint dim=new Paint();
@@ -76,6 +77,8 @@ final class ShareDrawView extends View {
       } else if(tool==CIRCLE){
         RectF r=new RectF(x0,y0,x1,y1); r.sort();
         ShareLogic.drawCircle(c,r,st,COLOR);
+      } else if(tool==PEN){
+        if(!preview.isEmpty()) c.drawPath(preview,ShareLogic.strokePaint(st,COLOR));
       } else {
         ShareLogic.drawArrow(c,x0,y0,x1,y1,st,COLOR);
       }
@@ -88,13 +91,19 @@ final class ShareDrawView extends View {
     int act=e.getActionMasked();
     if(act==MotionEvent.ACTION_DOWN){
       if(!img.contains(x,y)) return false;
-      x0=x1=x; y0=y1=y; drag=true; getParent().requestDisallowInterceptTouchEvent(true); invalidate(); return true;
+      x0=x1=x; y0=y1=y; drag=true; preview.reset();
+      if(tool==PEN){ preview.moveTo(x,y); preview.lineTo(x+0.1f,y); }
+      getParent().requestDisallowInterceptTouchEvent(true); invalidate(); return true;
     }
     if(!drag) return false;
-    if(act==MotionEvent.ACTION_MOVE){ x1=x; y1=y; invalidate(); return true; }
+    if(act==MotionEvent.ACTION_MOVE){
+      x1=x; y1=y;
+      if(tool==PEN) preview.lineTo(x,y);
+      invalidate(); return true;
+    }
     if(act==MotionEvent.ACTION_UP||act==MotionEvent.ACTION_CANCEL){
       if(act==MotionEvent.ACTION_UP) commit();
-      drag=false; invalidate(); return true;
+      drag=false; preview.reset(); invalidate(); return true;
     }
     return false;
   }
@@ -102,21 +111,36 @@ final class ShareDrawView extends View {
   private void commit(){
     float min=Math.max(24,ShareLogic.strokeFor(base)*2);
     float dx=x1-x0,dy=y1-y0;
-    if(Math.hypot(dx,dy)<min && tool!=BLUR) return;
     Op op;
-    if(tool==BLUR){
+    if(tool==PEN){
+      Path bp=pathToBitmap();
+      if(bp==null||bp.isEmpty()) return;
+      op=new PenOp(bp);
+    } else if(tool==BLUR){
       RectF r=new RectF(toX(x0),toY(y0),toX(x1),toY(y1)); r.sort();
       if(r.width()<8||r.height()<8) return;
       Rect ir=new Rect(); r.roundOut(ir);
       op=new BlurOp(ir);
     } else if(tool==CIRCLE){
+      if(Math.hypot(dx,dy)<min) return;
       RectF r=new RectF(toX(x0),toY(y0),toX(x1),toY(y1)); r.sort();
       if(r.width()<8||r.height()<8) return;
       op=new CircleOp(r);
     } else {
+      if(Math.hypot(dx,dy)<min) return;
       op=new ArrowOp(toX(x0),toY(y0),toX(x1),toY(y1));
     }
     ops.add(op); rebuild(); if(listener!=null) listener.onChanged();
+  }
+
+  private Path pathToBitmap(){
+    if(preview.isEmpty()||img.width()<=0||img.height()<=0||base==null) return null;
+    Path p=new Path(preview);
+    Matrix m=new Matrix();
+    m.setScale(base.getWidth()/img.width(), base.getHeight()/img.height());
+    m.preTranslate(-img.left,-img.top);
+    p.transform(m);
+    return p;
   }
 
   interface Op{ void apply(Bitmap bmp,Canvas c); }
@@ -131,5 +155,9 @@ final class ShareDrawView extends View {
   static final class BlurOp implements Op {
     final Rect r; BlurOp(Rect r){ this.r=new Rect(r); }
     public void apply(Bitmap bmp,Canvas c){ ShareLogic.blurRect(bmp,new Rect(r)); }
+  }
+  static final class PenOp implements Op {
+    final Path path; PenOp(Path p){ this.path=new Path(p); }
+    public void apply(Bitmap bmp,Canvas c){ c.drawPath(path,ShareLogic.strokePaint(ShareLogic.strokeFor(bmp),COLOR)); }
   }
 }
