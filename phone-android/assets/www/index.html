@@ -161,7 +161,7 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
 .rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 #ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px;width:100%;padding:0 6px;margin-bottom:28px}
-.cb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--sub)}
+.cb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--sub);text-align:center;line-height:1.25}
 .cb .c{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--glass2);border:1px solid var(--line);transition:all .15s}
 .cb .c svg{width:26px;height:26px;stroke:var(--fg)}
 .cb.on .c{background:var(--acc);border-color:transparent}
@@ -482,6 +482,7 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
   <button class="cb" data-c="spk"><span class="c" data-i="spk"></span>스피커</button>
   <button class="cb" data-c="add"><span class="c" data-i="plus"></span>통화 추가</button>
   <button class="cb" data-c="hold"><span class="c" data-i="pause"></span>대기</button>
+  <button class="cb" data-c="share"><span class="c" data-i="screen"></span>화면 보내기</button>
  </div>
  <button class="endc" id="icEnd" aria-label="통화 종료" data-i="phone"></button>
  <div style="font-size:12.5px;color:var(--sub);margin-top:8px">종료</div>
@@ -596,7 +597,8 @@ Object.assign(P,{ // v6 선 아이콘
  img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
- big:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>'
+ big:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>' ,
+ screen:'<rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8 20h8M12 17v3"/><path d="M14 9.5l4-4M18 8.5V5.5h-3"/>'
 });
 const ic=(n,sw=1.7)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[n]||P.phone}</svg>`;
 $$('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i)));
@@ -909,7 +911,7 @@ function renderSettings(){const P0=ST.perms||{};const yes=b=>b?'<span class="ok"
   <div class="srow2"><div class="grow">기본 앱 설정 바로 열기</div><button class="sbtn" data-b="defapps">열기</button></div>
  </div>
  <div class="set glass"><h3>알아 두기</h3>
-  <div class="steps">112·119 같은 긴급 전화는 안전을 위해 항상 폰 기본 전화 앱이 연결해요.<br>통화 녹음은 넣지 않았어요 (안드로이드가 일반 앱의 통화 녹음을 막아요).<br>뉴니버스 전화 v6 시험판 · ${esc(ST.ver||'')} · 안드로이드 ${ST.sdk||'?'}</div>
+  <div class="steps">112·119 같은 긴급 전화는 안전을 위해 항상 폰 기본 전화 앱이 연결해요.<br>통화 녹음은 넣지 않았어요 (안드로이드가 일반 앱의 통화 녹음을 막아요).<br>뉴니버스 전화 v7 시험판 · ${esc(ST.ver||'')} · 안드로이드 ${ST.sdk||'?'}</div>
  </div>`}
 
 /* ---------- 화면 전환 ---------- */
@@ -965,7 +967,7 @@ window.NV_call=(s)=>{CS=s;const calls=s.calls||[];const byId=id=>calls.find(c=>c
   const st=live.state;$('#icLabel').textContent=st==='active'?'통화 중':st==='holding'?'대기 중':st==='ending'?'끊는 중…':'연결 중…';
   const au=s.audio||{};$('.cb[data-c=mute]').classList.toggle('on',!!au.muted);$('.cb[data-c=spk]').classList.toggle('on',au.route==='speaker');
   $('.cb[data-c=hold]').classList.toggle('on',st==='holding');$('.cb[data-c=hold]').classList.toggle('dis',!live.canHold);
-  ['kp','add','hold','mute','spk'].forEach(k=>$(`.cb[data-c=${k}]`).classList.toggle('dis',k==='hold'?!live.canHold||(st!=='active'&&st!=='holding'):st==='ending'));
+  ['kp','add','hold','mute','spk','share'].forEach(k=>$(`.cb[data-c=${k}]`).classList.toggle('dis',k==='hold'?!live.canHold||(st!=='active'&&st!=='holding'):k==='share'?st!=='active'&&st!=='holding':st==='ending'));
   const other=calls.find(c=>c.id!==live.id&&c.state!=='ended');const w=$('#icWait');
   if(other){w.classList.add('on');w.innerHTML=`<span>${esc(who(other))} · ${other.state==='holding'?'대기 중':'연결 중'}</span>${other.state==='holding'?'<button data-sw>전환</button>':''}`}else w.classList.remove('on');
   clearInterval(tmr);const tick=()=>{if(live.state==='active'&&live.since>0){const t=Math.max(0,(Date.now()-live.since)/1000|0);$('#tmr').textContent=(t>=3600?Math.floor(t/3600)+':':'')+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}else $('#tmr').textContent=st==='holding'?'대기 중':'연결 중…'};tick();tmr=setInterval(tick,500);
@@ -987,6 +989,7 @@ $$('#inQr button').forEach(b=>b.onclick=()=>{NV&&NV.rejectMsg(b.dataset.qr)});
 $('#ctl').addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b||!NV)return;buzz();const c=b.dataset.c,au=(CS&&CS.audio)||{};
  if(c==='kp'){$('#dtmf').classList.add('on');$('#ctl').style.display='none';return}
  if(c==='add'){NV.addCall();return}
+ if(c==='share'){if(!b.classList.contains('dis'))NV.shareScreen&&NV.shareScreen();return}
  if(c==='mute')NV.mute(!au.muted);
  if(c==='spk')NV.speaker(au.route!=='speaker');
  if(c==='hold')NV.hold(!b.classList.contains('on'));

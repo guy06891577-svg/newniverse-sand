@@ -142,4 +142,34 @@ public class ShortcutAndManifestTest {
     String st=new String(java.nio.file.Files.readAllBytes(new File("../../res/values/modes_strings.xml").toPath()),"UTF-8");
     assertTrue(st.contains("운전 중")&&st.contains("회의 중")); assertFalse(st.contains("유니"));
   }
+
+  @Test public void v7ShareScreenIsLocalAndHasNoAccessibility(){
+    Set<String> p=perms();
+    assertTrue(p.contains("android.permission.FOREGROUND_SERVICE"));
+    assertTrue(p.contains("android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"));
+    assertFalse("인터넷 권한 없음",p.contains("android.permission.INTERNET"));
+    assertFalse("접근성 없음",p.contains("android.permission.BIND_ACCESSIBILITY_SERVICE"));
+    assertFalse(p.contains("android.permission.SYSTEM_ALERT_WINDOW"));
+    assertFalse(p.contains("android.permission.CAPTURE_VIDEO_OUTPUT"));
+    Element svc=byName("service",".ShareCaptureService");
+    assertNotNull(svc);
+    assertEquals("false",svc.getAttributeNS(A,"exported"));
+    assertEquals("mediaProjection",svc.getAttributeNS(A,"foregroundServiceType"));
+    Element cons=byName("activity",".ShareConsentActivity");
+    assertEquals("false",cons.getAttributeNS(A,"exported"));
+    Element ed=byName("activity",".ShareEditActivity");
+    assertEquals("false",ed.getAttributeNS(A,"exported"));
+    Element alias=byName("activity-alias",".ShareEditAlias");
+    assertEquals("true",alias.getAttributeNS(A,"exported"));
+    assertEquals(".ShareEditActivity",alias.getAttributeNS(A,"targetActivity"));
+    Element prov=byName("provider",".SharePhotoProvider");
+    assertEquals("false",prov.getAttributeNS(A,"exported"));
+    assertEquals("true",prov.getAttributeNS(A,"grantUriPermissions"));
+    // 접근성 서비스 선언 없음
+    NodeList svcs=doc.getElementsByTagName("service");
+    for(int i=0;i<svcs.getLength();i++){
+      Element e=(Element)svcs.item(i);
+      assertFalse("접근성 서비스 없음",e.getAttributeNS(A,"permission").contains("BIND_ACCESSIBILITY_SERVICE"));
+    }
+  }
 }

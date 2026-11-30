@@ -48,7 +48,7 @@ window.NVPhone={
  call:n=>{L('call',n);return 'ok'}, sms:n=>L('sms',n), deleteCalls:()=>0,
  modes:()=>JSON.stringify({now:Date.now(),cfg:{},defs:[],active:cfg.active||null,pending:null,perms:{},def}),
  modeSummary:()=>'{}', modeDismiss:()=>{}, modeStart:()=>'{}', modeStop:()=>'{}', modeSave:()=>'{}', modeAsk:()=>{},
- state:()=>JSON.stringify(state), answer:()=>L('answer'), reject:()=>L('reject'), rejectMsg:m=>L('rejectMsg',m), hangup:()=>L('hangup'), mute:()=>{}, speaker:()=>{}, hold:()=>{}, swap:()=>{}, addCall:()=>{}, dtmf:()=>{},
+ state:()=>JSON.stringify(state), answer:()=>L('answer'), reject:()=>L('reject'), rejectMsg:m=>L('rejectMsg',m), hangup:()=>L('hangup'), mute:()=>{}, speaker:()=>{}, hold:()=>{}, swap:()=>{}, addCall:()=>{}, shareScreen:()=>L('shareScreen'), dtmf:()=>{},
  holdOpen:b=>L('holdOpen',b),
  locked:()=>locked,
  callerLine:n=>{L('callerLine',n);if(locked)return JSON.stringify({locked:true});const k=key(n);const m=memos.filter(x=>x.k===k).sort((a,b)=>b.at-a.at);
@@ -109,6 +109,17 @@ async def main():
             t = await pg.inner_text('#icCtx')
             ok('caller_line_incall', '견적서 다시 보내기' in t, t)
             await shot(pg, '02_incall_caller_line')
+            ok('share_btn_on_incall', '화면 보내기' in await pg.inner_text('#ctl'), await pg.inner_text('#ctl'))
+            dis = await pg.get_attribute('#ctl [data-c=share]', 'class') or ''
+            ok('share_btn_enabled_when_active', 'dis' not in dis.split(), dis)
+            await pg.click('#ctl [data-c=share]'); await pg.wait_for_timeout(80)
+            ok('share_btn_calls_native', any(x[0]=='shareScreen' for x in await log(pg)), await log(pg))
+            await pg.evaluate("__state({calls:[{id:7,state:'ending',num:'01023456789',name:'김민수',since:0,dir:'in',canHold:true}],live:7,audio:{}})")
+            await pg.wait_for_timeout(80)
+            dis = await pg.get_attribute('#ctl [data-c=share]', 'class') or ''
+            ok('share_btn_disabled_when_ending', 'dis' in dis.split(), dis)
+            await pg.evaluate(f"__state({json.dumps(LIVE(int(time.time()*1000) - 30000))})")
+            await pg.wait_for_timeout(80)
             # ---------- 2) 통화 끝 → 메모 카드 ----------
             await pg.evaluate(f"__state({json.dumps(END(True))})"); await pg.wait_for_timeout(300)
             ok('memo_card_shown', await cur(pg) == 'memocard', await cur(pg))

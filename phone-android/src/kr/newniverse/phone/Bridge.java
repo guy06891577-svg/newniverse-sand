@@ -211,6 +211,12 @@ class Bridge {
   @JavascriptInterface public void voiceStop(){ a.runOnUiThread(VoiceNote::stop); }
   @JavascriptInterface public void voiceCancel(){ a.runOnUiThread(VoiceNote::cancel); }
   /** 통화 끝난 뒤 메모 카드가 떠 있는 동안 화면을 닫지 않음 */
+  /** v7 지금 이 화면 함께 보기: 안내 화면을 연 뒤 한 장만 찍음 */
+  @JavascriptInterface public void shareScreen(){ a.runOnUiThread(()->{
+    CallActivity.setShareBusy(true);
+    try{ a.startActivity(new Intent(a,ShareConsentActivity.class)); }catch(Exception e){ CallActivity.setShareBusy(false); }
+  }); }
+
   @JavascriptInterface public void holdOpen(boolean b){ a.runOnUiThread(()->{ if(a instanceof CallActivity) ((CallActivity)a).setHold(b); }); }
 
   // ---------- 차단 ----------

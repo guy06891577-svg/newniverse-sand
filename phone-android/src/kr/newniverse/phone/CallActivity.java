@@ -11,6 +11,8 @@ import org.json.*;
 public class CallActivity extends Activity implements CallService.Listener {
   static final String ACTION_ANSWER="kr.newniverse.phone.ANSWER";
   WebView w; PowerManager.WakeLock prox; boolean hold; final Handler h=new Handler(Looper.getMainLooper());
+  /** v7 화면 보내기 동안에는 귀에 대도 화면을 끄지 않음 */
+  static volatile boolean shareBusy;
 
   @SuppressWarnings("deprecation")
   @Override protected void onCreate(Bundle b){
@@ -35,13 +37,24 @@ public class CallActivity extends Activity implements CallService.Listener {
     boolean wantProx=false;
     try{ JSONObject o=new JSONObject(s); JSONArray a=o.getJSONArray("calls"); String route=o.getJSONObject("audio").optString("route","earpiece");
       boolean active=false,ring=o.optLong("ringing")!=0; for(int k=0;k<a.length();k++) if("active".equals(a.getJSONObject(k).optString("state"))||"dialing".equals(a.getJSONObject(k).optString("state"))) active=true;
-      wantProx=active&&!ring&&"earpiece".equals(route); }catch(Exception e){}
+      wantProx=active&&!ring&&"earpiece".equals(route)&&!shareBusy; }catch(Exception e){}
     if(prox!=null){ try{ if(wantProx&&!prox.isHeld()) prox.acquire(3*60*60*1000L); else if(!wantProx&&prox.isHeld()) prox.release(); }catch(Exception e){} }
     if(!CallService.inCall()){ h.removeCallbacks(fin); if(!hold) h.postDelayed(fin,1800); } else h.removeCallbacks(fin);
   }
   private final Runnable fin=()->{ if(!CallService.inCall()&&!hold) finish(); };
   // v6 통화 메모 카드가 떠 있는 동안은 닫지 않음 (안전하게 3분 뒤에는 닫음)
   private final Runnable holdTimeout=()->{ hold=false; VoiceNote.cancel(); if(!CallService.inCall()) finish(); };
+  static void setShareBusy(boolean b){
+    shareBusy=b;
+    CallService.Listener l=CallService.listener;
+    if(l instanceof CallActivity){
+      CallActivity a=(CallActivity)l;
+      a.h.post(()->{
+        if(b){ try{ if(a.prox!=null&&a.prox.isHeld()) a.prox.release(); }catch(Exception e){} }
+        a.push();
+      });
+    }
+  }
   void setHold(boolean b){ hold=b; h.removeCallbacks(holdTimeout); if(b){ h.removeCallbacks(fin); h.postDelayed(holdTimeout,3*60000L); } else if(!CallService.inCall()){ h.removeCallbacks(fin); h.postDelayed(fin,300); } }
   void js(String s){ if(w!=null) w.post(()->{ if(w!=null) w.evaluateJavascript(s,null); }); }
   @Override public void onRequestPermissionsResult(int rq,String[] p,int[] g){
