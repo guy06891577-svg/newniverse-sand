@@ -36,6 +36,7 @@ final class NvTts {
     int setLanguage(Locale loc);
     void setOnUtteranceProgressListener(UtteranceProgressListener l);
     int speak(String text, int queue, Bundle params, String id);
+    int setSpeechRate(float r);
     void stop();
     void shutdown();
   }
@@ -48,11 +49,16 @@ final class NvTts {
     public int setLanguage(Locale loc){ return t.setLanguage(loc); }
     public void setOnUtteranceProgressListener(UtteranceProgressListener l){ t.setOnUtteranceProgressListener(l); }
     public int speak(String text, int queue, Bundle params, String id){ return t.speak(text, queue, params, id); }
+    public int setSpeechRate(float r){ return t.setSpeechRate(r); }
     public void stop(){ t.stop(); }
     public void shutdown(){ t.shutdown(); }
   }
 
   static final int WAIT_MS=3500, SPEAK_WATCH_MS=2000, RESUME_GAP_MS=350;
+  /** v49: 조금 천천히(0.9) — 날짜·숫자가 뭉개지지 않게 */
+  static final float RATE=0.9f;
+  /** v49: 한국어 음성이 없어서 실패했는지(마지막 엔진까지) — JS에 "nolang"으로 알림 */
+  boolean langMissing;
   final Sink sink; final Handler ui;
   Maker maker=(c,l,engine)->{
     TextToSpeech t=(engine==null||engine.isEmpty())?new TextToSpeech(c,l):new TextToSpeech(c,l,engine);
@@ -116,7 +122,7 @@ final class NvTts {
     final String t=text==null?"":text.trim();
     if(t.isEmpty()) return "fail";
     if(!"1".equals(force) && muted()) return "mute";
-    if(failed && !starting){ tries=0; plan=null; failed=false; ready=false; } // 스피커 단추·다시 묻기
+    if(failed && !starting){ tries=0; plan=null; failed=false; ready=false; langMissing=false; } // 스피커 단추·다시 묻기
     if(ready && eng!=null){
       pend=null;
       runMain(()->doSpeak(t));
@@ -192,10 +198,13 @@ final class NvTts {
         try{ lang=eng.setLanguage(Locale.KOREA); }catch(Exception e){}
       }
       if(badLang(lang)){
+        langMissing=true;
         if(hasMoreEngines()) start();
         else finishFail();
         return;
       }
+      langMissing=false;
+      try{ eng.setSpeechRate(RATE); }catch(Exception e){}
       try{
         eng.setOnUtteranceProgressListener(new UtteranceProgressListener(){
           @Override public void onStart(String id){ ui.post(()->{ talking=true; ui.removeCallbacks(speakWatch); sink.onTts("start"); }); }
@@ -253,7 +262,7 @@ final class NvTts {
     ui.removeCallbacks(speakWatch);
     pend=null;
     shutdownQuiet();
-    sink.onTts("error");
+    sink.onTts(langMissing?"nolang":"error");
   }
 
   void doSpeak(String t){

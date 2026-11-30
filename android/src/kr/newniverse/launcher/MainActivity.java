@@ -128,8 +128,8 @@ public class MainActivity extends Activity {
       c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS); }
   }
   @Override public void onWindowFocusChanged(boolean h){ super.onWindowFocusChanged(h); if(h) applyBars(); }
-  @Override protected void onResume(){ super.onResume(); applyBars(); try{ if(nvTts!=null) nvTts.onHostResume(); }catch(Exception e){} js("window.NV_onResume&&NV_onResume()"); }
-  @Override protected void onPause(){ super.onPause(); speechCancel(); js("window.NV_onPause&&NV_onPause()"); }
+  @Override protected void onResume(){ super.onResume(); applyBars(); netWatch(true); notifRebind(); try{ if(nvTts!=null) nvTts.onHostResume(); }catch(Exception e){} js("window.NV_onResume&&NV_onResume()"); }
+  @Override protected void onPause(){ super.onPause(); netWatch(false); speechCancel(); js("window.NV_onPause&&NV_onPause()"); }
   static final int REQ_LOC=7301;
   static final int REQ_EXP=7302, REQ_IMP=7303, REQ_CON=7304, REQ_MIC=7305, REQ_SPEECH=7306;
   String pendExport=null;
@@ -160,6 +160,10 @@ public class MainActivity extends Activity {
     try{ o.put("flash",torchState); o.put("bright",Settings.System.getInt(cr,Settings.System.SCREEN_BRIGHTNESS,128)/255.0); o.put("autoBright",Settings.System.getInt(cr,Settings.System.SCREEN_BRIGHTNESS_MODE,0)==1); }catch(Exception e){}
     return o.toString(); }
   void startI(Intent i){ try{ i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i);}catch(Exception e){ try{ Intent j=new Intent(Settings.ACTION_SETTINGS); j.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(j);}catch(Exception e2){} } }
+  /** v49: 허용은 켜져 있는데 알림 서비스가 붙어 있지 않으면(APK 덮어 깐 뒤 등) 다시 붙여 달라고 요청 */
+  long rebindAt;
+  void notifRebind(){ try{ if(!DriveReader.needRebind(notifGranted(),NotifService.inst!=null)) return; long now=android.os.SystemClock.uptimeMillis(); if(now-rebindAt<5000) return; rebindAt=now;
+      android.service.notification.NotificationListenerService.requestRebind(new ComponentName(this,NotifService.class)); android.util.Log.i("NVDrive","notif requestRebind"); }catch(Exception e){ android.util.Log.w("NVDrive","rebind "+e); } }
   boolean notifGranted(){ try{ ComponentName cn=new ComponentName(this,NotifService.class);
       if(Build.VERSION.SDK_INT>=27) return ((android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE)).isNotificationListenerAccessGranted(cn);
       String v=Settings.Secure.getString(getContentResolver(),"enabled_notification_listeners"); return v!=null&&v.contains(cn.flattenToString()); }catch(Exception e){ return false; } }
@@ -187,6 +191,16 @@ public class MainActivity extends Activity {
   @SuppressWarnings("deprecation")
   @Override public void onBackPressed(){ js("window.NV_onBack&&NV_onBack()"); }
 
+  // v49: 인터넷이 끊겼다 돌아오면 웹에 알림 → 버스 정보를 바로 다시 확인 (화면이 보일 때만 등록)
+  android.net.ConnectivityManager.NetworkCallback netCb;
+  void netWatch(boolean on){
+    try{ android.net.ConnectivityManager cm=(android.net.ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE); if(cm==null) return;
+      if(on&&netCb==null){ netCb=new android.net.ConnectivityManager.NetworkCallback(){
+          @Override public void onAvailable(android.net.Network n){ js("window.NV_onNet&&NV_onNet(1)"); }
+          @Override public void onLost(android.net.Network n){ js("window.NV_onNet&&NV_onNet(0)"); } };
+        cm.registerDefaultNetworkCallback(netCb); }
+      else if(!on&&netCb!=null){ android.net.ConnectivityManager.NetworkCallback c=netCb; netCb=null; try{ cm.unregisterNetworkCallback(c);}catch(Exception e){} }
+    }catch(Exception e){ netCb=null; } }
   void js(final String code){ ui.post(()->{ if(web!=null) web.evaluateJavascript(code,null); }); }
 
   String pkgOf(Intent i){ try{ ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY); if(r!=null&&r.activityInfo!=null&&!"android".equals(r.activityInfo.packageName)) return r.activityInfo.packageName; }catch(Exception e){} return ""; }
@@ -403,8 +417,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void openAction(String act){ if(act==null||!act.startsWith("android.settings.")) return; startI(new Intent(act)); }
     // v29 최근 앱: 추가판에서 접근성이 켜져 있으면 폰의 진짜 최근 앱 화면을 열 수 있음
     @JavascriptInterface public boolean sysRecents(){ if(Flavor.BASIC) return false;
-      try{ return (Boolean)Class.forName(getPackageName()+".LockService").getMethod("recents").invoke(null); }catch(Throwable e){ return false; } }
+      return SvcBridge.recents(); }
     // v28 가까운 정류장 버스 도착
+    @JavascriptInterface public String busNet(){ return BusInfo.net(MainActivity.this); }
     @JavascriptInterface public String busPerm(){ return BusInfo.perm(MainActivity.this); }
     @JavascriptInterface public void busAskPerm(){ ui.post(()->{ try{ requestPermissions(new String[]{BusInfo.FINE,BusInfo.COARSE},REQ_LOC);}catch(Exception e){ js("window.NV_onBusPerm&&NV_onBusPerm('none')"); } }); }
     @JavascriptInterface public String busKeyInfo(){ return BusInfo.keyInfo(MainActivity.this); }
@@ -566,7 +581,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String lockScreen(){
       if(Flavor.BASIC) return "dim";   // 기본판: 접근성 서비스 없음 → 화면을 어둡게만
       if(Build.VERSION.SDK_INT<28) return "old";
-      try{ if((Boolean)Class.forName(getPackageName()+".LockService").getMethod("lock").invoke(null)) return "ok"; }catch(Throwable e){ return "dim"; }
+      String lr=SvcBridge.lock(); if("ok".equals(lr)) return "ok"; if("none".equals(lr)||"err".equals(lr)) return "dim";
       return lockEnabled()?"wait":"need";
     }
     @JavascriptInterface public String flavor(){ return Flavor.BASIC?"basic":"plus"; }
@@ -575,13 +590,15 @@ public class MainActivity extends Activity {
     @JavascriptInterface public boolean pwrAvail(){ return Flavor.POWER; }
     @JavascriptInterface public boolean pwrEnabled(){
       if(!Flavor.POWER) return false;
-      try{ if((Boolean)Class.forName(getPackageName()+".PowerService").getMethod("connected").invoke(null)) return true; }catch(Throwable e){}
+      if(SvcBridge.pwrConnected()) return true;
       try{ String v=Settings.Secure.getString(getContentResolver(),Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES); if(v==null) return false;
         String p=getPackageName().toLowerCase(); String s=v.toLowerCase();
         return s.contains(p+"/")&&(s.contains("powerservice")||s.contains("lockservice")); }catch(Exception e){ return false; } }
     @JavascriptInterface public String pwrOpen(){
       if(!Flavor.POWER) return "none";
-      try{ if((Boolean)Class.forName(getPackageName()+".PowerService").getMethod("dialog").invoke(null)) return "ok"; }catch(Throwable e){}
+      String r=SvcBridge.pwrOpen();
+      if("ok".equals(r)||"refused".equals(r)||"err".equals(r)) return r;
+      if("none".equals(r)) return "none";
       return pwrEnabled()?"wait":"need"; }
     /** 뉴니버스 전원 창 접근성 설정으로. 안드로이드 11+는 해당 서비스 화면, 아니면 접근성 목록(해당 항목 강조). */
     @JavascriptInterface public void pwrSettings(){
@@ -779,6 +796,8 @@ public class MainActivity extends Activity {
         o.put("phone",pkgOn("kr.newniverse.phone"));
         o.put("sms",pkgOn("kr.newniverse.sms"));
         o.put("notif",notifGranted());
+        o.put("notifLive",NotifService.inst!=null);
+        o.put("nativeRead",true);
         o.put("contacts",checkSelfPermission(android.Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_GRANTED);
         String[][] N={{"kakao","com.kakao.navi"},{"kakaomap","net.daum.android.map"},{"tmap","com.skt.tmap.ku"},{"tmap","com.skt.tmap"},{"naver","com.nhn.android.nmap"},{"gmap","com.google.android.apps.maps"}};
         java.util.Set<String> seen=new java.util.HashSet<>();
@@ -792,6 +811,8 @@ public class MainActivity extends Activity {
       return o.toString();
     }
     @JavascriptInterface public String driveMsgs(){ return NotifService.msgPeek(); }
+    /** v49: 운전 모드 켜짐을 알림 서비스와 나눔(알림이 오면 서비스가 직접 읽음) */
+    @JavascriptInterface public void driveSet(boolean on){ DriveReader.set(MainActivity.this,on); if(on) ui.post(()->notifRebind()); }
     @JavascriptInterface public String driveOpenNav(String which){
       String w=which==null?"":which.trim().toLowerCase(java.util.Locale.US);
       String[][] N={{"kakao","com.kakao.navi"},{"kakaomap","net.daum.android.map"},{"tmap","com.skt.tmap.ku"},{"tmap","com.skt.tmap"},{"naver","com.nhn.android.nmap"},{"gmap","com.google.android.apps.maps"}};

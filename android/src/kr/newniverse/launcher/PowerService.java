@@ -33,8 +33,13 @@ public class PowerService extends AccessibilityService {
   @Override public void onAccessibilityEvent(AccessibilityEvent e){ /* 화면 내용은 읽지 않음. 이벤트는 무시. */ }
   @Override public void onInterrupt(){}
 
+  /** 시험 전용: performGlobalAction 결과를 바꿔 볼 때만 씀(평소 null) */
+  interface Act{ boolean run(AccessibilityService s,int action); }
+  static volatile Act testAct;
+
   static boolean runAction(AccessibilityService s, int action){
     if(s==null) return false;
+    if(testAct!=null) return testAct.run(s,action);
     if(Looper.myLooper()==Looper.getMainLooper()){
       try{ return s.performGlobalAction(action); }catch(Exception e){ return false; }
     }
@@ -49,17 +54,21 @@ public class PowerService extends AccessibilityService {
   }
 
   /** 전원 창만 연다. 추가판에서 화면 끄기 서비스가 이미 켜져 있으면 그 서비스의 performGlobalAction만 빌린다(화면은 읽지 않음). */
-  static boolean dialog(){
+  /** v49: 반드시 public — MainActivity가 반사(getMethod)로 부름. 패키지 전용이면 NoSuchMethodException으로 늘 실패(v44b~v48). */
+  public static boolean dialog(){ return "ok".equals(open()); }
+
+  /** ok=열림 · wait=서비스가 아직 안 붙음(붙으면 바로 염) · refused=붙었는데 안드로이드가 거절(performGlobalAction=false) */
+  public static String open(){
     PowerService s=inst;
-    if(s!=null){ pendDialog=false; return runAction(s, GLOBAL_ACTION_POWER_DIALOG); }
+    if(s!=null){ pendDialog=false; return runAction(s, GLOBAL_ACTION_POWER_DIALOG)?"ok":"refused"; }
     try{
       Object o=Class.forName("kr.newniverse.launcher.LockService").getDeclaredField("inst").get(null);
-      if(o instanceof AccessibilityService){ pendDialog=false; return runAction((AccessibilityService)o, GLOBAL_ACTION_POWER_DIALOG); }
+      if(o instanceof AccessibilityService){ pendDialog=false; return runAction((AccessibilityService)o, GLOBAL_ACTION_POWER_DIALOG)?"ok":"refused"; }
     }catch(Throwable e){}
     pendDialog=true;
-    return false;
+    return "wait";
   }
-  static boolean connected(){
+  public static boolean connected(){
     if(inst!=null) return true;
     try{ return Class.forName("kr.newniverse.launcher.LockService").getDeclaredField("inst").get(null)!=null; }catch(Throwable e){ return false; }
   }

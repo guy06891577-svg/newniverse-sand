@@ -407,7 +407,7 @@
   #bus .bh b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bus .bh small{display:block;font-size:11.5px;color:var(--nv-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bus .tag{flex:none;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.2px}
-  #bus .tag.demo{background:rgba(255,196,90,.18);color:#ffd48a;border:1px solid rgba(255,196,90,.45)}
+  #bus .tag.demo{background:rgba(160,120,255,.18);color:#d9ccff;border:1px solid rgba(170,140,255,.45)}
   #bus .tag.live{background:rgba(90,230,160,.16);color:#8ff0c0;border:1px solid rgba(90,230,160,.42)}
   #bus .x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:rgba(255,255,255,.7);display:grid;place-items:center;padding:0}
   #bus .x .ni{width:16px;height:16px}
@@ -416,8 +416,8 @@
   #bus .r{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--nv-r-s);background:var(--nv-glass);border:1px solid rgba(255,255,255,.07)}
   #bus .no{min-width:46px;text-align:center;font-size:14px;font-weight:800;padding:3px 8px;border-radius:9px;background:rgba(80,140,255,.22);border:1px solid rgba(120,170,255,.45)}
   #bus .no.t1{background:rgba(70,200,120,.2);border-color:rgba(90,220,140,.5)}
-  #bus .no.t2{background:rgba(255,120,90,.2);border-color:rgba(255,140,110,.5)}
-  #bus .no.t3{background:rgba(255,200,80,.18);border-color:rgba(255,210,110,.5)}
+  #bus .no.t2{background:rgba(160,110,255,.22);border-color:rgba(180,150,255,.5)}
+  #bus .no.t3{background:rgba(80,200,235,.18);border-color:rgba(120,215,240,.5)}
   #bus .eta{flex:1;font-size:16px;font-weight:700}
   #bus .r .eta{flex:none;min-width:44px}
   #bus .r .dr{flex:1;min-width:0;font-size:12.5px;color:var(--nv-fg,#fff);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -474,10 +474,17 @@
   #phone[data-ui=bojagi] #settings .bkey input{background:rgba(120,90,60,.08);color:#2e2218;border-color:rgba(120,90,60,.3)}
   #bus .fv{flex:none;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--nv-line);background:var(--nv-glass2);color:#fff;font:700 11px var(--nv-font);white-space:nowrap}
   #bus .fv.all{background:rgba(255,255,255,.08);color:var(--nv-sub)}
+  #bus .fv{display:inline-flex;align-items:center;gap:3px}#bus .fv .ni{width:12px;height:12px}
   #bus .c.fn,#bus .r.fn{border-color:rgba(160,240,200,.6);box-shadow:0 0 0 1px rgba(160,240,200,.25),0 0 14px rgba(120,230,180,.22)}
   #bus .eta.nd{font-size:12.5px;font-weight:600;color:var(--nv-sub)}
   #bus .c .eta.nd{font-size:11.5px}
   #bus .nd2{margin-top:6px;font-size:10.5px;color:rgba(255,255,255,.55);line-height:1.4}
+  /* v49: 지난 정보 · 다시 확인 */
+  #bus .tag.old{background:rgba(255,255,255,.08);color:var(--nv-sub);border:1px solid var(--nv-line)}
+  #bus .er{margin-top:7px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--nv-sub);line-height:1.35}
+  #bus .er span{flex:1;min-width:0}
+  #bus .rt{flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(150,170,255,.5);background:linear-gradient(135deg,rgba(110,190,255,.24),rgba(160,120,255,.24));color:#fff;font:700 11.5px var(--nv-font)}
+  #bus .rt .ni{width:14px;height:14px}
   #busnote{position:absolute;left:50%;top:44px;transform:translate(-50%,-8px);z-index:7;max-width:86%;padding:9px 14px;border-radius:999px;background:rgba(20,30,40,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(160,240,200,.45);color:#eafff5;font:600 13px var(--nv-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease}
   #busnote.on{opacity:1;transform:translate(-50%,0)}
   .bfav{display:flex;gap:8px;margin-top:8px}.bfav input{flex:1;min-width:0}
@@ -490,6 +497,7 @@
   #bus.cp .cr span{font-size:12.5px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--nv-glass2);border:1px solid var(--nv-line);white-space:nowrap}
   #bus.cp .cr span.d{padding:2px 7px 3px;line-height:1.25}
   #bus.cp .cr span i{display:block;font-style:normal;font-size:10px;font-weight:600;color:var(--nv-sub);max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  #bus.cp .rt{height:26px;padding:0 9px;font-size:11px}
   /* ===== v38b 앱 없는 홈 (1단계) ===== */
   #nh{position:absolute;inset:0;z-index:4;display:none;overflow:hidden;background:#05061a;touch-action:none;color:#fff;font-family:var(--nv-font,system-ui,sans-serif);-webkit-user-select:none;user-select:none}
   #phone.nh #nh{display:block}
@@ -527,6 +535,17 @@
   #nhDrive .drv-hd small{display:block;margin-top:6px;color:rgba(220,230,255,.7);font:500 14px/1.4 var(--nv-font,system-ui,sans-serif)}
   #nhDrive .drv-line{min-height:44px;margin:8px 0 14px;padding:10px 14px;border-radius:16px;text-align:center;
     background:rgba(255,255,255,.06);border:1px solid rgba(180,200,255,.2);color:rgba(230,238,255,.9);font:500 15px/1.45 var(--nv-font,system-ui,sans-serif)}
+  /* v49: 운전 모드 — 알림 접근 안내 카드 */
+  #nhDrive .drv-acc{display:none;margin:0 0 12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(160,190,255,.35);color:#eef4ff;font:500 14px/1.45 var(--nv-font,system-ui,sans-serif)}
+  #nhDrive .drv-acc.on{display:block}
+  #nhDrive .drv-acc b{display:block;font-weight:800;font-size:15.5px;margin-bottom:4px}
+  #nhDrive .drv-acc p{margin:0 0 8px;color:rgba(220,230,255,.82)}
+  #nhDrive .drv-acc .rs{font-size:13px;color:rgba(210,222,255,.72)}
+  #nhDrive .drv-acc.warn .rs{color:#eef4ff;font-weight:700}
+  #nhDrive .drv-acc .row{display:flex;gap:8px;flex-wrap:wrap}
+  #nhDrive .drv-acc button{flex:1;min-width:120px;min-height:44px;border-radius:14px;border:1px solid transparent;color:#fff;font:700 14.5px var(--nv-font,system-ui,sans-serif);
+    background:linear-gradient(rgba(16,18,48,.62),rgba(16,18,48,.62)) padding-box,linear-gradient(135deg,#7fe7ff,#9b8cff) border-box}
+  #nhDrive .drv-acc button.sub{background:rgba(255,255,255,.08);border-color:rgba(180,200,255,.3)}
   #nhDrive .drv-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
   #nhDrive .drv-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:16px 8px;
     border-radius:22px;border:1px solid transparent;color:#eef4ff;font:700 17px/1.2 var(--nv-font,system-ui,sans-serif);
@@ -3687,10 +3706,30 @@ window.__nv.settings={open:openSettings,push:settingsPush,back:settingsBack,dept
 // v30 실제 데이터: 뉴니버스 중계 서버(Cloudflare) → 국토교통부 TAGO. 사용자는 키를 넣지 않음.
 // (시험용: APK에 직접 키를 넣으면 그 키로 바로 조회 · '예시 데이터' 스위치는 시험용)
 // 배터리: 런처 화면이 보일 때만 조회(정류장 근처 30초, 그 밖 60초). 다른 앱을 쓰는 동안엔 위치를 읽지 않음.
-Object.assign(GLY,{bus:'M6.5 4h11A2 2 0 0 1 19.5 6v11h-15V6a2 2 0 0 1 2-2z M4.5 11.5h15 M4.5 7.5h15 M8 14.5h.01 M16 14.5h.01 M7.5 17v2.5 M16.5 17v2.5'});
+Object.assign(GLY,{refresh:'M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.8 4.2v4.3h-4.3',bus:'M6.5 4h11A2 2 0 0 1 19.5 6v11h-15V6a2 2 0 0 1 2-2z M4.5 11.5h15 M4.5 7.5h15 M8 14.5h.01 M16 14.5h.01 M7.5 17v2.5 M16.5 17v2.5'});
 const BUS_R=200;
-const BUS={all:false,noted:{},mode:'demo',st:'off',stop:null,arr:[],at:0,shown:false,dismiss:null,expand:false,loc:null,cache:null,err:'',perm:'',paused:false,tm:0,tick:0,t0:Date.now(),busy:false};
+const BUS={all:false,noted:{},mode:'demo',st:'off',stop:null,arr:[],at:0,shown:false,dismiss:null,expand:false,loc:null,cache:null,err:'',perm:'',paused:false,tm:0,tick:0,t0:Date.now(),busy:false,
+  fail:0,gen:0,lastTry:0,busyAt:0,want:false,last:null,old:false,code:'',locErr:'',reask:false,reaskAt:0,net:''};
 const busOn=()=>S.bus===true;
+// ---- v49 탄탄하게: 마지막 성공 정보 보관(10분) · 실패하면 점점 길게 다시 시도 · 인터넷이 돌아오면 바로 다시 ----
+const BUS_KEEP=10*60e3,BUS_OLD=90e3,BUS_STOPS_TTL=30*60e3,BUS_STOPS_KEEP=7*864e5,BUS_LOC_MAX=15*60,BUS_MOVE=150;
+function busLoadC(){try{const o=JSON.parse(localStorage.getItem('nv_bus')||'null');if(!o||typeof o!=='object')return;const n=Date.now();
+  const c=o.stops;if(c&&Array.isArray(c.list)&&isFinite(+c.lat)&&isFinite(+c.lng)&&+c.t<=n&&n-c.t<BUS_STOPS_KEEP)BUS.cache=c;
+  const l=o.last;if(l&&l.stop&&l.stop.nodeid&&Array.isArray(l.list)&&+l.at<=n&&n-l.at<BUS_KEEP)BUS.last=l}catch(_){}}
+function busSaveC(){try{localStorage.setItem('nv_bus',JSON.stringify({stops:BUS.cache,last:BUS.last}))}catch(_){}}
+function busClearC(){BUS.cache=null;BUS.last=null;try{localStorage.removeItem('nv_bus')}catch(_){}}
+function busOffline(){try{if(NATIVE&&window.NVNative&&NVNative.busNet){const n=NVNative.busNet();if(n==='off')return true;if(n==='on')return false}}catch(_){}return navigator.onLine===false}
+function busBack(code){BUS.fail=(BUS.fail||0)+1;const L=[20,40,60,120,300];let s=L[Math.min(BUS.fail,L.length)-1];if(code==='rate')s=Math.max(s,120);return s*1000}
+function busAgeTxt(ms){const s=Math.max(0,Math.round(ms/1000));return s<5?'방금':s<60?s+'초 전':Math.round(s/60)+'분 전'}
+function busKick(){if(!busOn()||BUS.paused)return;busCycle(true)}
+// 마지막으로 받은 도착 정보를 다시 보여 줌 (같은 정류장이거나, 정류장을 모를 땐 지금 위치에서 200m 안일 때만)
+function busUseLast(msg,L,s){const o=BUS.last;if(!o||!o.stop||!Array.isArray(o.list)||Date.now()-o.at>BUS_KEEP)return false;
+  if(s&&o.stop.nodeid!==s.nodeid)return false;
+  if(!s&&L&&isFinite(+o.stop.gpslati)&&isFinite(+o.stop.gpslong)&&busDist(L.lat,L.lng,+o.stop.gpslati,+o.stop.gpslong)>BUS_R)return false;
+  BUS.arr=o.list.slice();BUS.at=o.at;BUS.dsrc=o.dsrc||'';BUS.stale=!!o.stale;BUS.old=true;BUS.err=msg;BUS.st='near';busSetNear(s||o.stop);BUS.html='';return true}
+window.NV_onNet=on=>{const was=BUS.net;BUS.net=on?'on':'off';if(on&&was==='off')setTimeout(()=>{if(busOn()&&!BUS.paused&&(BUS.err||BUS.old))busKick()},1200)};
+window.addEventListener('online',()=>window.NV_onNet(1));window.addEventListener('offline',()=>window.NV_onNet(0));
+busLoadC();
 function busKey(){try{return NATIVE&&window.NVNative&&NVNative.busKeyInfo?(NVNative.busKeyInfo()||''):''}catch(_){return ''}}
 const RELAY='https://newniverse-bus.guy0689.workers.dev';
 const busReal=()=>S.busDemo!==true;
@@ -3704,18 +3743,20 @@ const BEL=document.createElement('div');BEL.id='bus';BEL.setAttribute('role','st
 const BFX=document.createElement('canvas');BFX.id='busfx';
 phone.insertBefore(BFX,$('dkp'));phone.insertBefore(BEL,$('dkp'));
 ['pointerdown','touchstart','mousedown'].forEach(ev=>BEL.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
-BEL.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.fv')){BUS.all=!BUS.all;BUS.html='';BUS.plk='';busRender();busPlace();return}
+BEL.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.rt')){BUS.html='';toast('다시 확인하고 있어요');busKick();return}if(e.target.closest('.fv')){BUS.all=!BUS.all;BUS.html='';BUS.plk='';busRender();busPlace();return}
   if(BEL.classList.contains('idle')){busIdleTap();return}
   const xb=e.target.closest('.x');
   if(xb&&!busPinOn()){   // 실수로 닫지 않게 두 번 눌러야 닫힘
     if(!xb.classList.contains('arm')){xb.classList.add('arm');toast('한 번 더 누르면 이 정류장 알림을 닫아요');clearTimeout(BUS.armT);BUS.armT=setTimeout(()=>{try{xb.classList.remove('arm')}catch(_){}},3000);return}
     BUS.dismiss=BUS.stop&&BUS.stop.nodeid;BUS.expand=false;busHide(false);toast('이 정류장을 벗어나면 다시 알려드려요');return}
   BUS.expand=!BUS.expand;BUS.plk='';BUS.html='';busRender();busPlace()});
-function busIdleTap(){   // v34: 고정 카드의 빈 상태를 누르면 바로 다시 찾음 (권한·꺼짐일 때만 설정으로)
+function busIdleTap(){   // v34·v49: 고정 카드의 빈 상태를 누르면 바로 다시 찾음 · 권한이면 다시 묻고 · GPS가 꺼졌으면 위치 설정
   BUS.dismiss=null;BUS.expand=false;BUS.html='';
-  if(!busOn()||BUS.st==='perm'){try{window.__nv.settings.open();setTimeout(()=>window.__nv.settings.push('loc'),60)}catch(_){}return}
-  if(BUS.stop){busTick();return}
-  BUS.cache=null;toast('가까운 정류장을 다시 찾고 있어요');clearTimeout(BUS.tm);BUS.tm=0;busCycle()}
+  if(!busOn()){try{window.__nv.settings.open();setTimeout(()=>window.__nv.settings.push('loc'),60)}catch(_){}return}
+  if(BUS.st==='perm'){if(NATIVE&&window.NVNative&&NVNative.busAskPerm){BUS.reask=true;BUS.reaskAt=Date.now();try{NVNative.busAskPerm()}catch(_){BUS.reask=false}}
+    else{try{window.__nv.settings.open();setTimeout(()=>window.__nv.settings.push('loc'),60)}catch(_){}}return}
+  if(BUS.st==='loc'&&BUS.locErr==='off'&&NATIVE&&window.NVNative&&NVNative.openSettings){toast('위치(GPS)를 켜고 돌아오면 바로 다시 찾아요');try{NVNative.openSettings('loc')}catch(_){}return}
+  if(!BUS.stop)BUS.cache=null;toast(BUS.stop?'다시 확인하고 있어요':'가까운 정류장을 다시 찾고 있어요');busKick()}
 function busDist(a1,o1,a2,o2){const R=6371000,r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r;const h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 // ---- 예시 데이터 (실제 도착 정보 아님) ----
 const BUS_DEMO_STOP={nodenm:'시청 앞',nodeid:'DEMO',citycode:'',d:120};
@@ -3725,38 +3766,55 @@ function busDemoArr(){const el=(Date.now()-BUS.t0)/1000;return BUS_DEMO.map(([no
 function busItems(body){let j;try{j=JSON.parse(body)}catch(_){return {err:busXmlErr(body)}}
   const r=j&&j.response;if(!r)return {err:'응답 형식을 읽지 못했어요'};const hc=r.header&&String(r.header.resultCode);
   if(hc&&hc!=='00')return {err:busCodeMsg(hc,r.header.resultMsg)};
-  let it=r.body&&r.body.items&&r.body.items.item;if(!it)return {list:[]};if(!Array.isArray(it))it=[it];return {list:it}}
+  let it=r.body&&r.body.items&&r.body.items.item;if(!it)return {list:[]};if(!Array.isArray(it))it=[it];return {list:it.filter(x=>x&&typeof x==='object')}}
 function busXmlErr(b){b=String(b||'');const m=b.match(/<returnReasonCode>(\d+)</)||b.match(/<resultCode>(\d+)</);if(m)return busCodeMsg(m[1],'');
   if(/Unauthorized|SERVICE_KEY/i.test(b))return busCodeMsg('30','');return '응답을 읽지 못했어요'}
 function busCodeMsg(c,m){c=String(+c);return ({'30':'등록되지 않은 키예요 · 키를 다시 확인하거나, 발급 직후라면 조금 뒤에 다시 해 보세요','31':'기한이 지난 키예요','22':'오늘 조회 한도를 다 썼어요','20':'이 서비스 사용 신청이 안 된 키예요 · 버스정류소정보와 버스도착정보 둘 다 신청해야 해요','12':'서비스를 찾을 수 없어요','32':'등록되지 않은 IP예요','1':'공공데이터 서버 오류예요','99':'공공데이터 서버 오류예요'})[c]||('오류 '+c+(m?' · '+m:''))}
 // ---- 네이티브 호출(약속) ----
 let busSeq=0;const busWait={};
-function busCall(kind,a,b){return new Promise(res=>{const id='b'+(++busSeq);const to=setTimeout(()=>{delete busWait[id];res({err:'시간 초과'})},26000);
+function busCall(kind,a,b){return new Promise(res=>{const id='b'+(++busSeq);const to=setTimeout(()=>{delete busWait[id];res({err:kind==='loc'?'timeout':'응답이 늦어요 · 잠시 뒤 다시 확인할게요',code:'timeout'})},26000);
   busWait[id]=v=>{clearTimeout(to);delete busWait[id];res(v)};
-  try{if(kind==='loc')NVNative.busLocate(id);else NVNative.busFetch(id,kind,String(a),String(b))}catch(e){busWait[id]({err:'연결 실패'})}})}
+  try{if(kind==='loc')NVNative.busLocate(id);else NVNative.busFetch(id,kind,String(a),String(b))}catch(e){busWait[id]({err:kind==='loc'?'req':'연결하지 못했어요',code:'net'})}})}
 window.NV_onBusLoc=(id,o)=>{const f=busWait[id];if(f)f(o||{err:'nolocation'})};
-window.NV_onBusData=(id,code,body)=>{const f=busWait[id];if(!f)return;if(body==='nokey')return f({err:'키가 없어요'});if(code<0)return f({err:'인터넷 연결을 확인해 주세요'});
-  if(code===401||code===403)return f({err:busCodeMsg('30','')});const r=busItems(body);f(r)};
-window.NV_onBusPerm=p=>{if(AIR.wait){AIR.wait=false;airAfterPerm(p);if(!busOn())return}else if(p!=='none')setTimeout(airAuto,800);BUS.perm=p;if(p==='none'){S.bus=false;saveS();busStop();busRelayout();toast('위치를 허락하지 않아 버스 알림을 껐어요');busSetUI();return}
+window.NV_onBusData=(id,code,body)=>{const f=busWait[id];if(!f)return;if(body==='nokey')return f({err:'키가 없어요',code:'key'});if(body==='bad')return f({err:'요청 값이 잘못됐어요',code:'bad'});
+  if(code<0)return f({err:busOffline()?'인터넷 연결이 없어요 · 연결되면 바로 다시 확인해요':'인터넷 연결을 확인해 주세요',code:'net'});
+  if(code===401||code===403)return f({err:busCodeMsg('30',''),code:'key'});if(code===429)return f({err:'잠시 후 다시 확인할게요',code:'rate'});
+  let r;try{r=busItems(body)}catch(_){r={err:'응답을 읽지 못했어요'}}if(r.err&&!r.code)r.code=code>=500?'srv':'fmt';f(r)};
+window.NV_onBusPerm=p=>{if(AIR.wait){AIR.wait=false;airAfterPerm(p);if(!busOn())return}else if(p!=='none')setTimeout(airAuto,800);BUS.perm=p;
+  if(BUS.reask){BUS.reask=false;if(p==='none'){const quick=Date.now()-BUS.reaskAt<900;BUS.st='perm';BUS.html='';busSetUI();
+    if(quick){toast('앱 정보 › 권한 › 위치에서 허락해 주세요');try{NVNative.appInfo('kr.newniverse.launcher')}catch(_){}}else toast('위치를 허락하지 않았어요 · 버스 카드를 누르면 다시 물어봐요');return}}
+  if(p==='none'){S.bus=false;saveS();busStop();busRelayout();toast('위치를 허락하지 않아 버스 알림을 껐어요');busSetUI();return}
   toast(p==='coarse'?'대략 위치만 허락했어요 · 정확한 위치면 더 잘 맞아요':'위치 허락 완료 · 정류장 근처에서 알려드려요');busStart();busSetUI();busRelayout()};
-const LOCERR={perm:'위치 허락이 없어요',off:'폰의 위치(GPS)가 꺼져 있어요',timeout:'위치를 아직 못 찾았어요',nolm:'이 폰은 위치를 쓸 수 없어요',req:'위치를 읽지 못했어요',nolocation:'위치를 읽지 못했어요'};
+const LOCERR={perm:'위치 허락이 없어요',off:'폰의 위치(GPS)가 꺼져 있어요',timeout:'위치를 아직 못 찾았어요',old:'지금 위치를 새로 못 찾았어요',nolm:'이 폰은 위치를 쓸 수 없어요',req:'위치를 읽지 못했어요',nolocation:'위치를 읽지 못했어요'};
 // ---- v30 위치(웹) + 중계 서버 ----
 function busWebLoc(){return new Promise(res=>{if(!navigator.geolocation)return res({err:'nolm'});
   navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||-1)}),e=>res({err:e&&e.code===1?'perm':e&&e.code===3?'timeout':'nolocation'}),{enableHighAccuracy:true,timeout:20000,maximumAge:30000})})}
-async function busRelay(path){try{const r=await fetch(RELAY+path,{cache:'no-store'});let j=null;try{j=await r.json()}catch(_){}
-  if(!j)return {err:'중계 서버 응답을 읽지 못했어요'};if(!j.ok)return {err:j.error==='rate'?'잠시 후 다시 확인할게요':(j.message||'중계 서버 오류')};return j}catch(_){return {err:'인터넷 연결을 확인해 주세요'}}}
+async function busRelay(path,ms){const ac=typeof AbortController==='function'?new AbortController():null;const to=setTimeout(()=>{try{ac&&ac.abort()}catch(_){}},ms||12000);
+  try{const r=await fetch(RELAY+path,{cache:'no-store',signal:ac?ac.signal:undefined});let j=null;try{j=await r.json()}catch(_){}
+    if(!j||typeof j!=='object')return {err:r.ok?'응답을 읽지 못했어요 · 와이파이 로그인 화면이 떠 있는지 확인해 주세요':'중계 서버가 잠시 답하지 않아요',code:r.ok?'fmt':'srv'};
+    if(!j.ok)return j.error==='rate'||r.status===429?{err:'잠시 후 다시 확인할게요',code:'rate'}:{err:String(j.message||'중계 서버 오류').slice(0,60),code:String(j.error||'srv')};return j}
+  catch(e){return busOffline()?{err:'인터넷 연결이 없어요 · 연결되면 바로 다시 확인해요',code:'net'}:e&&e.name==='AbortError'?{err:'응답이 늦어요 · 잠시 뒤 다시 확인할게요',code:'timeout'}:{err:'인터넷 연결을 확인해 주세요',code:'net'}}
+  finally{clearTimeout(to)}}
+const BUS_FMT='버스 정보를 읽지 못했어요 · 잠시 뒤 다시 확인할게요';
+const busNum=v=>{v=+v;return isFinite(v)&&v>0?Math.round(v):0};
 async function busGetNear(lat,lng){
   if(busSrc()==='key')return busCall('near',lat.toFixed(6),lng.toFixed(6));
   const j=await busRelay(`/v1/bus/stops?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&r=500`);if(j.err)return j;
-  return {list:(j.stops||[]).concat(j.nearest?[j.nearest]:[]).map(s=>({nodeid:s.id,nodenm:s.name,nodeno:s.no,citycode:s.city,gpslati:s.lat,gpslong:s.lng}))}}
+  if(!Array.isArray(j.stops)&&!(j.nearest&&typeof j.nearest==='object'))return {err:BUS_FMT,code:'fmt'};
+  return {list:(Array.isArray(j.stops)?j.stops:[]).concat(j.nearest&&typeof j.nearest==='object'?[j.nearest]:[]).filter(s=>s&&typeof s==='object'&&s.id!=null&&/^[A-Za-z0-9]{1,40}$/.test(String(s.id)))
+    .map(s=>({nodeid:String(s.id),nodenm:String(s.name==null?'':s.name).slice(0,40),nodeno:s.no,citycode:String(s.city==null?'':s.city),gpslati:+s.lat,gpslong:+s.lng}))}}
 // 0초·0정류장 = 시간 정보가 없는 노선(안동 등). '0분'으로 보이지 않게 nodata로 표시
 async function busGetArr(city,node){
+  if(BUS._throw){BUS._throw=false;throw new Error('시험용 오류')}   // 시험 전용(평소 꺼짐)
   if(busSrc()==='key'){const a=await busCall('arr',city,node);if(a.err)return a;
-    const best={};a.list.forEach(x=>{if(!x||x.routeno==null)return;const k=String(x.routeno);const y={routeno:k,routetp:x.routetp,vehicletp:x.vehicletp,arrtime:+x.arrtime||0,arrprevstationcnt:+x.arrprevstationcnt||0};y.nodata=!(y.arrtime>0);
+    const best={};(Array.isArray(a.list)?a.list:[]).forEach(x=>{if(!x||x.routeno==null)return;const k=String(x.routeno);const y={routeno:k,routetp:x.routetp,vehicletp:x.vehicletp,arrtime:+x.arrtime||0,arrprevstationcnt:+x.arrprevstationcnt||0};y.nodata=!(y.arrtime>0);
       if(!best[k]||(best[k].nodata&&!y.nodata)||(!y.nodata&&y.arrtime<best[k].arrtime))best[k]=y});return {list:Object.values(best)}}
   const j=await busRelay(`/v1/bus/arrivals?city=${encodeURIComponent(city)}&node=${encodeURIComponent(node)}`);if(j.err)return j;
-  BUS.dsrc=j.source||'tago';return {stale:!!j.stale,list:(j.buses||[]).map(b=>({routeno:b.route,routetp:b.type,vehicletp:b.vehicle,arrtime:b.sec||0,arrprevstationcnt:b.stops||0,nodata:b.state==='nodata',dir:typeof b.dir==='string'?b.dir.slice(0,30):''}))}}
-function busNotice(){const F=busFavs();if(!F.length||!BUS.stop||!BUS.shown&&busWant()!==1)return;const now=Date.now();
+  if(!Array.isArray(j.buses))return {err:BUS_FMT,code:'fmt'};
+  BUS.dsrc=typeof j.source==='string'?j.source.slice(0,20):'tago';
+  return {stale:!!j.stale,list:j.buses.filter(b=>b&&typeof b==='object'&&b.route!=null&&String(b.route).trim()).map(b=>{const sec=busNum(b.sec);
+    return {routeno:String(b.route).slice(0,16),routetp:String(b.type||''),vehicletp:String(b.vehicle||''),arrtime:sec,arrprevstationcnt:busNum(b.stops),nodata:b.state==='nodata'||!(sec>0),dir:typeof b.dir==='string'?b.dir.slice(0,30):''}})}}
+function busNotice(){const F=busFavs();if(!F.length||!BUS.stop||!BUS.shown&&busWant()!==1)return;const now=Date.now();if(BUS.old||BUS.mode!=='live'&&BUS.mode!=='demo'||now-BUS.at>BUS_OLD)return;
   for(const k in BUS.noted)if(now-BUS.noted[k]>900000)delete BUS.noted[k];
   const hit=(BUS.arr||[]).filter(x=>busIsFav(x)&&!x.nodata&&busSec(x)>0&&(busSec(x)<=300||(x.arrprevstationcnt>0&&x.arrprevstationcnt<=3))).sort((a,b)=>busSec(a)-busSec(b))[0];
   if(!hit)return;const key=BUS.stop.nodeid+'|'+busNorm(hit.routeno);if(BUS.noted[key])return;BUS.noted[key]=now;
@@ -3764,57 +3822,73 @@ function busNotice(){const F=busFavs();if(!F.length||!BUS.stop||!BUS.shown&&busW
   let n=$('busnote');if(!n){n=document.createElement('div');n.id='busnote';n.setAttribute('role','status');n.setAttribute('aria-live','polite');phone.appendChild(n)}
   n.style.top=(busPinOn()&&busPos()==='top'?BUS_TOPY+BUS_PIN_H+10:44)+'px';n.textContent=m;BUS.lastNote=m;n.classList.add('on');clearTimeout(BUS.nT);BUS.nT=setTimeout(()=>n.classList.remove('on'),6000);
   try{if(NATIVE&&NVNative.vibrate)NVNative.vibrate(12)}catch(_){}}
-// ---- 한 번 조회 ----
-async function busCycle(){clearTimeout(BUS.tm);BUS.tm=0;if(!busOn()||BUS.paused||BUS.busy)return;
-  const again=ms=>{clearTimeout(BUS.tm);if(busOn()&&!BUS.paused)BUS.tm=setTimeout(busCycle,ms)};
-  if(!busReal()){BUS.mode='demo';if(S.busDemoFar){busSetNear(null);BUS.st='far'}else{busSetNear(BUS_DEMO_STOP);BUS.arr=busDemoArr();BUS.at=Date.now();BUS.st='near';setTimeout(busNotice,900)}busSetUI();again(30000);return}
-  BUS.mode='live';BUS.busy=true;
+// ---- 한 번 조회 (v49: 멈추지 않게 · 같은 조회 겹치지 않게 · 실패하면 마지막 정보 + 점점 길게 다시) ----
+async function busCycle(force){clearTimeout(BUS.tm);BUS.tm=0;if(!busOn()||BUS.paused)return;
+  if(!busReal()){BUS.mode='demo';BUS.old=false;BUS.err='';if(S.busDemoFar){busSetNear(null);BUS.st='far'}else{busSetNear(BUS_DEMO_STOP);BUS.arr=busDemoArr();BUS.at=Date.now();BUS.st='near';setTimeout(busNotice,900)}busSetUI();BUS.tm=setTimeout(busCycle,30000);return}
+  const now=Date.now();
+  if(BUS.busy){if(now-BUS.busyAt<45000){BUS.want=true;return}BUS.gen++;BUS.busy=false}   // 45초 넘게 안 끝난 조회는 버리고 새로
+  const gap=now-(BUS.lastTry||0),minGap=force===true?3000:15000;                         // 같은 조회를 너무 자주 하지 않게
+  if(BUS.lastTry&&gap>=0&&gap<minGap){BUS.tm=setTimeout(()=>busCycle(force),minGap-gap+50);return}
+  const g=++BUS.gen;BUS.busy=true;BUS.busyAt=now;BUS.lastTry=now;BUS.want=false;BUS.mode='live';
+  const dead=()=>g!==BUS.gen||!busOn()||BUS.paused;
+  const again=ms=>{if(g!==BUS.gen)return;clearTimeout(BUS.tm);BUS.tm=0;BUS.nextMs=ms;if(busOn()&&!BUS.paused)BUS.tm=setTimeout(busCycle,ms)};
+  const fail=(msg,code,L,s)=>{BUS.err=msg;BUS.code=code||'';if(!busUseLast(msg,L,s)){BUS.old=false;BUS.st='err';if(s){busSetNear(s);BUS.arr=[];BUS.at=Date.now()}else busSetNear(null);BUS.err=msg}BUS.html='';again(busBack(code))};
   try{
     let L;
-    if(NATIVE&&window.NVNative&&NVNative.busPerm){let p='none';try{p=NVNative.busPerm()}catch(_){}BUS.perm=p;if(p==='none'){BUS.st='perm';busSetNear(null);return}
+    if(NATIVE&&window.NVNative&&NVNative.busPerm){let p='none';try{p=NVNative.busPerm()}catch(_){}BUS.perm=p;if(p==='none'){BUS.st='perm';BUS.old=false;BUS.err='';busSetNear(null);again(60000);return}
       L=await busCall('loc')}else L=await busWebLoc();
-    if(!busOn()||BUS.paused)return;
+    if(dead())return;
+    if(L&&!L.err&&!(isFinite(+L.lat)&&isFinite(+L.lng)&&Math.abs(+L.lat)<=90&&Math.abs(+L.lng)<=180))L={err:'nolocation'};
+    if(L&&!L.err&&+L.age>BUS_LOC_MAX)L={err:'old'};   // 오래된 위치로 엉뚱한 정류장을 보이지 않게
     if(L&&L.err==='perm'&&!NATIVE){BUS.st='perm';busSetNear(null);again(60000);return}
-    if(!L||L.err){BUS.st='loc';BUS.err=LOCERR[L&&L.err]||'위치를 읽지 못했어요';busSetNear(null);again(60000);return}
-    BUS.loc=L;const C=BUS.cache;
-    if(!C||busDist(C.lat,C.lng,L.lat,L.lng)>40||Date.now()-C.t>600000){
-      const r=await busGetNear(L.lat,L.lng);if(!busOn()||BUS.paused)return;
-      if(r.err){BUS.st='err';BUS.err=r.err;busSetNear(null);again(60000);return}
-      BUS.cache={lat:L.lat,lng:L.lng,t:Date.now(),list:r.list.filter(s=>s&&s.nodeid&&isFinite(+s.gpslati)&&isFinite(+s.gpslong))}}
+    if(!L||L.err){const e=(L&&L.err)||'nolocation',m=LOCERR[e]||'위치를 읽지 못했어요';BUS.locErr=e;BUS.code='loc';
+      if(!busUseLast(m,null,null)){BUS.st='loc';BUS.err=m;BUS.old=false;busSetNear(null)}BUS.html='';again(e==='off'?60000:busBack('loc'));return}
+    L={lat:+L.lat,lng:+L.lng,acc:L.acc,age:L.age};BUS.loc=L;BUS.locErr='';
+    const C=BUS.cache,cOk=!!(C&&Array.isArray(C.list)&&busDist(+C.lat,+C.lng,L.lat,L.lng)<=BUS_MOVE);
+    if(!cOk||Date.now()-C.t>BUS_STOPS_TTL){
+      const r=await busGetNear(L.lat,L.lng);if(dead())return;
+      if(r.err){if(!cOk)return fail(r.err,r.code,L)}   // 예전 정류장 목록이 있으면 그대로 씀
+      else{BUS.cache={lat:+L.lat.toFixed(4),lng:+L.lng.toFixed(4),t:Date.now(),list:r.list.filter(s=>s&&s.nodeid&&isFinite(+s.gpslati)&&isFinite(+s.gpslong)).slice(0,40)};busSaveC()}}
     const list=BUS.cache.list.map(s=>Object.assign({},s,{d:Math.round(busDist(L.lat,L.lng,+s.gpslati,+s.gpslong))})).sort((a,b)=>a.d-b.d);
     let s=list[0];
-    if(!s||s.d>BUS_R){BUS.st=list.length?'far':'none';BUS.near=s||null;busSetNear(null);again(60000);return}
-    let a=await busGetArr(s.citycode,s.nodeid);if(!busOn()||BUS.paused)return;
+    if(!s||s.d>BUS_R){BUS.st=list.length?'far':'none';BUS.near=s||null;BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(null);again(60000);return}
+    let a=await busGetArr(s.citycode,s.nodeid);if(dead())return;
     // 가장 가까운 곳에 오는 버스가 없으면, 200m 안 다음 정류장(길 건너편 등) 한 곳만 더 봐요
-    const s2=list[1];if(!a.err&&!a.list.length&&s2&&s2.d<=BUS_R){const a2=await busGetArr(s2.citycode,s2.nodeid);if(!busOn()||BUS.paused)return;if(!a2.err&&a2.list.length){a=a2;s=s2}}
-    if(a.err){BUS.st='err';BUS.err=a.err;busSetNear(s);BUS.arr=[];BUS.at=Date.now();again(30000);return}
-    BUS.arr=a.list.slice().sort((p,q)=>busSec(p,1)-busSec(q,1));BUS.stale=!!a.stale;BUS.at=Date.now();BUS.st='near';BUS.err='';busSetNear(s);BUS.html='';again(30000);setTimeout(busNotice,900);
-  }finally{BUS.busy=false;busSetUI();if(BUS.shown)busRender()}}
+    const s2=list[1];if(!a.err&&!a.list.length&&s2&&s2.d<=BUS_R){const a2=await busGetArr(s2.citycode,s2.nodeid);if(dead())return;if(!a2.err&&a2.list.length){a=a2;s=s2}}
+    if(a.err)return fail(a.err,a.code,L,s);
+    BUS.arr=a.list.slice().sort((p,q)=>busSec(p,1)-busSec(q,1));BUS.stale=!!a.stale;BUS.at=Date.now();BUS.st='near';BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(s);BUS.html='';
+    BUS.last={stop:{nodeid:s.nodeid,nodenm:s.nodenm,nodeno:s.nodeno,citycode:s.citycode,gpslati:s.gpslati,gpslong:s.gpslong,d:s.d},list:BUS.arr,at:BUS.at,dsrc:BUS.dsrc||'',stale:BUS.stale};busSaveC();
+    again(30000);setTimeout(busNotice,900);
+  }catch(e){if(g===BUS.gen)fail('잠시 문제가 생겨서 다시 확인할게요','bug',BUS.loc)}
+  finally{if(g===BUS.gen){BUS.busy=false;if(!BUS.tm&&busOn()&&!BUS.paused)BUS.tm=setTimeout(busCycle,BUS.want?800:60000);BUS.want=false}busSetUI();if(BUS.shown)busRender()}}
 function busSetNear(s){if(!s){BUS.stop=null;BUS.dismiss=null;return}
   if(!BUS.stop||BUS.stop.nodeid!==s.nodeid){BUS.expand=false;if(BUS.dismiss&&BUS.dismiss!==s.nodeid)BUS.dismiss=null}BUS.stop=s}
 // ---- 카드 그리기 ----
 function busEta(x,short){if(x.nodata)return short?'정보 없음':'시간 정보 없음';const s=x.arrtime-(Date.now()-BUS.at)/1000;return s<=60?'곧 도착':Math.round(s/60)+'분'}
 function busTp(tp){tp=String(tp||'');return /마을/.test(tp)?'t1':/좌석|급행|광역/.test(tp)?'t2':/농어촌/.test(tp)?'t3':''}
-function busShown(){const A=BUS.arr||[],F=busFavs();if(!F.length||BUS.all)return A;return A.filter(busIsFav)}
-function busFavBtn(){const F=busFavs();if(!F.length)return '';return `<button class="fv${BUS.all?' all':''}" aria-label="${BUS.all?'자주 타는 버스만 보기':'모든 노선 보기'}">${BUS.all?'전체':'★ 자주'}</button>`}
-function busIdleHtml(){const t=!busOn()?'꺼져 있어요':busDis()?'이 정류장 알림을 닫았어요 · 누르면 다시 보여요':(BUS.st==='far'||BUS.st==='none')?'가까운 정류장이 없어요 · 누르면 다시 찾아요':busStatus();
+function busShown(){const A=(BUS.arr||[]).filter(x=>x&&(x.nodata||busSec(x)>-60)),F=busFavs();if(!F.length||BUS.all)return A;return A.filter(busIsFav)}
+function busFavBtn(){const F=busFavs();if(!F.length)return '';return `<button class="fv${BUS.all?' all':''}" aria-label="${BUS.all?'자주 타는 버스만 보기':'모든 노선 보기'}">${BUS.all?'전체':ico('star')+'자주'}</button>`}
+function busIdleHtml(){const t=!busOn()?'꺼져 있어요':busDis()?'이 정류장 알림을 닫았어요 · 누르면 다시 보여요':(BUS.st==='far'||BUS.st==='none')?'가까운 정류장이 없어요 · 누르면 다시 찾아요':
+    BUS.st==='perm'&&NATIVE?'위치 허락이 필요해요 · 누르면 다시 물어봐요':BUS.st==='loc'&&BUS.locErr==='off'?'폰의 위치(GPS)가 꺼져 있어요 · 누르면 위치 설정을 열어요':(BUS.st==='loc'||BUS.st==='err')&&BUS.err?BUS.err+' · 누르면 다시 확인해요':busStatus();
   return `<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>버스</b><small class="idl">${esc(t)}</small></div></div>`}
 function busRender(){const s=BUS.stop,idle=busPinOn()&&(BUS.kind==='idle'||!s);BEL.classList.toggle('idle',idle);
   if(idle){BEL.classList.toggle('cp',true);const html=busIdleHtml();if(html!==BUS.html){BUS.html=html;BEL.innerHTML=html}return}
-  if(!s)return;const demo=BUS.mode==='demo',ago=Math.max(0,Math.round((Date.now()-BUS.at)/1000));
+  if(!s)return;const demo=BUS.mode==='demo',ageMs=Math.max(0,Date.now()-BUS.at),ago=Math.round(ageMs/1000),old=!demo&&(BUS.old||ageMs>BUS_OLD);
   const SH=busShown(),F=busFavs(),allND=(BUS.arr||[]).length>0&&(BUS.arr||[]).every(x=>x.nodata);
-  const favMiss=F.length&&!BUS.all&&(BUS.arr||[]).length&&!SH.length?`자주 타는 버스(${esc(F.join(', '))})는 지금 이 정류장 정보에 없어요 · ‘★ 자주’를 눌러 전체 보기`:'';
+  const rt=`<button class="rt" aria-label="버스 도착 정보 다시 확인">${ico('refresh')}다시 확인</button>`;
+  const favMiss=F.length&&!BUS.all&&(BUS.arr||[]).length&&!SH.length?`자주 타는 버스(${esc(F.join(', '))})는 지금 이 정류장 정보에 없어요 · ‘자주’를 눌러 전체 보기`:'';
   BEL.classList.toggle('cp',!!BUS.cp&&!BUS.expand);
   if(BUS.cp&&!BUS.expand){const L=SH.slice().sort((p,q)=>busSec(p)-busSec(q)).slice(0,2);
-    const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 데이터':allND?'노선만':'실시간'} · ${s.d}m</small></div><div class="cr">${L.length?L.map(x=>`<span${x.dir?' class="d"':''}>${esc(x.routeno)} ${busEta(x,1)}${x.dir?`<i>${esc(x.dir)} 방면</i>`:''}</span>`).join(''):'<span>정보 없음</span>'}</div>${busFavBtn()}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>`;
+    const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 데이터':old?'지난 정보 · '+busAgeTxt(ageMs):allND?'노선만':'실시간'} · ${s.d}m</small></div><div class="cr">${L.length?L.map(x=>`<span${x.dir?' class="d"':''}>${esc(x.routeno)} ${busEta(x,1)}${x.dir?`<i>${esc(x.dir)} 방면</i>`:''}</span>`).join(''):BUS.err?'<span>다시 확인 중</span>':'<span>정보 없음</span>'}</div>${old&&!demo?rt:busFavBtn()}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>`;
     if(html!==BUS.html){BUS.html=html;BEL.innerHTML=html}return}
   const L=SH.slice().sort((p,q)=>busSec(p)-busSec(q)),fn=x=>busIsFav(x)&&!x.nodata&&(busSec(x)<=300||(x.arrprevstationcnt>0&&x.arrprevstationcnt<=3))?' fn':'',
     stn=x=>x.nodata?'운행 노선 · 도착 시간 미제공':(x.arrprevstationcnt?x.arrprevstationcnt+'정류장 전':'')+(x.vehicletp&&/저상/.test(x.vehicletp)?' · 저상':'');
   const rows=BUS.expand?L.slice(0,6).map(x=>{const e=busEta(x);return `<div class="r${fn(x)}"><span class="no ${busTp(x.routetp)}">${esc(x.routeno)}</span><span class="eta${e==='곧 도착'?' soon':''}${x.nodata?' nd':''}">${e}</span><span class="dr">${x.dir?esc(x.dir)+' 방면':''}</span><span class="st">${stn(x)}</span></div>`}).join('')
     :L.slice(0,3).map(x=>{const e=busEta(x,1);return `<div class="c${fn(x)}"><div class="l1"><span class="no ${busTp(x.routetp)}">${esc(x.routeno)}</span><span class="eta${e==='곧 도착'?' soon':''}${x.nodata?' nd':''}">${e}</span></div><small>${x.dir?esc(x.dir)+' 방면'+(x.nodata?'':stn(x)?' · '+stn(x):''):x.nodata?'도착 시간 미제공':stn(x)||'&nbsp;'}</small></div>`}).join('');
-  const body=(rows?(BUS.expand?`<div class="rows">${rows}</div>`:`<div class="chips">${rows}</div>`):`<div class="msg">${BUS.err?esc(BUS.err):favMiss||'지금은 도착 예정인 버스 정보가 없어요'}</div>`)+(rows&&allND?`<div class="nd2">이 지역은 실시간 도착 시간을 아직 주지 않아서, 이 정류장에 다니는 노선만 보여요</div>`:'');
+  const body=(rows?(BUS.expand?`<div class="rows">${rows}</div>`:`<div class="chips">${rows}</div>`):BUS.err&&!demo?`<div class="er"><span>${esc(BUS.err)}</span>${rt}</div>`:`<div class="msg">${favMiss||'지금은 도착 예정인 버스 정보가 없어요'}</div>`)
+    +(rows&&BUS.err&&!demo?`<div class="er"><span>${esc(BUS.err)} · ${busAgeTxt(ageMs)} 정보예요</span>${rt}</div>`:'')+(rows&&allND?`<div class="nd2">이 지역은 실시간 도착 시간을 아직 주지 않아서, 이 정류장에 다니는 노선만 보여요</div>`:'');
   const more=!BUS.expand&&SH.length>3?` · +${SH.length-3}`:'';
-  const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 · 실제 도착 정보 아님':'가까운 정류장'} · ${s.d}m${demo?'':' · '+(ago<5?'방금':ago+'초 전')}${more}</small></div>${busFavBtn()||`<span class="tag ${demo?'demo':'live'}">${demo?'예시 데이터':allND?'노선만':'실시간'}</span>`}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>${body}
+  const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 · 실제 도착 정보 아님':'가까운 정류장'} · ${s.d}m${demo?'':' · '+busAgeTxt(ageMs)}${more}</small></div>${busFavBtn()||`<span class="tag ${demo?'demo':old?'old':'live'}">${demo?'예시 데이터':old?'지난 정보':allND?'노선만':'실시간'}</span>`}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>${body}
 ${BUS.expand?`<div class="ft"><span>${demo?'예시 데이터 · 실제 도착 정보가 아니에요':(busSrc()==='relay'&&BUS.dsrc==='andong-bis'?'정보: 안동시 버스정보시스템':'정보: 국토교통부 TAGO')+(busSrc()==='relay'?' · 뉴니버스 중계':' · 내 키')+(BUS.stale?' · 잠시 전 정보':'')+(BUS.perm==='coarse'?' · 대략 위치':'')}</span><span>눌러서 접기</span></div>`:''}`;if(html!==BUS.html){BUS.html=html;BEL.innerHTML=html}}
 function busSec(x,raw){if(x.nodata)return 1e9;return x.arrtime-(raw?0:(Date.now()-BUS.at)/1000)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
@@ -3922,18 +3996,20 @@ function busWant0(){const pin=busPinOn();if(!busOn())return 0;if(BUS.paused)retu
   return BUS.stop&&!busDis()?1:2}
 // 화면 전체를 덮는 창(설정·서랍·폴더·빠른 설정 등)일 때만 숨김. 길게 누르기 메뉴·확인 창은 카드 위에 떠서 그대로 둠
 function busCovered(){try{return $('settings').classList.contains('open')||qpP>0||drP>0||fOpen||lockOn||wpkOpen||$('off').classList.contains('on')||$('recents').classList.contains('on')||$('a11yG').classList.contains('on')||$('lwp').style.display==='flex'||(typeof meEditing!=='undefined'&&meEditing)}catch(_){return false}}
-function busTick(){const w=busWant();if(w===3)return;if(w>=1){const k=w===1?'stop':'idle';
+function busExpire(){if(BUS.mode!=='live'||!BUS.at||!(BUS.arr||[]).length)return;if(Date.now()-BUS.at>BUS_KEEP){BUS.arr=[];BUS.old=false;BUS.err=BUS.err||'정보가 오래돼서 지웠어요 · 다시 확인하고 있어요';BUS.html=''}}
+function busHeal(){if(!busOn()||BUS.paused||document.hidden||BUS.tm)return;if(!BUS.busy||Date.now()-BUS.busyAt>45000)BUS.tm=setTimeout(busCycle,1000)}   // 다음 조회 예약이 사라졌으면 다시 걸기
+function busTick(){try{busExpire();busHeal()}catch(_){}const w=busWant();if(w===3)return;if(w>=1){const k=w===1?'stop':'idle';
     if(!BUS.shown){BUS.kind=k;busShow()}else{const ch=BUS.kind&&BUS.kind!==k;BUS.kind=k;if(ch)BUS.html='';busRender();busPlace();if(ch&&busPinOn()&&!inTrans())bfxBurst(busRect(),k==='stop',BEL)}}
   else if(BUS.shown)busHide(w===-1)}
-function busStart(){BUS.paused=false;BUS.t0=BUS.t0||Date.now();if(!BUS.tick)BUS.tick=setInterval(busTick,1000);busCycle()}
-function busStop(){clearTimeout(BUS.tm);BUS.tm=0;clearInterval(BUS.tick);BUS.tick=0;busSetNear(null);BUS.st='off';busHide(true)}
+function busStart(){BUS.paused=false;BUS.t0=BUS.t0||Date.now();if(!BUS.tick)BUS.tick=setInterval(busTick,1000);busCycle(true)}
+function busStop(){clearTimeout(BUS.tm);BUS.tm=0;BUS.gen++;BUS.busy=false;BUS.fail=0;BUS.err='';BUS.code='';BUS.old=false;BUS.arr=[];clearInterval(BUS.tick);BUS.tick=0;busSetNear(null);BUS.st='off';busHide(true)}
 window.NV_onPause=()=>{BUS.paused=true;clearTimeout(BUS.tm);BUS.tm=0;clearInterval(BUS.tick);BUS.tick=0};   // v36: 삭제 확인 창 같은 시스템 창이 잠깐 떠도 버스 카드는 그대로 둠(다시 나타나며 깜빡이지 않게)
-window.__busResume=()=>{if(!busOn())return;BUS.paused=false;if(!BUS.tick)BUS.tick=setInterval(busTick,1000);setTimeout(busCycle,400)};
+window.__busResume=()=>{if(!busOn())return;BUS.paused=false;if(!BUS.tick)BUS.tick=setInterval(busTick,1000);try{busExpire()}catch(_){}clearTimeout(BUS.tm);BUS.tm=setTimeout(()=>busCycle(),400)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.NV_onPause();else window.__busResume()});
 function busRelayout(){BUS.plk='';BUS.html='';try{renderAll()}catch(_){}try{relayoutSoon()}catch(_){}setTimeout(()=>{try{busTick()}catch(_){}},60)}
 async function busEnable(on){
-  if(!on){S.bus=false;saveS();busStop();busSetUI();busRelayout();toast('버스 도착 알림 꺼짐');return}
-  const LOCMSG='가까운 정류장을 찾으려고 위치를 써요.<br>· 뉴니버스 화면이 보일 때만 읽어요<br>· 정류장을 찾을 때 좌표를 뉴니버스 중계 서버를 거쳐 국토교통부(TAGO)에 보내요<br>· 위치를 저장하거나 다른 곳에 쓰지 않아요';
+  if(!on){S.bus=false;saveS();busStop();busClearC();busSetUI();busRelayout();toast('버스 도착 알림 꺼짐');return}
+  const LOCMSG='가까운 정류장을 찾으려고 위치를 써요.<br>· 뉴니버스 화면이 보일 때만 읽어요<br>· 정류장을 찾을 때 좌표를 뉴니버스 중계 서버를 거쳐 국토교통부(TAGO)·안동시 버스정보시스템에 보내요<br>· 위치를 다른 곳에 쓰지 않아요 · 인터넷이 끊겨도 보이게 가까운 정류장 목록과 마지막 도착 정보만 이 폰에 잠깐 저장해요(끄면 지워요)';
   if(busReal()&&NATIVE&&window.NVNative&&NVNative.busPerm){let p='none';try{p=NVNative.busPerm()}catch(_){}
     if(p==='none'){const ok=await ask('위치 사용하기',LOCMSG,{ok:'위치 허락하기'});
       if(!ok){S.bus=false;saveS();busSetUI();return}S.bus=true;saveS();busSetUI();busRelayout();try{NVNative.busAskPerm()}catch(_){NV_onBusPerm('none')}return}}
@@ -4038,7 +4114,7 @@ function buildBusPage(add){
   const fi=fb.querySelector('input');fi.value=busFavs().join(', ');
   fb.querySelector('button').onclick=()=>{const L=busFavSet(fi.value);fi.value=L.join(', ');fr.querySelector('small').textContent=L.length?L.join(', '):'비어 있어요 · 넣으면 카드에 그 버스만 보여요';toast(L.length?'자주 타는 버스 '+L.length+'개 저장 · 이 폰에만 저장돼요':'자주 타는 버스를 비웠어요');if(BUS.shown)busRender()};
   add(sCard(fr,fb));
-  add(mk('div','note','쉼표나 띄어쓰기로 나눠 적어요 (113 · 순환1 · 급행3). 카드의 <b>★ 자주</b>를 누르면 모든 노선을 볼 수 있어요. 자주 타는 버스가 <b>3정류장 안</b>이나 <b>5분 안</b>으로 오면 홈 위쪽에 살짝 알려드려요. 백업 파일에도 같이 들어가요.'));
+  add(mk('div','note','쉼표나 띄어쓰기로 나눠 적어요 (113 · 순환1 · 급행3). 카드의 <b>자주</b>를 누르면 모든 노선을 볼 수 있어요. 자주 타는 버스가 <b>3정류장 안</b>이나 <b>5분 안</b>으로 오면 홈 위쪽에 살짝 알려드려요. 백업 파일에도 같이 들어가요.'));
   add(mk('div','note','도착 정보는 <b>뉴니버스 중계 서버</b>를 거쳐 국토교통부 TAGO에서 받아요 (안동은 <b>안동시 버스정보시스템</b>에서 바로 받아 몇 분 뒤인지 나와요). 키를 넣을 필요가 없어요. 좌표는 정류장을 찾는 데만 쓰고 저장하지 않아요.'));
   // 시험용 (숨김): 예시 데이터 / 직접 키
   const adv=mk('div','');adv.style.display=S.busAdv?'':'none';
@@ -4060,11 +4136,11 @@ function buildBusPage(add){
   }
   add(adv);
   busUIfn=()=>{if(!st.isConnected)return;st.querySelector('small').textContent=busStatus();if(kr)kr.querySelector('small').textContent=busKey()?'넣어 둔 키: '+busKey():'없어요 · 없으면 뉴니버스 중계 서버를 써요';if(sw)sw.classList.toggle('on',busOn())};
-  add(mk('div','note','배터리를 아끼려고 뉴니버스 화면이 보일 때만 확인해요 (정류장 근처 30초, 그 밖 60초마다). 다른 앱을 쓰는 동안이나 화면이 꺼져 있을 땐 위치를 읽지 않아요. 정보 출처: 국토교통부 TAGO.'));
+  add(mk('div','note','배터리를 아끼려고 뉴니버스 화면이 보일 때만 확인해요 (정류장 근처 30초, 그 밖 60초마다). 다른 앱을 쓰는 동안이나 화면이 꺼져 있을 땐 위치를 읽지 않아요. 인터넷이 끊기면 마지막 정보(10분까지)를 ‘지난 정보’로 보여 주고, 연결되면 바로 다시 확인해요. 정보 출처: 안동시 버스정보시스템 · 국토교통부 TAGO.'));
   add(sCard((PROTO.loc||[]).map(([l,s2,on])=>swRow(l,s2,on,true))));
 }
-if(busOn())setTimeout(()=>{if(busReal()&&NATIVE&&window.NVNative&&NVNative.busPerm){let p='none';try{p=NVNative.busPerm()}catch(_){}if(p==='none'){S.bus=false;saveS();return}}busStart()},1500);
-window.__nv.go=(i,d)=>go(i,d==null?(i>cur?1:-1):d);window.__nv.air={enable:airEnable,cycle:airCycle,auto:airAuto,st:()=>({on:airOn(),S:S.air,st:AIR.st,err:AIR.err,d:AIR.d,w:AIR.w,wst:AIR.wst,wl:wxLine(),status:airStatus()})};window.__nv.bus={pos:v=>{S.busPos=v;BUS.expand=false;busRelayout()},geo:()=>({pin:busPinOn(),pos:busPos(),top:BEL.style.top,bottom:BEL.style.bottom,cls:BEL.className,rect:BEL.getBoundingClientRect().toJSON(),dock:dockTop()}),st:()=>({mode:BUS.mode,src:busSrc(),dsrc:BUS.dsrc||'',st:BUS.st,shown:BUS.shown,stop:BUS.stop&&BUS.stop.nodenm,arr:BUS.arr.map(x=>x.routeno+':'+busEta(x)),shownArr:busShown().map(x=>x.routeno),fav:busFavs(),all:BUS.all,note:BUS.lastNote||'',err:BUS.err,dis:busDis(),idle:BEL.classList.contains('idle'),x:!!BEL.querySelector('.x'),exp:!!BUS.expand,kind:BUS.kind||''}),setFav:t=>{const L=busFavSet(t);if(BUS.shown)busRender();return L},toggleAll:()=>{BUS.all=!BUS.all;BUS.html='';busRender();return BUS.all},inject:(list,stop)=>{BUS.arr=list;BUS.at=Date.now();if(stop)busSetNear(stop);BUS.st='near';BUS.html='';busRender();busNotice()},enable:busEnable,cycle:busCycle,demoFar:v=>{S.busDemoFar=v;busCycle()}};
+if(busOn())setTimeout(()=>{busStart()},1500);   // v49: 위치 허락이 빠져 있어도 몰래 끄지 않고 카드에 '위치 허락이 필요해요'를 보여 줌
+window.__nv.sayKo=t=>nhSayKo(t);window.__nv.go=(i,d)=>go(i,d==null?(i>cur?1:-1):d);window.__nv.air={enable:airEnable,cycle:airCycle,auto:airAuto,st:()=>({on:airOn(),S:S.air,st:AIR.st,err:AIR.err,d:AIR.d,w:AIR.w,wst:AIR.wst,wl:wxLine(),status:airStatus()})};window.__nv.bus={pos:v=>{S.busPos=v;BUS.expand=false;busRelayout()},geo:()=>({pin:busPinOn(),pos:busPos(),top:BEL.style.top,bottom:BEL.style.bottom,cls:BEL.className,rect:BEL.getBoundingClientRect().toJSON(),dock:dockTop()}),st:()=>({mode:BUS.mode,src:busSrc(),dsrc:BUS.dsrc||'',st:BUS.st,shown:BUS.shown,stop:BUS.stop&&BUS.stop.nodenm,arr:BUS.arr.map(x=>x.routeno+':'+busEta(x)),shownArr:busShown().map(x=>x.routeno),fav:busFavs(),all:BUS.all,note:BUS.lastNote||'',err:BUS.err,dis:busDis(),idle:BEL.classList.contains('idle'),x:!!BEL.querySelector('.x'),exp:!!BUS.expand,kind:BUS.kind||'',old:!!BUS.old,fail:BUS.fail,code:BUS.code||'',busy:!!BUS.busy,at:BUS.at,lastTry:BUS.lastTry,hasLast:!!BUS.last,tm:!!BUS.tm,locErr:BUS.locErr||'',perm:BUS.perm||'',nextMs:BUS.nextMs||0,html:BEL.innerHTML}),_set:o=>Object.assign(BUS,o),_save:busSaveC,_load:busLoadC,setFav:t=>{const L=busFavSet(t);if(BUS.shown)busRender();return L},toggleAll:()=>{BUS.all=!BUS.all;BUS.html='';busRender();return BUS.all},inject:(list,stop)=>{BUS.arr=list;BUS.at=Date.now();if(stop)busSetNear(stop);BUS.st='near';BUS.html='';busRender();busNotice()},enable:busEnable,cycle:busCycle,demoFar:v=>{S.busDemoFar=v;busCycle()}};
 // ===================== v29 꼭 필요한 기본 기능 =====================
 const OWNPKG='kr.newniverse.launcher';
 Object.assign(GLY,{data:'M8 19V5 M4.5 8.5L8 5l3.5 3.5 M16 5v14 M12.5 15.5L16 19l3.5-3.5',contact:'M6 3.5h12v17H6z M12 8a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z M8.5 16.5c.6-1.7 2-2.6 3.5-2.6s2.9.9 3.5 2.6 M4 7.5h2 M4 12h2 M4 16.5h2',
@@ -4685,15 +4761,44 @@ async function wxGet(force){
 function nhTtsMute(){try{if(NATIVE&&NVNative.qsState){const q=JSON.parse(NVNative.qsState()||'{}');if(q.dnd)return 'dnd';if(q.ring===0||q.ring===1||q.sound===false)return 'ring'}}catch(_){}
   try{if(NATIVE&&NVNative.ttsState){const s=NVNative.ttsState();if(s==='mute')return 'ring'}}catch(_){}
   return ''}
-function nhTts(text,force){if(!text)return 'fail';
+// ---- v49 읽어 주기 전용 문장: 숫자·날짜·기호를 한국어 읽기로 풀어 줌 (화면 카드 글은 그대로) ----
+const KO_D=['영','일','이','삼','사','오','육','칠','팔','구'],KO_DP=['공','일','이','삼','사','오','육','칠','팔','구'];
+function koSino(n){n=Math.floor(Math.abs(+n));if(!isFinite(n))return '';if(n===0)return '영';const U=['','십','백','천'],B=['','만','억','조'];let out='',bi=0;
+  while(n>0&&bi<B.length){const g=n%10000;n=Math.floor(n/10000);if(g){let t='';const ds=String(g).padStart(4,'0');for(let i=0;i<4;i++){const d=+ds[i],u=U[3-i];if(!d)continue;t+=(d===1&&u?'':KO_D[d])+u}
+      if(bi===1&&g===1)t='';out=t+B[bi]+(out?' '+out:'')}bi++}
+  return out.trim()}
+function koNative(n){n=+n;const T=['','열','스물','서른','마흔','쉰','예순','일흔','여든','아흔'],O=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'];
+  if(!(n>=1&&n<=99)||n!==Math.floor(n))return koSino(n);if(n===20)return '스무';return T[Math.floor(n/10)]+O[n%10]}
+function koMonth(m){m=+m;return m===6?'유월':m===10?'시월':koSino(m)+'월'}
+function koDigits(d){return String(d).split('').map(c=>/\d/.test(c)?KO_DP[+c]:'').join(' ')}
+const KO_WD={월:'월요일',화:'화요일',수:'수요일',목:'목요일',금:'금요일',토:'토요일',일:'일요일'};
+function koHour(h){h=+h;return h>=1&&h<=12?koNative(h)+' 시':h===0?'영 시':koSino(h)+' 시'}
+function nhSayKo(text){let s=String(text==null?'':text);if(!s)return s;
+  s=s.replace(/(\d),(?=\d{3}(?!\d))/g,'$1');                                                    // 12,300 → 12300
+  s=s.replace(/(\d{2,4})-(\d{3,4})-(\d{4})/g,(m,a,b,c)=>/^\d{4}$/.test(a)&&+b<=12&&b.length<=2?m:koDigits(a)+', '+koDigits(b)+', '+koDigits(c));   // 전화번호는 한 자리씩
+  s=s.replace(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})(?:\s*\(([월화수목금토일])\))?/g,(m,y,mo,d,w)=>koSino(y)+'년 '+koMonth(mo)+' '+koSino(d)+'일'+(w?' '+KO_WD[w]:''));
+  s=s.replace(/음(?:력)?\s*(윤\s*)?(\d{1,2})\s*[.\/]\s*(\d{1,2})(?!\d)/g,(m,l,mo,d)=>'음력 '+(l?'윤':'')+koMonth(mo)+' '+koSino(d)+'일');
+  s=s.replace(/(\d{1,2}):(\d{2})(?!\d)/g,(m,h,mi)=>koHour(h)+(+mi?' '+koSino(mi)+' 분':''));
+  s=s.replace(/\s*\(([월화수목금토일])\)/g,(m,w)=>' '+KO_WD[w]);
+  s=s.replace(/([^~·,.!?\n]+?)\s*[~∼〜]\s*([^~·,.!?\n]+)/g,(m,a,b)=>a.trim()+'부터 '+b.trim()+'까지');
+  s=s.replace(/\s*[()\[\]{}「」『』<>]\s*/g,' ');
+  s=s.replace(/\s*[·•|]\s*/g,', ').replace(/…+/g,'. ').replace(/(\d+(?:\.\d+)?)\s*m\/s\b/g,'초속 $1 미터').replace(/(\d)\s*%/g,'$1 퍼센트').replace(/(\d)\s*km\b/gi,'$1 킬로미터').replace(/(\d)\s*m(?![a-zA-Z])/g,'$1 미터').replace(/(\d)\s*℃/g,'$1 도');
+  s=s.replace(/(\d+)\.(\d+)/g,(m,a,b)=>koSino(a)+' 점 '+koDigits(b));
+  s=s.replace(/(\d{1,2})\s*월(?![a-zA-Z가-힣]*요일)/g,(m,mo)=>+mo>=1&&+mo<=12?koMonth(mo):m);
+  s=s.replace(/(\d{1,2})\s*시(?![간작청내외장티])/g,(m,h)=>koHour(h));
+  s=s.replace(/(\d{1,2})\s*(번째)/g,(m,n)=>(+n===1?'첫':koNative(n))+' 번째');
+  s=s.replace(/(\d{1,2})\s*(시간|개|건|명|살|정류장|대|가지|마리|잔|군데|곳|통|장)(?![가-힣]*(?:요일))/g,(m,n,c)=>koNative(n)+' '+c);
+  s=s.replace(/\d+/g,(m,i,all)=>{const nx=all.charAt(i+m.length);if((m.length>=5||(m.length>1&&m[0]==='0'))&&!/[원만억조년]/.test(nx))return koDigits(m);return koSino(m)+(/[가-힣]/.test(nx)&&/[원년일분초도번층호회차]/.test(nx)?'':'')});
+  return s.replace(/,\s*,/g,',').replace(/\s+,/g,',').replace(/\s{2,}/g,' ').trim()}
+function nhTts(text,force){if(!text)return 'fail';text=nhSayKo(text);
   if(!force&&nhTtsMute())return 'mute';
   try{if(NATIVE&&NVNative.ttsSpeak)return NVNative.ttsSpeak(text,force?'1':'0')||'ok'}catch(_){}
-  try{if(window.speechSynthesis){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.onend=()=>window.NV_onTts&&NV_onTts('done');window.speechSynthesis.speak(u);return 'ok'}}catch(_){}
+  try{if(window.speechSynthesis){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;u.onend=()=>window.NV_onTts&&NV_onTts('done');window.speechSynthesis.speak(u);return 'ok'}}catch(_){}
   return 'fail'}
 function nhTtsStop(){try{if(NATIVE&&NVNative.ttsStop)NVNative.ttsStop()}catch(_){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(_){}}
 function nhTtsClear(el){if(el&&el._ttsW){clearTimeout(el._ttsW);el._ttsW=0}}
 function nhTtsOfferSettings(el){if(!el||el.querySelector('.ttsset'))return;const host=el.querySelector('.meta')||el;const b=document.createElement('button');b.type='button';b.className='bt ttsset';b.textContent='음성 설정 열기';b.setAttribute('aria-label','텍스트 음성 변환 설정 열기');b.onclick=e=>{e.stopPropagation();try{if(NATIVE&&NVNative.ttsOpenSettings)NVNative.ttsOpenSettings()}catch(_){}};host.appendChild(b)}
-function nhTtsFailNote(el,kind){if(!el||el.classList.contains('muted'))return;const msg=kind==='vol0'?'미디어 소리가 꺼져 있어 들리지 않을 수 있어요':'읽지 못했어요';const n=el.querySelector('.note');if(n)n.innerHTML=ico('mute')+'<span>'+msg+'</span>';if(kind!=='vol0')nhTtsOfferSettings(el)}
+function nhTtsFailNote(el,kind){if(!el||el.classList.contains('muted'))return;const msg=kind==='vol0'?'미디어 소리가 꺼져 있어 들리지 않을 수 있어요':kind==='nolang'?'한국어 음성이 없어요 · 음성 설정에서 한국어를 내려받아 주세요':'읽지 못했어요';const n=el.querySelector('.note');if(n)n.innerHTML=ico('mute')+'<span>'+msg+'</span>';if(kind!=='vol0')nhTtsOfferSettings(el)}
 function nhTtsHint(el,r){nhTtsClear(el);if(!el)return r;
   if(r==='mute'){el.classList.add('muted');const n=el.querySelector('.note');if(n)n.innerHTML=ico('mute')+'<span>무음·진동이라 읽지 않았어요</span>';return r}
   if(r==='fail'){nhTtsFailNote(el);return r}
@@ -4701,7 +4806,7 @@ function nhTtsHint(el,r){nhTtsClear(el);if(!el)return r;
   if(r==='wait'||r==='ok'||r==='vol0'){el._ttsW=setTimeout(()=>{el._ttsW=0;if(!el.isConnected||el.classList.contains('talk'))return;nhTtsFailNote(el,r==='vol0'?'vol0':undefined)},2500)}
   return r}
 window.NV_onTts=type=>{const el=document.getElementById('nhWx')||document.getElementById('nhSm');if(!el)return;if(type==='start')nhTtsClear(el);el.classList.toggle('talk',type==='start');const b=el.querySelector('.sp');if(b){b.setAttribute('aria-label',type==='start'?'읽기 멈추기':'다시 읽기');b.innerHTML=ico(type==='start'?'stop':'sound')}
-  if(type==='error'||type==='fail')nhTtsFailNote(el);if(type==='vol0')nhTtsFailNote(el,'vol0')};
+  if(type==='error'||type==='fail')nhTtsFailNote(el);if(type==='nolang')nhTtsFailNote(el,'nolang');if(type==='vol0')nhTtsFailNote(el,'vol0')};
 var NHWX=null,NHWXT=0;
 function nhWxDo(c){nhClear(false);nhWxShow(c||{ask:''})}
 function nhWxShow(c){nhCardOff(false);nhWxOff(false);const el=document.createElement('div');el.id='nhWx';el.className='pre load';
@@ -5163,7 +5268,7 @@ function pwrOpenSettings(){try{if(NATIVE&&NVNative.pwrSettings){NVNative.pwrSett
 function pwrSleep(ms){return new Promise(r=>setTimeout(r,ms))}
 async function pwrOpenWithRetry(ms){ms=ms||2400;const t0=Date.now();let last='wait';
   while(Date.now()-t0<ms){if(!pwrEnabled()){last='need';await pwrSleep(250);continue}
-    last=pwrOpenApi();if(last==='ok'||last==='none')return last;await pwrSleep(250)}
+    last=pwrOpenApi();if(last==='ok'||last==='none'||last==='refused'||last==='err')return last;await pwrSleep(250)}
   return last}
 function nhPwrNorm(q){return String(q||'').trim().replace(/[\s?!.,~·…'’"“”]+$/g,'').replace(/[\s?!.,~·…'’"“”]/g,'').trim()}
 function nhPwr(raw){if(!pwrAvail())return null;const q=String(raw||'').trim();if(!q)return null;
@@ -5191,8 +5296,8 @@ async function pwrAsk(){const ok=await ask('전원 창을 열까요?','다시 �
 async function nhPwrDo(c){nhClear(false);
   if(!pwrAvail()){toast('이 판에는 전원 창 기능이 없어요');return}
   if(!S.pwr){const ok=await pwrAsk();if(!ok)return}
-  if(pwrEnabled()){const r0=pwrOpenApi();if(r0==='ok'){nhPwrCard('ok',c);return}if(r0==='none'){toast('이 판에는 전원 창 기능이 없어요');return}
-    nhPwrCard(r0==='need'?'need':'wait',c);const r=await pwrOpenWithRetry(2400);if(r==='ok')nhPwrCard('ok',c);else if(r==='need')nhPwrCard('need',c);else if(r==='wait')nhPwrCard('stuck',c);else nhPwrCard('fail',c);return}
+  if(pwrEnabled()){const r0=pwrOpenApi();if(r0==='ok'){nhPwrCard('ok',c);return}if(r0==='none'){toast('이 판에는 전원 창 기능이 없어요');return}if(r0==='refused'||r0==='err'){nhPwrCard(r0,c);return}
+    nhPwrCard(r0==='need'?'need':'wait',c);const r=await pwrOpenWithRetry(2400);if(r==='ok')nhPwrCard('ok',c);else if(r==='need')nhPwrCard('need',c);else if(r==='wait')nhPwrCard('stuck',c);else if(r==='refused'||r==='err')nhPwrCard(r,c);else nhPwrCard('fail',c);return}
   nhPwrCard('need',c)}
 var NHPWR=null,NHPWRT=0;
 function nhPwrCard(kind,c){nhPwrOff(false);nhCardOff(false);nhWxOff(false);if(typeof nhSmxOff==='function')nhSmxOff(false);
@@ -5201,6 +5306,8 @@ function nhPwrCard(kind,c){nhPwrOff(false);nhCardOff(false);nhWxOff(false);if(ty
     kind==='wait'?{b:'전원 창을 준비하는 중이에요',s:'잠시만요',btn:''}:
     kind==='stuck'?{b:'전원 창을 아직 열지 못했어요',s:'접근성에서 ‘뉴니버스 전원 창’을 껐다 다시 켜 본 뒤, 다시 말해 주세요.',btn:'접근성 설정 열기'}:
     kind==='fail'?{b:'전원 창을 열지 못했어요',s:'잠시 후 다시 말해 주세요',btn:''}:
+    kind==='refused'?{b:'이 폰에서 전원 창을 열 수 없었어요',s:'안드로이드가 전원 창 열기를 받아 주지 않았어요. 빠른 설정 맨 위의 전원 단추를 눌러 주세요.',btn:''}:
+    kind==='err'?{b:'전원 창을 여는 중 문제가 생겼어요',s:'뉴니버스를 한 번 닫았다 열고 다시 말해 주세요.',btn:''}:
     {b:'전원 창을 열려면 접근성을 켜 주세요',s:'설정에서 ‘뉴니버스 전원 창’을 켜면, 말하기나 글씨로 전원 창을 열 수 있어요. 끄거나 다시 시작하는 단추는 직접 눌러 주세요.',btn:'접근성 설정 열기'};
   el.innerHTML=`<span class="ic">${ico('pwr')}</span><div class="tx"><b></b><small></small></div>${info.btn?'<button class="bt" type="button"></button>':''}<div class="meta">전원은 직접 끄세요 · 화면은 읽지 않아요</div>`;
   el.querySelector('b').textContent=info.b;el.querySelector('small').textContent=info.s;
@@ -5249,16 +5356,21 @@ async function nhDriveDo(c){nhClear(false);if(!c||c.act==='off'){drvOff();return
 async function drvStart(){if(DRV.on){drvSay('이미 운전 모드예요',false);return}
   if(!S.driveOk){const ok=await ask('운전 모드','운전할 때 큰 단추만 있는 화면이 열려요.<br>· 말로 「운전 모드 켜」「운전 모드 꺼」하거나 단추를 누르면 돼요<br>· <b>뉴니버스 전화</b>가 있으면 그 앱의 운전 중 상황 모드도 함께 켜져요(방해 금지 · 못 받은 전화 답장은 전화 앱 설정을 따름)<br>· 문자를 소리 내 읽으려면 알림 접근이 필요해요. 내용은 이 폰에서만 읽고, 저장하거나 밖으로 보내지 않아요<br>· 런처는 문자를 몰래 보내지 않아요. 답장은 말한 뒤 확인을 거치고 문자 앱 보내기 화면을 엽니다',{ok:'켜기'});if(!ok)return;S.driveOk=1;saveS()}
   try{nhCardOff(false);nhWxOff(false);nhSmxOff(false);nhPwrOff(false);if(NH.stars)nhStarsClose()}catch(_){}
-  DRV.on=true;DRV.wait=null;DRV.seen={};DRV.line='말할 수 있어요';drvPaint();
+  DRV.on=true;DRV.wait=null;DRV.seen={};DRV.line='말할 수 있어요';drvPaint();drvNative(true);
   const st=drvState();
   if(NATIVE&&nat('driveMode')&&st.phone){let r='ok';try{r=NVNative.driveMode('on')}catch(_){r='fail'}DRV.phone=r;if(r==='nophone')DRV.phone='';}
   else DRV.phone=st.phone?'':'nophone';
   if(DRV.phone==='nophone'||(!st.phone&&NATIVE))drvLine('뉴니버스 전화를 설치하면 방해 금지와 못 받은 전화 답장도 함께 켜져요');
   else drvLine('말할 수 있어요 · 전화 · 문자 읽기 · 내비 · 음악');
-  drvSay('운전 모드예요. 전화, 문자 읽기, 내비, 음악을 말해 주세요.',true);
+  const needAcc=drvAccNeed();drvAccShow(needAcc,false);
+  drvSay('운전 모드예요. 전화, 문자 읽기, 내비, 음악을 말해 주세요.'+(needAcc?' 문자를 읽으려면 화면의 알림 접근 열기를 눌러 주세요.':''),true);
+  if(!needAcc&&NATIVE&&st.notif&&st.notifLive===false)drvLine('알림 연결을 다시 잇는 중이에요 · 문자를 못 읽으면 알림 접근을 껐다 켜 주세요');
 }
-function drvOff(){if(!DRV.on&&!$('nhDrive'))return;const was=DRV.on;DRV.on=false;DRV.wait=null;DRV.line='';DRV.lastSms=null;nhTtsStop();
-  const el=$('nhDrive');if(el)el.classList.remove('on','ask');NHEL.classList.remove('drive');
+// v49: 운전 모드 켜짐을 앱(알림 서비스)에 알림 → 문자 알림이 오면 런처가 뒤에 있어도 서비스가 직접 읽음
+function drvNative(on){try{if(NATIVE&&nat('driveSet'))NVNative.driveSet(!!on)}catch(_){}}
+try{drvNative(false)}catch(_){}
+function drvOff(){drvNative(false);if(!DRV.on&&!$('nhDrive'))return;const was=DRV.on;DRV.on=false;DRV.wait=null;DRV.line='';DRV.lastSms=null;nhTtsStop();
+  const el=$('nhDrive');if(el)el.classList.remove('on','ask');NHEL.classList.remove('drive');drvAccShow(false);DRV.accAsked=false;
   if(was&&NATIVE&&nat('driveMode')&&drvState().phone){try{NVNative.driveMode('off')}catch(_){}}
   if(was){toast('운전 모드를 껐어요');drvSay('운전 모드를 껐어요',true)}}
 window.NV_onDrive=(a,ok)=>{if(a==='on'&&DRV.on){if(+ok)drvLine('뉴니버스 전화의 운전 중 모드도 켜졌어요');else if(drvState().phone)drvLine('전화 상황 모드는 열리지 않았어요. 방해 금지 허락이 필요할 수 있어요')}};
@@ -5266,6 +5378,9 @@ function drvEl(){let el=$('nhDrive');if(el)return el;
   el=document.createElement('div');el.id='nhDrive';el.setAttribute('role','dialog');el.setAttribute('aria-label','운전 모드');
   el.innerHTML=`<div class="drv-hd"><b>운전 중</b><small>뉴니버스 · 말로도 할 수 있어요</small></div>
     <div class="drv-line" id="drvLine">말할 수 있어요</div>
+    <div class="drv-acc" id="drvAcc" role="note"><b>문자를 읽어 드리려면 알림 접근을 켜 주세요</b><p>설정에서 ‘뉴니버스 알림 배지’를 켜면 돼요. 내용은 이 폰에서만 읽고 저장하거나 보내지 않아요.</p>
+      <p class="rs">켜는 단추가 흐리거나 ‘제한된 설정’이라고 나오면: 앱 정보 › 오른쪽 위 점 세 개 › ‘제한된 설정 허용’을 누른 뒤 다시 켜 주세요.</p>
+      <div class="row"><button type="button" data-a="acc">알림 접근 열기</button><button type="button" class="sub" data-a="appinfo">앱 정보 열기</button></div></div>
     <div class="drv-yesno"><button type="button" class="drv-btn" data-a="yes">${ico('phone')}<span>확인</span></button><button type="button" class="drv-btn" data-a="no">${ico('xmark')}<span>취소</span></button></div>
     <div class="drv-grid">
       <button type="button" class="drv-btn" data-a="call">${ico('phone')}<span>전화</span></button>
@@ -5287,7 +5402,17 @@ function drvSay(s,force){drvLine(s);try{nhTts(s,!!force)}catch(_){}}
 function drvTap(a){if(a==='off'){drvOff();return}if(a==='mic'){nhMic();return}
   if(a==='yes'){drvConfirm(true);return}if(a==='no'){drvConfirm(false);return}
   if(a==='call'){drvCallAsk();return}if(a==='sms'){drvReadSms(true);return}
-  if(a==='nav'){drvOpenNav('');return}if(a==='music'){drvOpenMusic();return}}
+  if(a==='nav'){drvOpenNav('');return}if(a==='music'){drvOpenMusic();return}
+  if(a==='acc'){drvAccOpen();return}if(a==='appinfo'){DRV.accAsked=true;try{if(nat('appInfo'))NVNative.appInfo('kr.newniverse.launcher')}catch(_){}return}}
+// v49: 운전 모드를 켤 때 알림 접근이 없으면 안내 카드 + 설정 열기 단추 (몰래 열지 않음). 설정에서 돌아오면 다시 확인
+function drvAccNeed(){return !!(NATIVE&&!drvState().notif)}
+function drvAccShow(on,warn){const el=$('drvAcc');if(!el)return;el.classList.toggle('on',!!on);el.classList.toggle('warn',!!warn)}
+function drvAccOpen(){DRV.accAsked=true;try{if(nat('notifOpenAccess'))NVNative.notifOpenAccess();else toast('폰 앱에서는 알림 접근 설정이 열려요')}catch(_){}}
+function drvAccCheck(back){if(!DRV.on){drvAccShow(false);return}
+  if(!drvAccNeed()){const was=$('drvAcc')&&$('drvAcc').classList.contains('on');drvAccShow(false);if(back&&DRV.accAsked&&was){DRV.accAsked=false;drvSay('이제 문자를 읽어 드릴 수 있어요',true)}return}
+  drvAccShow(true,back&&DRV.accAsked);
+  if(back&&DRV.accAsked){DRV.accAsked=false;drvSay('아직 알림 접근이 꺼져 있어요. 켜지지 않으면 앱 정보에서 제한된 설정 허용을 먼저 눌러 주세요',true)}}
+{const orzD=window.NV_onResume;window.NV_onResume=()=>{try{orzD&&orzD()}catch(_){}try{if(DRV.on)setTimeout(()=>drvAccCheck(true),300)}catch(_){}}}
 function drvConfirm(yes){const w=DRV.wait;DRV.wait=null;drvPaint();
   if(!w){drvSay('확인할 일이 없어요',true);return}
   if(!yes){drvSay('취소했어요',true);return}
@@ -5311,15 +5436,17 @@ function drvCallName(name){const r=drvFindName(name);
   const c=r.hits[0];DRV.wait={kind:'call',n:c.n,p:c.p};drvPaint();drvSay(c.n+'에게 전화를 걸까요? 걸면 확인, 아니면 취소라고 해 주세요',true);return true}
 function drvMsgs(){if(!NATIVE||!nat('driveMsgs'))return [];try{return JSON.parse(NVNative.driveMsgs()||'[]')||[]}catch(_){return []}}
 function drvReadSms(manual){const st=drvState();
-  if(NATIVE&&!st.notif){drvSay('문자를 읽으려면 알림 접근에서 뉴니버스를 켜 주세요. 내용은 이 폰에서만 읽어요',true);try{if(nat('notifOpenAccess'))NVNative.notifOpenAccess()}catch(_){}return}
+  if(NATIVE&&!st.notif){drvAccShow(true,false);drvSay('문자를 읽으려면 알림 접근에서 뉴니버스를 켜 주세요. 내용은 이 폰에서만 읽어요',true);drvAccOpen();return}
   const L=drvMsgs();if(!L.length){drvSay(manual?'지금 읽을 새 문자가 없어요':'',true);return}
   const m=L[0];DRV.lastSms=m;DRV.seen[m.key+'@'+m.at]=1;
   const who=m.who||'누군가',text=m.text||'';
   const say=(m.pkg==='com.kakao.talk'?'카카오톡. ':'')+who+'님 문자. '+text;
   if(manual&&S.driveDraft){DRV.wait={kind:'send',n:who,p:'',text:DRV_DRAFT,from:m};drvPaint();drvSay(say+' 기본 답장 초안을 열어 드릴까요? 열면 확인이라고 해 주세요',true)}
   else drvSay(say,true)}
-function drvOnNotif(){if(!DRV.on)return;const L=drvMsgs();if(!L.length)return;
-  const m=L[0],k=m.key+'@'+m.at;if(DRV.seen[k])return;DRV.seen[k]=1;DRV.lastSms=m;
+function drvOnNotif(){if(!DRV.on)return;
+  const L=drvMsgs();if(!L.length)return;
+  const m=L[0],k=m.key+'@'+m.at;if(DRV.seen[k])return;DRV.seen[k]=1;DRV.lastSms=m;   // 「답장」을 위해 마지막 문자는 기억
+  if(NATIVE&&nat('driveSet')&&drvState().nativeRead){drvLine((m.who||'누군가')+'님 문자를 읽어 드렸어요');return}   // v49: 앱(알림 서비스)이 직접 읽음 → 두 번 읽지 않게
   const who=m.who||'누군가';drvSay((m.pkg==='com.kakao.talk'?'카카오톡. ':'')+who+'님 문자. '+(m.text||''),true)}
 function drvOnSmsPing(){if(!DRV.on||drvState().notif||DRV.pinged)return;DRV.pinged=true;drvSay('새 문자가 왔어요. 알림 접근을 켜면 읽어 드릴 수 있어요',true)}
 function drvOpenDraft(w){const body=(w&&w.text)||DRV_DRAFT,num=(w&&w.p)||'';
@@ -5401,6 +5528,7 @@ window.__nv.nh={on:nhOn,set:nhSet,q:v=>nhSetQ(v),tiles:()=>NH.tiles.map(x=>x.k==
   wx:q=>{const c=nhWx(q);return c?{id:c.id,ask:c.ask||'',auto:!!c.auto,label:c.label}:null},
   web:q=>{const c=nhWeb(q);return c?{engine:c.engine,q:c.q,auto:!!c.auto,label:c.label}:null},
   wxLine:wxLineS,wxDir:wxDir,
+  busAsk:()=>nhBusAsk(),pwrDo:c=>nhPwrDo(c),
   drive:{parse:q=>nhDrive(q),on:()=>drvOn(),start:()=>drvStart(),off:drvOff,heard:(q,c)=>drvHeard(q,c),heardAuto:c=>nhHeard(c,true),setOk:v=>{S.driveOk=v;try{saveS()}catch(_){}},setDraft:v=>{S.driveDraft=!!v;try{saveS()}catch(_){}},state:()=>({on:drvOn(),line:DRV.line||'',wait:DRV.wait?DRV.wait.kind:'',nav:DRV.wait,last:DRV.lastSms,draft:!!S.driveDraft,ok:!!S.driveOk}),el:()=>$('nhDrive'),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,drive:!!(r.top&&r.top.drive)}}},
   ctl:q=>{const c=nhCtl(q);return c?{id:c.id,mode:c.mode||'',val:c.val===undefined?null:c.val,arg:c.arg||'',auto:!!c.auto,panel:!!c.panel,n:c.opts?c.opts.length:0,label:c.label||''}:null},
   stem:nhStem,match:q=>{const r=nhMatch(q);return {hd:r.hd,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a.__base||x.a).pkg),sc:r.top?r.top.sc:0}},pick:c=>nhPickHeard(c),heard:c=>{nhHeard(c,false);return {q:NH.q,hd:NHRES.querySelector('.hd').textContent,tiles:window.__nv.nh.tiles()}}};

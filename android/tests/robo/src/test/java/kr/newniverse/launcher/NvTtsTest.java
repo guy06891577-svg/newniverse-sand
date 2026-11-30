@@ -50,7 +50,7 @@ public class NvTtsTest {
 
   void idle(){ ShadowLooper.shadowMainLooper().idle(); }
 
-  static final class Fake implements NvTts.Eng {
+  static class Fake implements NvTts.Eng {
     int lang=TextToSpeech.LANG_COUNTRY_AVAILABLE;
     int speakResult=TextToSpeech.SUCCESS;
     String spoken;
@@ -65,6 +65,8 @@ public class NvTtsTest {
       if(speakResult==TextToSpeech.SUCCESS && lis!=null) lis.onStart(id);
       return speakResult;
     }
+    float rate=1f;
+    public int setSpeechRate(float r){ rate=r; return TextToSpeech.SUCCESS; }
     public void stop(){}
     public void shutdown(){}
   }
@@ -132,6 +134,25 @@ public class NvTtsTest {
     assertEquals(2, n.get());
     assertTrue(tts.failed);
     assertEquals("fail", tts.state());
+    assertTrue("한국어 음성이 없으면 nolang 으로 알림", ev.contains("nolang"));
+    assertFalse(ev.contains("error"));
+  }
+
+  @Test public void rateIsPoint9AndSpeakOnlyAfterInitOnce(){
+    AtomicReference<Fake> fake=new AtomicReference<>();
+    List<Runnable> inits=new ArrayList<>();
+    AtomicInteger speaks=new AtomicInteger();
+    tts.maker=(c,l,e)->{
+      Fake f=new Fake(){ @Override public int speak(String text,int q,Bundle p,String id){ speaks.incrementAndGet(); assertEquals(TextToSpeech.QUEUE_FLUSH,q); return super.speak(text,q,p,id); } };
+      fake.set(f); inits.add(()->l.onInit(TextToSpeech.SUCCESS)); return f;
+    };
+    assertEquals("wait", tts.speak("추석은 내년 구월 십오일 수요일이에요. 음력으로 팔월 십오일이에요.","0"));
+    idle();
+    assertEquals("초기화 전에는 말하지 않음", 0, speaks.get());
+    inits.get(0).run(); idle();
+    assertEquals("한 문장을 한 번에", 1, speaks.get());
+    assertEquals(0.9f, fake.get().rate, 0.001f);
+    assertEquals("추석은 내년 구월 십오일 수요일이에요. 음력으로 팔월 십오일이에요.", fake.get().spoken);
   }
 
   @Test public void waitTimeoutRetriesThenFails(){

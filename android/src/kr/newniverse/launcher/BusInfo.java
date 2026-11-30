@@ -58,6 +58,13 @@ final class BusInfo {
     ui.postDelayed(()->{ if(sent[0]) return; sent[0]=true; try{ lm.removeUpdates(ll);}catch(Exception e){} cb.done(fb!=null?locJson(fb):"{\"err\":\"timeout\"}"); },20000);
   }
 
+  /** v49: on=인터넷 연결 있음 / off=연결 없음(비행기 모드 등) / unknown */
+  static String net(Context c){
+    try{ android.net.ConnectivityManager cm=(android.net.ConnectivityManager)c.getSystemService(Context.CONNECTIVITY_SERVICE); if(cm==null) return "unknown";
+      android.net.Network n=cm.getActiveNetwork(); if(n==null) return "off";
+      android.net.NetworkCapabilities nc=cm.getNetworkCapabilities(n); if(nc==null) return "off";
+      return nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)?"on":"off";
+    }catch(Exception e){ return "unknown"; } }
   static boolean safe(String s){ return s!=null&&s.matches("[A-Za-z0-9.\\-_]{1,40}"); }
   // op: near(위도,경도) / arr(도시코드,정류소ID)
   static void fetch(final Context c,final String op,final String p1,final String p2,final Cb cb){

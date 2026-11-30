@@ -10,10 +10,11 @@ import org.json.JSONObject;
 public class NotifService extends NotificationListenerService {
   static volatile NotifService inst;
   static volatile Runnable onChange;
-  @Override public void onListenerConnected(){ inst=this; fire(); }
+  @Override public void onListenerConnected(){ inst=this; connectedAt=System.currentTimeMillis(); fire(); }
   @Override public void onListenerDisconnected(){ inst=null; fire(); }
   @Override public void onDestroy(){ inst=null; super.onDestroy(); }
-  @Override public void onNotificationPosted(StatusBarNotification s){ fire(); }
+  static volatile long connectedAt, postedCount;
+  @Override public void onNotificationPosted(StatusBarNotification s){ postedCount++; DriveReader.onPosted(this,s); fire(); }   // v49: 운전 모드면 여기서 바로 읽음
   @Override public void onNotificationRemoved(StatusBarNotification s){ fire(); }
   static void fire(){ Runnable r=onChange; if(r!=null) r.run(); }
 
@@ -57,10 +58,8 @@ public class NotifService extends NotificationListenerService {
       java.util.Set<String> seen=new java.util.HashSet<>();
       for(int k=0;k<L.size()&&a.length()<8;k++){
         StatusBarNotification s=L.get(k);
-        android.os.Bundle e=s.getNotification().extras;
-        CharSequence t=e.getCharSequence(Notification.EXTRA_TITLE), x=e.getCharSequence(Notification.EXTRA_BIG_TEXT);
-        if(x==null) x=e.getCharSequence(Notification.EXTRA_TEXT);
-        String who=cut(t,40), text=cut(x,140);
+        String[] w=DriveReader.extract(s.getNotification());   // v49: MessagingStyle 마지막 메시지까지
+        String who=cut(w[0],40), text=cut(w[1],140);
         if(who.isEmpty()&&text.isEmpty()) continue;
         String key=s.getKey(); if(!seen.add(key)) continue;
         JSONObject o=new JSONObject();

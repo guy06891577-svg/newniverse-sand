@@ -1,0 +1,49 @@
+
+(()=>{const apps=window.__apps=JSON.parse(localStorage.getItem('MOCKAPPS')||'null')||[['com.samsung.android.dialer','전화'],['com.samsung.android.messaging','메시지'],['com.sec.android.app.sbrowser','삼성 인터넷'],['com.samsung.android.app.contacts','연락처'],
+['com.kakao.talk','카카오톡'],['com.nhn.android.search','네이버'],['com.sec.android.app.camera','카메라'],['com.sec.android.gallery3d','갤러리'],['com.google.android.youtube','YouTube'],['com.nhn.android.nmap','네이버 지도'],['com.android.settings','설정'],
+['com.coupang.mobile','쿠팡'],['com.android.vending','Play 스토어'],['com.samsung.android.calendar','캘린더'],['com.sec.android.app.clockpackage','시계'],['com.sec.android.app.popupcalculator','계산기'],['com.samsung.android.app.notes','Samsung Notes'],['com.sec.android.app.myfiles','내 파일'],['viva.republica.toss','토스'],['com.kbstar.kbbank','KB스타뱅킹'],['com.baemin','배달의민족'],['com.wooricard','우리카드'],['net.daum.android.daum','다음'],['com.instagram.android','Instagram']];
+ const cols=['#e53935','#8e24aa','#1e88e5','#43a047','#fdd835','#fb8c00','#00acc1','#6d4c41'];
+ const icon=(i,l)=>{const c=document.createElement('canvas');c.width=c.height=144;const x=c.getContext('2d');x.fillStyle=cols[i%cols.length];x.beginPath();x.roundRect(0,0,144,144,40);x.fill();x.fillStyle='#fff';x.font='bold 64px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(l[0],72,76);return c.toDataURL()};
+ window.__launched=[];window.__persistApps=()=>localStorage.setItem('MOCKAPPS',JSON.stringify(apps));window.__sys=[];
+ window.NVNative={getApps:()=>JSON.stringify(apps.map(([p,l])=>({pkg:p,act:p+'.Main',label:l}))),
+  getRoles:()=>JSON.stringify({phone:'com.samsung.android.dialer',sms:'com.samsung.android.messaging',camera:'com.sec.android.app.camera',browser:'com.sec.android.app.sbrowser',settings:'com.android.settings'}),
+  getIcon:(p,a,px)=>{const i=apps.findIndex(x=>x[0]===p);if(i<0)return '';window.__iconReq=(window.__iconReq||0)+1;return icon(i,apps[i][1])},launch:(p,a)=>{__launched.push(p);return true},openSettings:w=>{__sys.push(w||'main')},
+  torch:on=>true,brightness:v=>{window.__br=v},volume:v=>{},getVolume:()=>.4,vibrate:()=>{},info:()=>'{"model":"samsung SM-S921N","android":"14","sdk":34}',isDefaultHome:()=>true,lockScreen:()=>{window.__lk=(window.__lk||0)+1;return 'dim'},flavor:()=>'basic',lockEnabled:()=>!!window.__a11y,openA11y:()=>{window.__sys.push('a11y')},screenW:()=>1080,saveState:j=>{localStorage.setItem('MOCKFILE',j);window.__saves=(window.__saves||0)+1;return true},loadState:()=>localStorage.getItem('MOCKFILE')||'',uninstall:p=>{window.__un=p;return p.startsWith('com.android')?'system':'info'},isSystem:p=>p.startsWith('com.android'),appInfo:p=>{window.__info=p},setLockWallpaper:d=>{window.__lwp=d.length;window.__lwpHead=d.slice(0,30);setTimeout(()=>NV_onLockWp(true,''),300)}};
+ window.__wlog=[];window.__wids=JSON.parse(localStorage.getItem('MOCKWIDS')||'[]');window.__denyNext=false;
+ const W=window.NVNative;
+ W.widgetProviders=()=>JSON.stringify([{prov:'com.google.android.calendar/.Widget',label:'일정',app:'캘린더',minW:250,minH:110,rz:3,cfg:false},{prov:'com.weather.app/.W',label:'날씨 시계',app:'날씨앱',minW:110,minH:110,tcw:2,tch:2,rz:0,cfg:true}]);
+ W.widgetPreview=(p,px)=>{const c=document.createElement('canvas');c.width=200;c.height=100;const x=c.getContext('2d');x.fillStyle=p.includes('calendar')?'#3367d6':'#e67e22';x.fillRect(0,0,200,100);x.fillStyle='#fff';x.font='bold 28px sans-serif';x.fillText('PREVIEW',20,60);return c.toDataURL()};
+ W.widgetAdd=(prov,req)=>{__wlog.push(['add',prov,req]);setTimeout(()=>{if(window.__denyNext){window.__denyNext=false;NV_onWidgetAdded(req,0,-1,'denied');return}const id=50+__wids.length;__wids.push(id);localStorage.setItem('MOCKWIDS',JSON.stringify(__wids));NV_onWidgetAdded(req,1,id,'')},300);return 'ok'};
+ W.widgetPlace=j=>{__wlog.push(['place',j]);window.__lastPlace=JSON.parse(j)};
+ W.widgetVis=p=>{__wlog.push(['vis',p,performance.now()]);window.__vis=p;setTimeout(()=>NV_onWidgetVis(p),20)};
+ W.widgetSnap=(ids,sc)=>{__wlog.push(['snap',ids]);JSON.parse(ids).forEach(id=>{const c=document.createElement('canvas');c.width=300;c.height=150;const x=c.getContext('2d');x.fillStyle='rgba(30,120,255,.9)';x.fillRect(0,0,300,150);x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('WIDGET '+id,20,90);setTimeout(()=>NV_onWidgetSnap(id,c.toDataURL()),50)})};
+ W.widgetRemove=id=>{__wlog.push(['remove',id])};W.widgetConfigure=id=>{__wlog.push(['conf',id])};
+ W.widgetInfo=id=>(+sessionStorage.getItem('GONE')===id?'':'x/y');W.widgetGc=j=>{__wlog.push(['gc',j])};
+ W.battery=()=>'{"level":76,"charging":false}';W.storage=()=>'{"total":128000000000,"free":41000000000}';
+
+ W.sysNav=()=>JSON.stringify({mode:+(sessionStorage.getItem('SYSMODE')||2),nav:24,gest:32,mand:28});
+})();
+(()=>{const W=window.NVNative;if(!W)return;let key=localStorage.getItem('MKEY')||'';let perm=sessionStorage.getItem('MPERM')||'none';
+ W.busKeyInfo=()=>key?key.slice(0,4)+'…'+key.slice(-4)+' ('+key.length+'자)':'';W.busKeySet=k=>{key=k;localStorage.setItem('MKEY',k)};
+ W.busPerm=()=>perm;W.busAskPerm=()=>setTimeout(()=>{perm='fine';sessionStorage.setItem('MPERM','fine');window.NV_onBusPerm(perm)},300);
+ W.busLocate=id=>setTimeout(()=>{const ML=sessionStorage.getItem('MLOC');if(ML){window.NV_onBusLoc(id,JSON.parse(ML));return}const far=sessionStorage.getItem('MFAR')==='1';window.NV_onBusLoc(id,far?{lat:36.5760,lng:128.7400,acc:12,age:3}:{lat:36.56770,lng:128.73040,acc:12,age:3})},200);
+ W.busFetch=(id,op,a,b)=>setTimeout(()=>{window.__busCalls=(window.__busCalls||[]).concat(op);let body;
+  if(op==='near')body=JSON.stringify({response:{header:{resultCode:'00',resultMsg:'NORMAL SERVICE.'},body:{items:{item:[{citycode:37040,gpslati:36.567521,gpslong:128.730053,nodeid:'ADB354000408',nodenm:'안동시청건너',nodeno:540405},{citycode:37040,gpslati:36.5690,gpslong:128.7290,nodeid:'MOCK2',nodenm:'테스트정류장2'}]},numOfRows:40,pageNo:1,totalCount:2}}});
+  else body=JSON.stringify({response:{header:{resultCode:'00',resultMsg:'NORMAL SERVICE.'},body:{items:{item:[{nodeid:b,nodenm:'안동시청건너',routeid:'R1',routeno:'TEST1',routetp:'일반버스',arrprevstationcnt:3,vehicletp:'저상버스',arrtime:310},{routeno:'TEST2',routetp:'좌석버스',arrprevstationcnt:1,vehicletp:'일반차량',arrtime:70},{routeno:'TEST2',routetp:'좌석버스',arrprevstationcnt:8,arrtime:900}]}}}});
+  window.NV_onBusData(id,200,body)},250);
+})();
+
+(()=>{const W=window.NVNative;if(!W)return;const st={wifi:true,bt:false,air:false,data:true,loc:true,save:false,rot:true,sound:true,ring:2,dnd:false,dndAccess:false,writeSettings:false,flash:false,bright:.6};
+ W.qsState=()=>JSON.stringify(st);W.qsAct=k=>{window.__qsCalls=(window.__qsCalls||[]).concat(k);if(k==='sound'){st.sound=!st.sound;return 'ok'}if(k==='rot')return st.writeSettings?(st.rot=!st.rot,'ok'):'needWrite';if(k==='dnd')return 'needDnd';return 'panel'};
+ W.qsGrant=w=>{window.__grant=w};W.sysBright=v=>'win';
+ let acc=sessionStorage.getItem('NACC')==='1';W.notifAccess=()=>acc;W.notifConnected=()=>acc;W.notifOpenAccess=()=>{window.__openAcc=1};
+ W.notifSummary=()=>JSON.stringify(acc?{'com.kakao.talk':5,'com.samsung.android.messaging':2,'com.coupang.mobile':1}:{});
+ W.notifList=p=>JSON.stringify(acc&&p==='com.kakao.talk'?[{key:'k1',t:'테스트 친구',x:'모의 알림 내용입니다 (테스트)',at:Date.now()-120000},{key:'k2',t:'테스트 단톡',x:'두 번째 모의 알림',at:Date.now()-3600000}]:[]);
+ W.notifOpen=k=>{window.__nopen=k;return true};
+ W.contactsPerm=()=>sessionStorage.getItem('CPERM')||'no';W.contactsAsk=()=>setTimeout(()=>{sessionStorage.setItem('CPERM','yes');window.NV_onConPerm('yes')},200);
+ W.contactsAll=()=>JSON.stringify([{id:'11',n:'테스트 엄마',p:'010-1111-2222'},{id:'12',n:'홍길동',p:'010-3333-4444'}]);
+ W.dial=n=>{window.__dial=n};W.sms=n=>{window.__sms=n};W.openContact=i=>{window.__oc=i};W.openAction=a=>{window.__act=a};
+ W.bakExport=(n,j)=>{window.__bakName=n;window.__bakJson=j;setTimeout(()=>window.NV_onBak('exp',1,''),100)};W.bakImport=()=>{setTimeout(()=>window.NV_onBak('imp',1,window.__bakJson||''),100)};
+ let ab='';W.autoBakSave=j=>{ab=j;return true};W.autoBakLoad=()=>ab;W.sysRecents=()=>{window.__sysrec=1;return true};
+ W.flavor=()=>sessionStorage.getItem('FLAVOR')||'plus';
+})();
