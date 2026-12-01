@@ -657,6 +657,39 @@
   #nhWx .note{display:inline-flex;align-items:center;gap:4px;color:rgba(225,232,255,.62)}
   #nhWx .note .ni{width:13px;height:13px}
   #nhWx.muted .note{color:rgba(225,232,255,.7)}
+  /* v51: 말로 묻는 버스 답 카드 (유리 · 하늘색→보라 · 선 아이콘) */
+  #nhBq{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px 12px;padding:14px 14px 12px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.1);color:#fff;transition:opacity .4s,filter .4s}
+  #nhBq.pre{opacity:0;pointer-events:none}
+  #nhBq.out{opacity:0;filter:blur(5px)}
+  #nhBq .ic{grid-row:1/span 2;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(110,190,255,.30),rgba(160,120,255,.30));border:1px solid rgba(170,190,255,.38);color:#eaf0ff}
+  #nhBq .ic .ni{width:24px;height:24px}
+  #nhBq.load .ic{animation:nhBqP 1.4s ease-in-out infinite}
+  @keyframes nhBqP{50%{opacity:.55}}
+  #nhBq .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+  #nhBq .tx b{font:700 15.5px/1.32 var(--nv-font,system-ui,sans-serif);letter-spacing:-.2px;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+  #nhBq .tx small{font:500 12px/1.35 var(--nv-font,system-ui,sans-serif);color:rgba(225,232,255,.7)}
+  #nhBq .tag{display:inline-block;margin-left:6px;vertical-align:2px;font:700 10.5px/1 var(--nv-font,system-ui,sans-serif);padding:3px 7px;border-radius:999px}
+  #nhBq .tag.old{background:rgba(255,255,255,.08);color:rgba(225,232,255,.75);border:1px solid rgba(255,255,255,.2)}
+  #nhBq .tag.demo{background:rgba(160,120,255,.18);color:#d9ccff;border:1px solid rgba(170,140,255,.45)}
+  #nhBq .sp{width:40px;height:40px;border-radius:20px;border:1px solid rgba(170,190,255,.4);background:rgba(140,170,255,.14);color:#e6edff;display:grid;place-items:center}
+  #nhBq .sp .ni{width:20px;height:20px}
+  #nhBq.talk .sp{background:linear-gradient(135deg,rgba(110,190,255,.45),rgba(160,120,255,.45))}
+  #nhBq .bd{grid-column:1/-1}
+  #nhBq .bd:empty{display:none}
+  #nhBq .rows{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  #nhBq .r{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+  #nhBq .no{min-width:46px;text-align:center;font:800 14px/1.2 var(--nv-font,system-ui,sans-serif);padding:3px 8px;border-radius:9px;background:linear-gradient(135deg,rgba(110,190,255,.24),rgba(160,120,255,.24));border:1px solid rgba(160,180,255,.45)}
+  #nhBq .eta{flex:none;min-width:48px;font:700 15px/1.2 var(--nv-font,system-ui,sans-serif)}
+  #nhBq .eta.soon{color:#a9e4ff}
+  #nhBq .eta.nd{font-size:12px;font-weight:600;color:rgba(225,232,255,.6)}
+  #nhBq .dr{flex:1;min-width:0;font:500 12px/1.3 var(--nv-font,system-ui,sans-serif);color:rgba(225,232,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nhBq .act{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  #nhBq .rt,#nhBq .ga{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(150,170,255,.5);background:linear-gradient(135deg,rgba(110,190,255,.24),rgba(160,120,255,.24));color:#fff;font:700 12px var(--nv-font,system-ui,sans-serif)}
+  #nhBq .rt .ni,#nhBq .ga .ni{width:14px;height:14px}
+  #nhBq .meta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;font:500 11px/1.3 var(--nv-font,system-ui,sans-serif);color:rgba(225,232,255,.52)}
+  #nhBq .note{display:inline-flex;align-items:center;gap:4px;color:rgba(225,232,255,.62)}
+  #nhBq .note .ni{width:13px;height:13px}
+  #nhBq .bt.ttsset{padding:6px 10px;border-radius:12px;border:1px solid rgba(170,190,255,.4);background:rgba(140,170,255,.14);color:#e6edff;font:600 12px/1 var(--nv-font,system-ui,sans-serif)}
   .nht .ic.act .ni{width:24px;height:24px}
   /* v41b 설정 결과 카드: 유리·하늘→보라 단일 포인트, 선 아이콘 */
   #nhCard{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.045));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.1);color:#fff;transition:opacity .4s,filter .4s}
@@ -3788,7 +3821,10 @@ function busCall(kind,a,b){return new Promise(res=>{const id='b'+(++busSeq);cons
   busWait[id]=v=>{clearTimeout(to);delete busWait[id];res(v)};
   try{if(kind==='loc')NVNative.busLocate(id);else NVNative.busFetch(id,kind,String(a),String(b))}catch(e){busWait[id]({err:kind==='loc'?'req':'연결하지 못했어요',code:'net'})}})}
 window.NV_onBusLoc=(id,o)=>{const f=busWait[id];if(f)f(o||{err:'nolocation'})};
-window.NV_onBusData=(id,code,body)=>{const f=busWait[id];if(!f)return;if(body==='nokey')return f({err:'키가 없어요',code:'key'});if(body==='bad')return f({err:'요청 값이 잘못됐어요',code:'bad'});
+function busCallRaw(kind,a,b){return new Promise(res=>{const id='b'+(++busSeq);const to=setTimeout(()=>{delete busWait[id];res({code:-2,body:''})},26000);
+  const f=v=>{clearTimeout(to);delete busWait[id];res(v)};f.raw=true;busWait[id]=f;
+  try{NVNative.busFetch(id,kind,String(a),String(b))}catch(e){f({code:-1,body:''})}})}   // v51: 안동 BIS 원문처럼 TAGO 모양이 아닌 응답
+window.NV_onBusData=(id,code,body)=>{const f=busWait[id];if(!f)return;if(f.raw)return f({code:body==='nokey'||body==='bad'?0:+code,body:String(body==null?'':body)});if(body==='nokey')return f({err:'키가 없어요',code:'key'});if(body==='bad')return f({err:'요청 값이 잘못됐어요',code:'bad'});
   if(code<0)return f({err:busOffline()?'인터넷 연결이 없어요 · 연결되면 바로 다시 확인해요':'인터넷 연결을 확인해 주세요',code:'net'});
   if(code===401||code===403)return f({err:busCodeMsg('30',''),code:'key'});if(code===429)return f({err:'잠시 후 다시 확인할게요',code:'rate'});
   let r;try{r=busItems(body)}catch(_){r={err:'응답을 읽지 못했어요'}}if(r.err&&!r.code)r.code=code>=500?'srv':'fmt';f(r)};
@@ -3870,6 +3906,7 @@ async function busCycle(force){clearTimeout(BUS.tm);BUS.tm=0;if(!busOn()||BUS.pa
     if(a.err)return fail(a.err,a.code,L,s);
     BUS.arr=a.list.slice().sort((p,q)=>busSec(p,1)-busSec(q,1));BUS.stale=!!a.stale;BUS.at=Date.now();BUS.st='near';BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(s);BUS.html='';
     BUS.last={stop:{nodeid:s.nodeid,nodenm:s.nodenm,nodeno:s.nodeno,citycode:s.citycode,gpslati:s.gpslati,gpslong:s.gpslong,d:s.d},list:BUS.arr,at:BUS.at,dsrc:BUS.dsrc||'',stale:BUS.stale};busSaveC();
+    try{bqSeen(s,BUS.arr)}catch(_){}
     again(30000);setTimeout(busNotice,900);
   }catch(e){if(g===BUS.gen)fail('잠시 문제가 생겨서 다시 확인할게요','bug',BUS.loc)}
   finally{if(g===BUS.gen){BUS.busy=false;if(!BUS.tm&&busOn()&&!BUS.paused)BUS.tm=setTimeout(busCycle,BUS.want?800:60000);BUS.want=false}busSetUI();if(BUS.shown)busRender()}}
@@ -4465,6 +4502,7 @@ function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'
   const groups=[];
   NHI.forEach(I=>{const sc=nhScoreIAll(I,forms,!!voice);if(!sc)return;const t=[];const A=()=>(typeof I.acts==='function'?I.acts():(I.acts||[])).forEach(x=>t.push(Object.assign({k:'act'},x)));if(!I.al)A();(I.apps?I.apps():[]).forEach(a=>t.push({k:'app',a}));if(I.al)A();(I.post?I.post():[]).forEach(a=>t.push({k:'app',a}));
     groups.push({sc,I,tiles:t})});
+  try{const bg=nhBqGroup(q);if(bg)groups.push(bg)}catch(_){}
   try{const wg=nhWxGroup(q);if(wg)groups.push(wg)}catch(_){}
   try{const mg=nhSmxGroup(q);if(mg)groups.push(mg)}catch(_){}
   try{const kg=nhCalGroup(q);if(kg)groups.push(kg)}catch(_){}
@@ -4507,7 +4545,7 @@ function nhRender(){const r=nhMatch(NH.q,NH.voice);NH.tiles=r.tiles;NH.top=r.top
   clearTimeout(NH.inT);
   if(fresh.size)NH.inT=setTimeout(()=>{const els=[...NHGRID.querySelectorAll('.nht.pre')];els.forEach(b=>{try{bfxBurst(nhRect(b),true,b)}catch(_){}});
     NH.inT=setTimeout(()=>els.forEach(b=>b.classList.remove('pre')),380)},0)}
-function nhSetQ(v,fromVoice){NH.q=String(v||'');if(NH.q&&NHCARD)nhCardOff(false);if(NH.q&&NHWX)nhWxOff(false);if(NH.q){if(NHSM)nhSmxOff(false);if(NHPWR)nhPwrOff(false);if(SMX.idle)SMX.idle.style.display='none'}else setTimeout(()=>{try{smxIdle(false)}catch(_){}},60);if(NHQ.value!==NH.q)NHQ.value=NH.q;NH.voice=!!fromVoice;nhRender();try{busTick()}catch(_){}
+function nhSetQ(v,fromVoice){NH.q=String(v||'');if(NH.q&&NHCARD)nhCardOff(false);if(NH.q&&typeof BQ!=='undefined'&&BQ.el)bqOff(false);if(NH.q&&NHWX)nhWxOff(false);if(NH.q){if(NHSM)nhSmxOff(false);if(NHPWR)nhPwrOff(false);if(SMX.idle)SMX.idle.style.display='none'}else setTimeout(()=>{try{smxIdle(false)}catch(_){}},60);if(NHQ.value!==NH.q)NHQ.value=NH.q;NH.voice=!!fromVoice;nhRender();try{busTick()}catch(_){}
   // v50: 글자로 「버스」「버스 정류장」처럼 버스만 뜻하는 말을 치고 잠깐 멈추면 버스 카드를 바로 띄움(말로 하면 nhHeard가 바로)
   clearTimeout(NH.busT);if(!fromVoice&&NH.q){const t=NH.top;if(t&&t.I&&t.I.id==='bus'&&t.sc>=120&&NH.tiles[0]&&NH.tiles[0].k==='act'){const q0=NH.q;NH.busT=setTimeout(()=>{if(NH.q===q0&&NH.top&&NH.top.I&&NH.top.I.id==='bus')nhRun(NH.tiles[0],NHGRID.querySelector('.nht'))},900)}}}
 function nhRun(x,el){if(!x)return;try{if(navigator.vibrate)navigator.vibrate(6)}catch(_){}
@@ -4525,6 +4563,280 @@ function nhSug(){NHSUG.innerHTML=''}
 function nhBusWindow(){const d=nhNow(),h=d.getHours()+d.getMinutes()/60;return h>=6&&h<9.5}
 function nhBusAsk(){nhClear(true);if(!busOn()){busEnable(true);return}NH.busUntil=Date.now()+5*60e3;try{BUS.html=''}catch(_){}try{busCycle()}catch(_){}setTimeout(()=>{try{busTick()}catch(_){}},60)}
 function nhBusGate(w){if(!nhOn()||w<=0||w===3)return w;if(NH.q||NH.stars||NH.listen)return -1;if(Date.now()<NH.busUntil)return w;return w===1&&nhBusWindow()?1:0}
+// ==== v51 말로 묻는 버스: 「111번 옥동 가는 방향 언제 와?」 → 지금 위치에서 가까운 정류장 기준, 그 노선·그 방향 도착 예정을 말과 카드로 ====
+// 방향 판별 순서: ① 노선이 지나는 정류장 순서(공공데이터 키가 있을 때만) ② 그 차의 기점→종점(안동 BIS via·중계 dir) ③ 노선 이름 속 주요 경유지(예: 113(안동터미널-옥동-…))
+// 실제 응답(2026-12-01 확인): 안동 BIS 도착 = routeNum·routeNm·via('기점 -> 종점')·stationOrd·predictTm(분)·remainStation. 같은 노선은 한 대만 오는 일이 많음. 순환 노선은 via 기점=종점.
+const BQ={busy:false,busyKey:'',busyAt:0,gen:0,lastAsk:0,lastKey:'',rateUntil:0,arr:{},fly:{},routes:{},seen:{},el:null,tm:0,tick:0,p:null,o:null,res:null,resAt:0,failN:0,failAt:0};
+const BQ_R=300,BQ_FAR=600,BQ_TO=12000,BQ_ARR_TTL=20000,BQ_GAP=3000,BQ_RATE_WAIT=120000,BQ_SHOW=90000;
+function bqLoad(){try{const o=JSON.parse(localStorage.getItem('nv_bq')||'null');if(o&&typeof o==='object'){if(o.seen&&typeof o.seen==='object')BQ.seen=o.seen;if(o.routes&&typeof o.routes==='object'){const n=Date.now();for(const k in o.routes){const r=o.routes[k];if(r&&Array.isArray(r.list)&&n-r.at<864e5)BQ.routes[k]=r}}}}catch(_){}}
+function bqSave(){try{const ks=Object.keys(BQ.seen);if(ks.length>200){ks.sort((a,b)=>(BQ.seen[a]._t||0)-(BQ.seen[b]._t||0)).slice(0,ks.length-200).forEach(k=>delete BQ.seen[k])}
+  const R={};Object.keys(BQ.routes).slice(-30).forEach(k=>R[k]=BQ.routes[k]);localStorage.setItem('nv_bq',JSON.stringify({seen:BQ.seen,routes:R}))}catch(_){}}
+bqLoad();
+// 이 정류장에서 본 노선을 기억(「이 정류장에 서는 노선인지」 판단용 · 7일)
+function bqSeen(s,list){if(!s||!s.nodeid||!Array.isArray(list)||!list.length)return;const n=Date.now(),o=BQ.seen[s.nodeid]=BQ.seen[s.nodeid]||{};o._t=n;
+  if(s.nodenm)o._n=String(s.nodenm).slice(0,40);if(isFinite(+s.gpslati))o._a=+s.gpslati;if(isFinite(+s.gpslong))o._o=+s.gpslong;o._c=String(s.citycode||'');
+  list.forEach(x=>{if(x&&x.routeno!=null)o[busNorm(x.routeno)]=n});for(const k in o)if(k[0]!=='_'&&n-o[k]>7*864e5)delete o[k];bqSave()}
+function bqSeenAt(nodeid,route){const o=BQ.seen[nodeid];return !!(o&&o[busNorm(route)]&&Date.now()-o[busNorm(route)]<7*864e5)}
+// ---- 말 알아듣기 ----
+const BQ_NW={영:0,공:0,일:1,이:2,삼:3,사:4,오:5,육:6,륙:6,칠:7,팔:8,구:9};
+function bqKoNum(w){w=String(w||'');if(!w)return null;
+  if(/[십백천]/.test(w)){let tot=0,cur=-1;for(const c of w){if(c in BQ_NW){if(cur>=0)return null;cur=BQ_NW[c]}else{const u={십:10,백:100,천:1000}[c];if(!u)return null;tot+=(cur<0?1:cur)*u;cur=-1}}return tot+(cur<0?0:cur)}
+  if([...w].every(c=>c in BQ_NW)){if(w==='이')return null;return +[...w].map(c=>BQ_NW[c]).join('')}   // 「이번 버스」의 이번은 숫자가 아님
+  return null}
+function bqJong(ch){const c=String(ch||'').charCodeAt(0)-0xAC00;return c>=0&&c<11172?c%28:-1}   // 받침 번호(0=없음, 8=ㄹ)
+const bqIeyo=w=>bqJong(String(w).slice(-1))>0?'이에요':'예요';
+const bqUl=w=>bqJong(String(w).slice(-1))>0?'을':'를';
+const bqEun=w=>bqJong(String(w).slice(-1))>0?'은':'는';
+const BQ_PFX='급행|순환|좌석|마을|지선|간선|농어촌';
+const BQ_RTE=new RegExp('(?:('+BQ_PFX+')\\s*)?(?<![\\d.:])(\\d{1,4}(?!\\d)(?:\\s*-\\s*\\d{1,2}(?!\\d))?)\\s*(번)?(?!\\s*(?:분|시|초|정류|정거|km|킬로|미터|m(?![a-z])|살|개|명|도|%|일|월|년|원|층|호|차례|째|퍼센트))','g');
+const BQ_DST=/([가-힣A-Za-z0-9]{1,14}?)\s*(쪽으로|방향으로|방면으로|으로|로)?\s*(?:가는|가요|가나|갈|방향|방면|쪽|까지|행(?![복사정동]))/;
+const BQ_DST_NO=/^(버스|지금|이|그|저|어디|어느|몇|번|차|그거|이거|그쪽|저쪽|이쪽|반대|우리|빨리|좀|가는|가|오는|가요|여기|거기|저기|다음|막차|첫차|언제|노선)$/;
+const BQ_ASK=/(언제|도착|몇\s*분|와\s*[?？]?$|와요|오나|오니|오냐|와\?|올까|오는지|오는거|남았|있어|있나|있니|타야|탈\s*수|알려|어디쯤|얼마나|몇\s*정거장|몇\s*정류장)/;
+function bqParse(text){let t=String(text==null?'':text).normalize('NFKC').replace(/[?？!.,~]+/g,' ').replace(/\s+/g,' ').trim();if(!t||t.length>60)return null;
+  if(/(전화|문자|카톡|메시지|길\s*찾|길\s*안내|가는\s*길|길\s*(좀|알려|가르쳐|어떻게)|내비|네비|알람|타이머)/.test(t))return null;
+  // 한글로 읽은 노선 번호: 백십일번 → 111번, 일일일번 → 111번 (「이번」은 그대로)
+  t=t.replace(/(^|[^가-힣])([영공일이삼사오육륙칠팔구십백천]{1,7})\s*번(?![째호지])/g,(m,a,w)=>{const n=bqKoNum(w);return n==null?m:a+n+'번'});
+  t=t.replace(/(\d)\s+(\d)\s+(\d)(?=\s*번)/g,'$1$2$3').replace(/(\d)\s+(\d)(?=\s*번)/g,'$1$2');   // 「1 1 1번」
+  let route='',beon=false,rm='',pf='';BQ_RTE.lastIndex=0;let m,first=null,best=null;
+  while((m=BQ_RTE.exec(t))){const c={m:m[0],pf:m[1]||'',no:m[2].replace(/\s+/g,''),beon:!!m[3],i:m.index};if(!first)first=c;if((c.beon||c.pf)&&!best)best=c;if(!m[0])BQ_RTE.lastIndex++}
+  const R=best||first;if(R){route=(R.pf+R.no);beon=R.beon;pf=R.pf;rm=R.m}
+  const rest=R?(t.slice(0,R.i)+' '+t.slice(R.i+rm.length)):t;
+  let dest='';const d=BQ_DST.exec(rest.replace(/버스/g,' ').replace(/\s+/g,' '));
+  if(d){let w=d[1];if(d[2]==='로'&&bqJong(w.slice(-1))>0&&bqJong(w.slice(-1))!==8)w+='로';   // 단원로 가는 → 「단원로」(받침 뒤 「로」는 조사가 아님)
+    if(/에$/.test(w)&&w.length>2)w=w.slice(0,-1);if(!BQ_DST_NO.test(w)&&!/^\d+$/.test(w))dest=w}
+  const ask=BQ_ASK.test(t),bus=/버스/.test(t);
+  if(route&&!(beon||pf||ask||bus||dest))route='';
+  if(!route&&!dest)return null;
+  if(!route&&!(ask||bus))return null;   // 「옥동 가는 길」 같은 말은 버스 질문이 아님
+  return {route,dest,ask,bus,beon,txt:t}}
+function bqTitle(p){return p.route&&p.dest?`${p.route}번 ${p.dest} 방향 도착`:p.route?`${p.route}번 도착`:`${p.dest} 가는 버스`}
+function nhBqGroup(q){const p=bqParse(q);if(!p)return null;const sc=p.route&&p.dest?131:p.route?(p.beon||p.bus||p.pf?127:112):124;
+  return {sc,I:{id:'busq',hd:'버스',auto:1,none:''},tiles:[{k:'act',t:bqTitle(p),ic:'bus',fn:()=>bqAsk(p,{voice:!!NH.voice})}]}}
+// ---- 이름 맞추기 · 노선 이름 속 경유지 ----
+const bqN=s=>String(s==null?'':s).normalize('NFKC').replace(/[\s·.\-_()（）]/g,'').toUpperCase();
+const BQ_ALIAS={'터미널':['터미널','안동역'],'안동역':['안동역','터미널'],'버스터미널':['터미널','안동역'],'안동대':['안동대'],'시청':['시청'],'구시장':['구시장'],'신시장':['신시장']};
+function bqHas(name,dest){const a=bqN(name),b=bqN(dest);if(!a||!b)return false;const L=BQ_ALIAS[b]||[b];return L.some(x=>a.includes(bqN(x)))}
+function bqWays(rn){const m=/\(([^()]*)\)/.exec(String(rn||''));if(!m)return [];return m[1].split(/\s*[-~→>]+\s*|,/).map(s=>s.trim()).filter(Boolean)}
+const bqBase=n=>bqN(n).replace(/(앞|건너|건너편|맞은편|입구|정문|후문|방면|\d+)$/,'');
+function bqVia(v){const m=/^\s*(.+?)\s*-+>\s*(.+?)\s*$/.exec(String(v||''));return m?{from:m[1].trim(),end:m[2].trim()}:{from:'',end:''}}
+// ---- 응답 읽기 (도착 목록 → 노선별 첫 차 + 다음 차) ----
+function bqPack(items){const by={};items.forEach(x=>{const k=busNorm(x.routeno)+'|'+bqN(x.end);(by[k]=by[k]||[]).push(x)});
+  return Object.values(by).map(L=>{L.sort((a,b)=>(a.nodata?1e9:a.sec)-(b.nodata?1e9:b.sec));const f=Object.assign({},L[0]),n=L.find((x,i)=>i>0&&!x.nodata);f.next=f.next||(n?{sec:n.sec,stops:n.stops}:null);return f})}
+function bqBisRead(x){if(!x||typeof x!=='object')return {err:BUS_FMT,code:'fmt'};const code=+x.code;
+  if(code===-2)return {err:'응답이 늦어요 · 잠시 뒤 다시 확인할게요',code:'timeout'};
+  if(code<0)return {err:busOffline()?'인터넷 연결이 없어요':'인터넷 연결을 확인해 주세요',code:'net'};
+  if(code===429)return {err:'요청이 많아요 · 잠시 후 다시 확인할게요',code:'rate'};if(code>=400||code===0)return {err:'안동 버스 정보가 잠시 답하지 않아요',code:'srv'};
+  let j;try{j=JSON.parse(x.body)}catch(_){return {err:BUS_FMT,code:'fmt'}}
+  const A=Array.isArray(j)?j:(j&&typeof j==='object'?[j]:[]);const items=[];
+  A.forEach(y=>{if(!y||typeof y!=='object')return;const no=y.routeNum!=null?y.routeNum:y.routeName;if(no==null||!String(no).trim())return;
+    const min=y.predictTm==null||y.predictTm===''?NaN:+y.predictTm,st=y.remainStation!=null?+y.remainStation:(y.rstop!=null?+y.rstop:NaN),v=bqVia(y.via);
+    items.push({routeno:String(no).trim().slice(0,16),routeId:y.routeId==null?'':String(y.routeId).slice(0,20),sec:isFinite(min)&&min>=0?Math.round(min*60):0,stops:isFinite(st)&&st>=0?st:0,nodata:!(isFinite(min)&&min>=0),
+      rname:typeof y.routeNm==='string'?y.routeNm.slice(0,120):'',from:v.from.slice(0,30),end:(v.end&&v.end!==v.from?v.end:'').slice(0,30),circ:!!(v.end&&v.end===v.from),ord:+y.stationOrd||0,next:null})});
+  return {list:bqPack(items),src:'andong-bis'}}
+function bqRelayRead(j){if(!Array.isArray(j.buses))return {err:BUS_FMT,code:'fmt'};
+  const L=j.buses.filter(b=>b&&typeof b==='object'&&b.route!=null&&String(b.route).trim()).map(b=>{const sec=busNum(b.sec),v=bqVia(b.via);
+    return {routeno:String(b.route).slice(0,16),routeId:String(b.routeId||'').slice(0,20),sec,stops:busNum(b.stops),nodata:b.state==='nodata'||b.sec==null||!isFinite(+b.sec),
+      rname:typeof b.name==='string'?b.name.slice(0,120):'',from:v.from,end:typeof b.dir==='string'&&b.dir?b.dir.slice(0,30):v.end,circ:!!(v.end&&v.end===v.from),ord:+b.ord||0,
+      next:b.next&&typeof b.next==='object'&&isFinite(+b.next.sec)&&+b.next.sec>0?{sec:busNum(b.next.sec),stops:busNum(b.next.stops)}:null}});
+  return {list:L,src:typeof j.source==='string'?j.source.slice(0,20):'tago',stale:!!j.stale}}
+function bqTagoRead(list){return bqPack((Array.isArray(list)?list:[]).filter(x=>x&&x.routeno!=null).map(x=>{const s=+x.arrtime||0;
+  return {routeno:String(x.routeno).slice(0,16),routeId:String(x.routeid||'').slice(0,20),sec:s,stops:+x.arrprevstationcnt||0,nodata:!(s>0),rname:'',from:'',end:'',circ:false,ord:0,next:null}}))}
+function bqRace(p,ms,v){return Promise.race([p,new Promise(r=>setTimeout(()=>r(v),ms))])}
+// 한 정류장 도착 정보 (20초 캐시 · 같은 정류장 동시 조회는 하나로 · 12초 제한)
+async function bqArr(s,fresh){const k=s.citycode+'|'+s.nodeid,c=BQ.arr[k];if(!fresh&&c&&Date.now()-c.at<BQ_ARR_TTL)return c.r;if(BQ.fly[k])return BQ.fly[k];
+  const pr=(async()=>{let r=null;const bid=/^ADB(\d{6,12})$/i.exec(String(s.nodeid));
+    if(NATIVE&&window.NVNative&&NVNative.busFetch&&String(s.citycode)==='37040'&&bid){r=bqBisRead(await bqRace(busCallRaw('bis',bid[1],''),BQ_TO,{code:-2,body:''}));if(r.err&&!['rate','net','timeout'].includes(r.code))r=null}   // 늦거나 끊겼으면 중계로 또 기다리지 않음(12초 제한)
+    if(!r){if(busSrc()==='key'){const a=await bqRace(busCall('arr',s.citycode,s.nodeid),BQ_TO,{err:'응답이 늦어요 · 잠시 뒤 다시 확인할게요',code:'timeout'});r=a.err?a:{list:bqTagoRead(a.list),src:'tago'}}
+      else{const j=await busRelay(`/v1/bus/arrivals?city=${encodeURIComponent(s.citycode)}&node=${encodeURIComponent(s.nodeid)}`,BQ_TO);r=j.err?j:bqRelayRead(j)}}
+    if(!r.err){r.at=Date.now();BQ.arr[k]={at:r.at,r};try{bqSeen(s,r.list)}catch(_){}}
+    return r})();
+  BQ.fly[k]=pr;try{return await pr}finally{delete BQ.fly[k]}}
+// 노선이 지나는 정류장 순서 (TAGO 노선별경유정류소 · 내 공공데이터 키가 있을 때만 · 하루 캐시)
+async function bqRouteStops(city,rid){rid=String(rid||'');if(!rid||!(NATIVE&&window.NVNative&&NVNative.busFetch)||busSrc()!=='key')return null;
+  if(/^\d+$/.test(rid)&&String(city)==='37040')rid='ADB'+rid;const k=city+'|'+rid,c=BQ.routes[k];if(c&&Date.now()-c.at<864e5)return c.list;if(c&&c.fail&&Date.now()-c.at<36e5)return null;
+  const a=await bqRace(busCall('route',city,rid),BQ_TO,{err:'timeout',code:'timeout'});
+  if(a.err||!Array.isArray(a.list)||!a.list.length){BQ.routes[k]={at:Date.now(),list:[],fail:1};return null}
+  const L=a.list.filter(x=>x&&x.nodeid!=null).map(x=>({nodeid:String(x.nodeid),nodenm:String(x.nodenm||''),ord:+x.nodeord||0,ud:x.updowncd==null?'':String(x.updowncd)})).sort((p,q)=>p.ord-q.ord);
+  BQ.routes[k]={at:Date.now(),list:L};bqSave();return L}
+// ---- 방향 판별 ----  ok: true(그 방향) / false(반대 방향·안 감) / null(모름)
+function bqByStops(RS,s,dest){const cur=RS.filter(r=>r.nodeid===s.nodeid);const D=RS.filter(r=>bqHas(r.nodenm,dest));
+  if(!cur.length)return {ok:false,how:'notstop'};if(!D.length)return {ok:false,how:'nodest'};
+  for(const c of cur){if(D.some(d=>d.ord>c.ord&&(!c.ud||!d.ud||c.ud===d.ud)))return {ok:true,how:'stops'}}
+  return {ok:false,how:'stops'}}
+function bqDirSync(x,s,dest,RS){if(!dest)return {ok:null,how:'none'};
+  if(RS&&RS.length){const r=bqByStops(RS,s,dest);if(r.how!=='notstop')return r}
+  if(x.end&&bqHas(x.end,dest))return {ok:true,how:'end'};
+  if(x.from&&x.end&&bqHas(x.from,dest)&&!bqHas(x.end,dest))return {ok:false,how:'from'};
+  const W=bqWays(x.rname);if(W.length){const i=W.findIndex(w=>bqHas(w,dest));if(i>=0)return {ok:null,how:'pass'};
+    return {ok:null,how:'nomention'}}
+  if(bqHas(x.rname,dest))return {ok:null,how:'pass'};
+  return {ok:null,how:'unk'}}
+async function bqDir(x,s,dest){if(!dest)return {ok:null,how:'none'};let RS=null;try{RS=await bqRouteStops(s.citycode,x.routeId)}catch(_){}return bqDirSync(x,s,dest,RS)}
+// ---- 말 만들기 ----
+function bqLeft(x,at){return x.nodata?null:x.sec-(Date.now()-at)/1000}
+function bqMin(sec){return Math.max(1,Math.round(sec/60))}
+function bqEtaSay(x,at){const s=bqLeft(x,at);if(s==null)return '';if(s<=60)return '곧 도착';return `약 ${bqMin(s)}분 뒤`}
+function bqWhen(x,at,withStops){const e=bqEtaSay(x,at);if(e==='곧 도착')return {t:'곧 도착해요',end:true};const st=withStops&&x.stops>0?`, ${x.stops}정거장 전`:'';return {t:e+st,end:false}}
+function bqSent(head,x,at,stop){const w=bqWhen(x,at,true);if(w.end)return `${head} ${stop}에 곧 도착해요.`;return `${head} ${stop}에 ${w.t}${bqIeyo(w.t)}.`}
+function bqNextSay(x,at){if(!x.next)return '';const s=x.next.sec-(Date.now()-at)/1000;if(!(s>60))return '';return ` 다음 차는 ${bqMin(s)}분 뒤예요.`}
+function bqDirTxt(x,j,dest){if(j&&j.ok===true&&dest)return dest+' 방향';if(x.end)return x.end+' 방면';if(x.circ)return '순환';return ''}
+// 결과 → 카드·말
+async function bqDecide(p,C,extra){const at=Date.now();const R=p.route,dest=p.dest;const rows=[];
+  for(const c of C){if(!c.r||c.r.err)continue;const ag=c.r.at||at;
+    for(const x of c.r.list){if(R&&busNorm(x.routeno)!==busNorm(R))continue;const j=await bqDir(x,c.s,dest);const left=bqLeft(x,ag);if(left!=null&&left<-60)continue;
+      rows.push({x,s:c.s,j,at:ag,score:(x.nodata?1e7:Math.max(0,left))+c.s.d})}}
+  rows.sort((a,b)=>a.score-b.score);
+  const out={kind:'ok',rows:[],say:'',title:'',stop:C[0]&&C[0].s,cands:C.map(c=>c.s)};
+  const live=rows.filter(r=>!r.x.nodata);
+  if(R&&dest){const good=live.filter(r=>r.j.ok===true),unk=live.filter(r=>r.j.ok===null),bad=live.filter(r=>r.j.ok===false),nd=rows.filter(r=>r.x.nodata&&r.j.ok!==false);
+    if(good.length){const g=good[0];out.stop=g.s;out.rows=good.slice(0,3);out.title=bqSent(`${R}번 ${dest} 방향은`,g.x,g.at,g.s.nodenm);out.say=out.title+bqNextSay(g.x,g.at);return out}
+    if(unk.length){const u=unk[0];out.stop=u.s;out.rows=unk.slice(0,3);out.dirUnk=true;
+      const two=unk.find(r=>r.s.nodeid!==u.s.nodeid);
+      out.title=two?`${R}번은 ${u.s.nodenm}에 ${bqEtaSay(u.x,u.at)}, ${two.s.nodenm}에 ${bqEtaSay(two.x,two.at)}${bqIeyo(bqEtaSay(two.x,two.at))}.`:bqSent(`${R}번은`,u.x,u.at,u.s.nodenm);
+      const pass=unk.some(r=>r.j.how==='pass');out.say=out.title+(pass?` ${dest}${bqUl(dest)} 지나는 노선이지만, 어느 쪽이 ${dest} 방향인지는 확인하지 못했어요.`:` ${dest} 방향인지는 확인하지 못했어요.`)+(two?'':bqNextSay(u.x,u.at));return out}
+    if(bad.length){const b=bad[0];out.kind='none';out.stop=b.s;out.rows=bad.slice(0,2);out.title=`지금은 ${R}번 ${dest} 방향 도착 정보가 없어요.`;
+      out.say=out.title+` 반대 방향 차는 ${b.s.nodenm}에 ${bqEtaSay(b.x,b.at)}${bqIeyo(bqEtaSay(b.x,b.at))}.`;return out}
+    if(nd.length){out.kind='none';out.stop=nd[0].s;out.rows=nd.slice(0,2);out.title=`지금은 ${R}번 ${dest} 방향 도착 정보가 없어요.`;out.say=out.title+` ${R}번은 ${nd[0].s.nodenm}에 다니지만 지금은 도착 시간이 안 나와요.`;return out}
+    return bqNoRoute(p,C,extra,out)}
+  if(R){if(!rows.length)return bqNoRoute(p,C,extra,out);
+    if(!live.length){out.kind='none';out.rows=rows.slice(0,2);out.stop=rows[0].s;out.title=`지금은 ${R}번 도착 정보가 없어요.`;out.say=out.title+` ${R}번은 ${rows[0].s.nodenm}에 다니지만 지금은 도착 시간이 안 나와요.`;return out}
+    const first={};live.forEach(r=>{const k=r.s.nodeid+'|'+bqN(r.x.end);if(!first[k])first[k]=r});const L=Object.values(first).slice(0,2);out.rows=live.slice(0,4);out.stop=L[0].s;
+    if(L.length===1){const a=L[0],dn=a.x.end?` ${a.x.end} 방면은`:'은';out.title=bqSent(`${R}번${dn}`,a.x,a.at,a.s.nodenm);out.say=out.title+bqNextSay(a.x,a.at);return out}
+    const part=r=>`${r.s.nodenm}에 ${bqEtaSay(r.x,r.at)}${r.x.end?' '+r.x.end+' 방면':''}`;
+    out.title=`${R}번은 ${part(L[0])}, ${part(L[1])}${bqIeyo(part(L[1]))}.`;out.say=out.title;return out}
+  // 방향만: 그쪽으로 가는 노선들
+  const good=live.filter(r=>r.j.ok===true),pass=live.filter(r=>r.j.ok===null&&r.j.how==='pass');const uniq=L=>{const s=new Set();return L.filter(r=>{const k=busNorm(r.x.routeno);if(s.has(k))return false;s.add(k);return true})};
+  if(good.length){const G=uniq(good).slice(0,3);out.rows=G;out.stop=G[0].s;const ph=G.slice(0,2).map(r=>`${r.x.routeno}번이 ${bqEtaSay(r.x,r.at)}`);const last=ph[ph.length-1];
+    out.title=`${dest} 쪽으로는 ${ph.join(', ')}${/곧 도착$/.test(last)?'해요':'에 와요'}.`;const one=G.slice(0,2).every(r=>r.s.nodeid===G[0].s.nodeid);
+    out.say=out.title+(G.length===1?bqNextSay(G[0].x,G[0].at):'')+(one?` ${G[0].s.nodenm}에서 타세요.`:'');return out}
+  if(pass.length){const G=uniq(pass).slice(0,3);out.rows=G;out.stop=G[0].s;out.dirUnk=true;const r=G[0];
+    out.title=`${dest}${bqUl(dest)} 지나는 ${r.x.routeno}번이 ${r.s.nodenm}에 ${bqEtaSay(r.x,r.at)}${/곧 도착$/.test(bqEtaSay(r.x,r.at))?'해요':'에 와요'}.`;out.say=out.title+' 방향은 확인하지 못했어요.';return out}
+  out.kind='none';out.rows=[];out.title=`지금은 ${dest} 쪽으로 가는 버스 도착 정보가 없어요.`;out.say=out.title;return out}
+// 노선이 이 근처 정류장에 안 보일 때: 조금 먼 정류장(600m 안)에서 찾아 제안
+function bqNoRoute(p,C,extra,out){const R=p.route,dest=p.dest,dn=dest?` ${dest} 방향`:'';out.kind='noroute';out.rows=[];
+  const here=C[0]&&C[0].s;const seenHere=C.some(c=>bqSeenAt(c.s.nodeid,R));
+  const notStop=C.some(c=>c.notStop);
+  const ex=(extra||[]).filter(c=>c.r&&!c.r.err).map(c=>({c,x:c.r.list.find(x=>busNorm(x.routeno)===busNorm(R))})).filter(o=>o.x);
+  const sug=ex.length?ex[0].c.s:(extra||[]).map(c=>c.s).find(s=>bqSeenAt(s.nodeid,R))||null;
+  if(seenHere&&!notStop){out.kind='none';out.title=`지금은 ${R}번${dn} 도착 정보가 없어요.`;out.say=out.title;return out}
+  out.title=`${R}번은 ${here?here.nodenm:'이 정류장'}에 ${notStop?'서지 않아요':'서지 않는 것 같아요'}.`;
+  if(sug){out.sug=sug;const o=ex[0];out.title+=` ${sug.nodenm}(${sug.d}m) 정류장을 이용해 보세요.`;
+    if(o&&!o.x.nodata){out.rows=[{x:o.x,s:sug,j:{ok:null,how:'sug'},at:o.c.r.at||Date.now()}];out.say=out.title+` 거기에 ${bqEtaSay(o.x,o.c.r.at||Date.now())} 와요.`;return out}}
+  else if(!notStop){out.title=`지금은 ${R}번${dn} 도착 정보가 없어요.`;out.say=out.title+` 이 근처 정류장에 서지 않는 노선일 수도 있어요.`;out.kind='none';return out}
+  out.say=out.title;return out}
+// ---- 묻기 ----
+function bqErrRes(r,L){const c=r.code||'';if(c==='rate'){BQ.rateUntil=Date.now()+BQ_RATE_WAIT}
+  return {kind:c==='net'?'net':c==='rate'?'rate':'err',code:c,msg:c==='net'?(busOffline()?'인터넷 연결이 없어요':'인터넷 연결을 확인해 주세요'):c==='rate'?'요청이 많아서 잠시 쉬어야 해요':c==='timeout'?'버스 정보가 늦게 와요':String(r.err||'버스 정보를 읽지 못했어요').split(' · ')[0]}}
+// 인터넷이 없거나 요청을 쉬는 동안: 10분 안에 받은 이 근처 정보로 답함(지난 정보)
+function bqFromCache(p,L,why){const n=Date.now();const C=[];
+  for(const k in BQ.arr){const c=BQ.arr[k];if(n-c.at>BUS_KEEP)continue;const nd=k.split('|')[1];const o=BQ.seen[nd];const s=o?{nodeid:nd,nodenm:o._n||'정류장',citycode:o._c||'',gpslati:o._a,gpslong:o._o}:null;
+    if(s&&L&&isFinite(+s.gpslati)){s.d=Math.round(busDist(L.lat,L.lng,+s.gpslati,+s.gpslong));if(s.d<=BQ_R)C.push({s,r:c.r})}}
+  const bl=BUS.last;if(bl&&bl.stop&&Array.isArray(bl.list)&&n-bl.at<BUS_KEEP&&!C.some(c=>c.s.nodeid===bl.stop.nodeid)){const s=Object.assign({},bl.stop);if(L&&isFinite(+s.gpslati))s.d=Math.round(busDist(L.lat,L.lng,+s.gpslati,+s.gpslong));
+    if(!L||s.d<=BQ_R)C.push({s,r:{list:bl.list.map(x=>({routeno:x.routeno,routeId:'',sec:x.arrtime,stops:x.arrprevstationcnt,nodata:!!x.nodata,rname:'',from:'',end:x.dir||'',circ:false,ord:0,next:null})),at:bl.at}})}
+  C.sort((a,b)=>(a.s.d||0)-(b.s.d||0));return C.length?C:null}
+async function bqWork(p,g,o){
+  if(!busReal()){const s=Object.assign({},BUS_DEMO_STOP),list=busDemoArr().map(x=>({routeno:x.routeno,routeId:'',sec:x.arrtime,stops:x.arrprevstationcnt,nodata:false,rname:'',from:'',end:'',circ:false,ord:0,next:null}));
+    const r=await bqDecide(p,[{s,r:{list,at:Date.now()}}],[]);r.demo=true;return r}
+  let L;
+  if(NATIVE&&window.NVNative&&NVNative.busPerm){let pm='none';try{pm=NVNative.busPerm()}catch(_){}if(pm==='none')return {kind:'loc',loc:'perm'};L=await busCall('loc')}else L=await busWebLoc();
+  if(g!==BQ.gen)return null;
+  if(L&&!L.err&&+L.age>BUS_LOC_MAX)L={err:'old'};
+  if(!L||L.err)return {kind:'loc',loc:(L&&L.err)||'nolocation'};
+  L={lat:+L.lat,lng:+L.lng};
+  const cached=why=>{const C=bqFromCache(p,L,why);return C?bqDecide(p,C,[]).then(r=>Object.assign(r,{old:true,why,oldAt:Math.min(...C.map(c=>c.r.at||Date.now()))})):null};
+  if(busOffline()){const r=await cached('net');return r||{kind:'net',msg:'인터넷 연결이 없어요'}}
+  if(Date.now()<BQ.rateUntil){const r=await cached('rate');return r||{kind:'rate',msg:'요청이 많아서 잠시 쉬어야 해요'}}
+  // 가까운 정류장 (버스 카드와 같은 저장 목록을 같이 씀)
+  let list;const Cc=BUS.cache;
+  if(Cc&&Array.isArray(Cc.list)&&busDist(+Cc.lat,+Cc.lng,L.lat,L.lng)<=BUS_MOVE&&Date.now()-Cc.t<=BUS_STOPS_TTL)list=Cc.list;
+  else{const r=await bqRace(busGetNear(L.lat,L.lng),BQ_TO,{err:'응답이 늦어요',code:'timeout'});if(g!==BQ.gen)return null;
+    if(r.err){const c=await cached(r.code);return c||bqErrRes(r,L)}
+    list=r.list.filter(s=>s&&s.nodeid&&isFinite(+s.gpslati)&&isFinite(+s.gpslong)).slice(0,40);BUS.cache={lat:+L.lat.toFixed(4),lng:+L.lng.toFixed(4),t:Date.now(),list};try{busSaveC()}catch(_){}}
+  const all=list.map(s=>Object.assign({},s,{d:Math.round(busDist(L.lat,L.lng,+s.gpslati,+s.gpslong))})).sort((a,b)=>a.d-b.d);
+  const near=all.filter(s=>s.d<=BQ_R);
+  if(!near.length)return {kind:'far',nearest:all[0]||null};
+  // 길 건너 양쪽: 가장 가까운 곳 + 같은 이름(앞/건너)이거나 60m 안의 짝 정류장
+  const c1=near[0],pair=near.find(s=>s!==c1&&(bqBase(s.nodenm)===bqBase(c1.nodenm)||busDist(+c1.gpslati,+c1.gpslong,+s.gpslati,+s.gpslong)<=60)),c2=pair||near[1];
+  const cs=[c1,c2].filter(Boolean);const C=[];
+  const RR=await Promise.all(cs.map(s=>bqArr(s,o&&o.fresh)));if(g!==BQ.gen)return null;cs.forEach((s,i)=>C.push({s,r:RR[i]}));
+  const ok=C.filter(c=>c.r&&!c.r.err);
+  if(!ok.length){const e=C[0].r;const c=await cached(e.code);return c||bqErrRes(e,L)}
+  // 노선을 물었는데 이 두 곳에 없으면 조금 먼 정류장 두 곳까지만 더 봄
+  let extra=[];
+  if(p.route&&!ok.some(c=>c.r.list.some(x=>busNorm(x.routeno)===busNorm(p.route)))){
+    const more=all.filter(s=>!cs.includes(s)&&s.d<=BQ_FAR).slice(0,2);
+    if(more.length&&Date.now()>=BQ.rateUntil){const RX=await Promise.all(more.map(s=>bqArr(s)));if(g!==BQ.gen)return null;more.forEach((s,i)=>extra.push({s,r:RX[i]}))}}
+  const res=await bqDecide(p,C,extra);res.src=ok[0].r.src||'';res.stale=ok.some(c=>c.r.stale);res.at=Math.min(...ok.map(c=>c.r.at||Date.now()));
+  if(C.some(c=>c.r&&c.r.err))res.partial=true;return res}
+async function bqAsk(p,o){o=o||{};if(!p)return;const now=Date.now(),key=JSON.stringify([busNorm(p.route||''),bqN(p.dest||'')]);
+  if(BQ.busy&&now-BQ.busyAt<45000){if(key===BQ.busyKey)return;}   // 같은 질문을 겹쳐 묻지 않음
+  if(!o.fresh&&key===BQ.lastKey&&BQ.res&&now-BQ.resAt<BQ_GAP&&BQ.res.kind==='ok'){bqShow(p,BQ.res,o);return}
+  const g=++BQ.gen;BQ.busy=true;BQ.busyKey=key;BQ.busyAt=now;BQ.lastAsk=now;BQ.lastKey=key;BQ.p=p;BQ.o=o;
+  if(!o.quiet&&!(typeof drvOn==='function'&&drvOn()))bqCard(p,null,o);
+  let res=null;try{res=await bqWork(p,g,o)}catch(e){res={kind:'err',msg:'잠시 문제가 생겼어요'}}
+  if(g!==BQ.gen||!res)return;BQ.busy=false;BQ.res=res;BQ.resAt=Date.now();
+  if(res.kind==='err'||res.kind==='net'||res.kind==='rate'){BQ.failN++;BQ.failAt=Date.now()}else if(!res.old)BQ.failN=0;
+  bqShow(p,res,o)}
+function bqWait(){if(!BQ.failN)return 0;const L=[3,10,20,40,60],w=L[Math.min(BQ.failN,L.length)-1]*1000;return Math.max(0,BQ.failAt+w-Date.now())}
+function bqRetry(){if(!BQ.p)return;if(Date.now()<BQ.rateUntil){toast('요청이 많아서 잠시 쉬고 있어요 · 조금 뒤에 다시 눌러 주세요');return}
+  const w=bqWait();if(w>0){toast(Math.ceil(w/1000)+'초 뒤에 다시 확인할 수 있어요');return}
+  if(Date.now()-BQ.lastAsk<BQ_GAP){toast('방금 확인했어요');return}bqAsk(BQ.p,Object.assign({},BQ.o,{fresh:true,quiet:false,voice:false,retry:true}))}
+// ---- 말·카드 ----
+const BQ_LOC={perm:['위치를 허락해 주세요','가까운 정류장을 찾으려면 위치가 필요해요','위치 허락하기'],off:['위치(GPS)가 꺼져 있어요','위치를 켜면 가까운 정류장을 찾아요','위치 켜기'],timeout:['지금 위치를 못 찾았어요','잠시 뒤에 다시 물어봐 주세요',''],old:['지금 위치를 못 찾았어요','잠시 뒤에 다시 물어봐 주세요',''],nolm:['이 폰은 위치를 쓸 수 없어요','',''],req:['위치를 읽지 못했어요','잠시 뒤에 다시 물어봐 주세요',''],nolocation:['위치를 읽지 못했어요','잠시 뒤에 다시 물어봐 주세요','']};
+function bqLine(p,res){if(!res)return '';const k=res.kind;
+  if(k==='loc'){const m=BQ_LOC[res.loc]||BQ_LOC.nolocation;return m[0]+'.'+(m[1]?' '+m[1]+'.':'')}
+  if(k==='far')return res.nearest?`${BQ_R}m 안에 정류장이 없어요. 가장 가까운 곳은 ${res.nearest.nodenm}, ${res.nearest.d}m예요.`:'가까운 정류장을 찾지 못했어요.';
+  if(k==='net')return '인터넷 연결이 없어서 버스 정보를 못 가져왔어요. 연결되면 다시 물어봐 주세요.';
+  if(k==='rate')return '요청이 많아서 잠시 쉬어야 해요. 2분쯤 뒤에 다시 물어봐 주세요.';
+  if(k==='err')return (res.msg||'버스 정보를 읽지 못했어요')+'. 잠시 뒤 다시 물어봐 주세요.';
+  let s=res.say||res.title||'';if(res.demo)s='예시 데이터예요. '+s;
+  if(res.old)s=`${res.why==='net'?'인터넷이 끊겨서 ':'잠시 쉬는 중이라 '}${busAgeTxt(Date.now()-(res.oldAt||Date.now()))} 정보예요. `+s;return s}
+function bqSay(t){return String(t||'').replace(/(\d)-(\d)/g,'$1 다시 $2')}
+function bqSpeak(el,line,o){if(!line)return;const say=bqSay(line);
+  if(typeof drvOn==='function'&&drvOn()){drvSay(say,true);return}   // 운전 모드: 방해 금지여도 내비 안내 소리로
+  if(o&&o.quiet)return;const mu=nhTtsMute();
+  if(mu){if(el){el.classList.add('muted');const n=el.querySelector('.note');if(n)n.innerHTML=ico('mute')+'<span>'+(mu==='dnd'?'방해 금지가 켜져 있어 읽지 않았어요':'무음·진동이라 읽지 않았어요')+'</span>'}return}
+  nhTtsHint(el,nhTts(say,false))}
+function bqEtaTxt(x,at){const s=bqLeft(x,at);if(s==null)return '정보 없음';return s<=60?'곧 도착':bqMin(s)+'분'}
+function bqRowsHtml(res){if(!res||!Array.isArray(res.rows)||!res.rows.length)return '';const main=res.stop&&res.stop.nodeid;
+  return '<div class="rows">'+res.rows.slice(0,4).map(r=>{const e=bqEtaTxt(r.x,r.at),dt=bqDirTxt(r.x,r.j,BQ.p&&BQ.p.dest)||(r.j&&r.j.ok===null&&BQ.p&&BQ.p.dest?'방향 확인 못 함':'');
+    const sub=[dt,r.s.nodeid!==main?r.s.nodenm:'',r.x.nodata?'':r.x.stops>0?r.x.stops+'정거장 전':'',r.x.next&&r.x.next.sec>60?'다음 '+bqMin(r.x.next.sec-(Date.now()-r.at)/1000)+'분':''].filter(Boolean).join(' · ');
+    return `<div class="r"><span class="no">${esc(r.x.routeno)}</span><span class="eta${e==='곧 도착'?' soon':''}${r.x.nodata?' nd':''}">${e}</span><span class="dr">${esc(sub)}</span></div>`}).join('')+'</div>'}
+function bqCard(p,res,o){bqOff(false,true);try{nhCardOff(false);nhWxOff(false);if(typeof nhSmxOff==='function')nhSmxOff(false);if(typeof nhPwrOff==='function')nhPwrOff(false)}catch(_){}
+  nhClear(false);const el=document.createElement('div');el.id='nhBq';el.className='pre load';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  el.innerHTML=`<span class="ic">${ico('bus')}</span><div class="tx"><b>${esc(bqTitle(p))}</b><small>가까운 정류장을 찾고 있어요</small></div><button class="sp" type="button" aria-label="읽어 주기">${ico('sound')}</button><div class="bd"></div><div class="meta"><span class="note"></span><span class="src"></span></div>`;
+  NHUI.insertBefore(el,$('nhBar'));BQ.el=el;NHSUG.classList.add('hide');
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.sp')){if(el.classList.contains('talk')){nhTtsStop();return}bqSpeak(el,el.dataset.line||'',{});return}
+    if(e.target.closest('.rt')){bqRetry();return}const a=e.target.closest('.ga');if(a){bqLocAct(a.dataset.a);return}});
+  requestAnimationFrame(()=>{try{bfxBurst(nhRect(el),true,el)}catch(_){}setTimeout(()=>{if(BQ.el===el)el.classList.remove('pre')},380)});
+  clearTimeout(BQ.tm);BQ.tm=setTimeout(()=>{if(BQ.el===el&&!BQ.busy)bqOff(true)},BQ_SHOW);return el}
+function bqLocAct(a){if(a==='perm'){if(NATIVE&&window.NVNative&&NVNative.busAskPerm){try{NVNative.busAskPerm()}catch(_){}toast('허락하고 나면 다시 물어봐 주세요')}else toast('브라우저에서 위치를 허락해 주세요')}
+  else if(a==='off'){try{NVNative.openSettings('loc')}catch(_){}toast('위치를 켜고 돌아오면 다시 물어봐 주세요')}}
+function bqFill(el,p,res){el.classList.remove('load');const k=res.kind,line=bqLine(p,res);el.dataset.line=line;el.dataset.kind=k;
+  const b=el.querySelector('.tx b'),sm=el.querySelector('.tx small'),bd=el.querySelector('.bd'),src=el.querySelector('.src');
+  let title=res.title||line,sub='',body='',tag='';
+  if(k==='loc'){const m=BQ_LOC[res.loc]||BQ_LOC.nolocation;title=m[0];sub=m[1];if(m[2])body=`<div class="act"><button class="ga" type="button" data-a="${res.loc}">${ico('pin')}<span>${m[2]}</span></button></div>`}
+  else if(k==='far'){title='가까운 정류장이 없어요';sub=res.nearest?`가장 가까운 곳 · ${res.nearest.nodenm} ${res.nearest.d}m`:'정류장 근처에서 다시 물어봐 주세요'}
+  else if(k==='net'||k==='rate'||k==='err'){title=k==='net'?'인터넷 연결이 없어요':k==='rate'?'잠시 쉬는 중이에요':(res.msg||'버스 정보를 읽지 못했어요');sub=k==='net'?'연결되면 바로 다시 확인해요':k==='rate'?'2분쯤 뒤에 다시 확인할 수 있어요':'잠시 뒤 다시 확인해 주세요';
+    body=`<div class="act"><button class="rt" type="button">${ico('refresh')}<span>다시 확인</span></button></div>`}
+  else{const s=res.stop;sub=s?`${s.nodenm} · ${s.d}m`:'';if(res.dirUnk)sub+=(sub?' · ':'')+'방향 확인 못 함';body=bqRowsHtml(res)+`<div class="act"><button class="rt" type="button">${ico('refresh')}<span>다시 확인</span></button></div>`;
+    tag=res.demo?'<span class="tag demo">예시 데이터</span>':res.old?'<span class="tag old">지난 정보</span>':'';
+    if(res.old)sub=`${busAgeTxt(Date.now()-(res.oldAt||Date.now()))} 정보 · `+sub}
+  b.innerHTML=esc(title)+tag;sm.textContent=sub;bd.innerHTML=body;
+  src.textContent=res.demo?'예시 · 실제 도착 정보 아님':res.src==='andong-bis'?'안동시 버스정보시스템':res.src?'국토교통부 TAGO':'';
+  el.querySelector('.sp').style.display=line?'':'none'}
+function bqShow(p,res,o){o=o||{};BQ.res=res;
+  if(typeof drvOn==='function'&&drvOn()){bqSpeak(null,bqLine(p,res),o);return}
+  let el=BQ.el;if(!el||!el.isConnected)el=bqCard(p,res,o);bqFill(el,p,res);
+  clearInterval(BQ.tick);BQ.tick=setInterval(()=>{if(BQ.el!==el||!el.isConnected){clearInterval(BQ.tick);return}if(BQ.res&&BQ.res.rows&&BQ.res.rows.length){const bd=el.querySelector('.bd .rows');if(bd)bd.outerHTML=bqRowsHtml(BQ.res)}},10000);
+  clearTimeout(BQ.tm);BQ.tm=setTimeout(()=>{if(BQ.el===el)bqOff(true)},BQ_SHOW);
+  bqSpeak(el,el.dataset.line,o)}
+function bqOff(anim,keepTts){clearTimeout(BQ.tm);clearInterval(BQ.tick);const el=BQ.el;if(!el)return;if(!keepTts)nhTtsStop();BQ.el=null;
+  const done=()=>{el.remove();if(!NH.q&&!NHCARD&&!NHWX&&!BQ.el)NHSUG.classList.remove('hide')};
+  if(anim){try{bfxBurst(nhRect(el),false,el)}catch(_){}el.classList.add('out');setTimeout(done,380)}else done()}
+// 인터넷이 돌아오면: 연결 없음/지난 정보로 답한 카드는 한 번 조용히 다시 확인
+{const prev=window.NV_onNet;window.NV_onNet=on=>{try{prev&&prev(on)}catch(_){}if(on&&BQ.el&&BQ.res&&(BQ.res.kind==='net'||BQ.res.old)&&BQ.p){setTimeout(()=>{if(BQ.el&&BQ.p&&!BQ.busy)bqAsk(BQ.p,Object.assign({},BQ.o,{fresh:true,quiet:true}))},1500)}}}
 // ---- 최근에 쓴 앱 = 별 ----
 function nhNote(a){if(!a)return;const b=a.__base||a;if(!b.pkg)return;const k=b.pkg+'/'+(b.act||'');S.nhRec=[k].concat((S.nhRec||[]).filter(x=>x!==k)).slice(0,8);try{saveS()}catch(_){}}
 function nhRecent(){const A=nhApps();return (S.nhRec||[]).map(k=>A.find(a=>a.pkg+'/'+(a.act||'')===k)).filter(Boolean).slice(0,7)}
@@ -4555,7 +4867,7 @@ NHGRID.addEventListener('pointerup',e=>{const p=NH.tap;NH.tap=null;if(!p||e.poin
   if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>14)return;e.stopPropagation();nhTapGo(p.k,'up')});
 NHGRID.addEventListener('click',e=>{const b=e.target.closest('.nht');e.stopPropagation();if(!b||b._lpSkip)return;nhTapGo(b.dataset.k,'click')});lpBind($('recents').querySelector('.rlist'),'.rc',el=>el._a);
 // ---- 손짓: 위로 = 별, 아래로 = 빠른 설정, 두 번 톡톡 = 말로 찾기, 길게 = 메뉴 ----
-NHEL.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('#nhBar,#nhSug,.nht,.sa,.all,#nhCard,#nhWx,#nhSm,#nhSi,#nhPwr,#nhDrive'))return;if(NHCARD)nhCardOff(true);if(NHWX)nhWxOff(true);if(NHSM)nhSmxOff(true);if(NHPWR)nhPwrOff(true);
+NHEL.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('#nhBar,#nhSug,.nht,.sa,.all,#nhCard,#nhWx,#nhBq,#nhSm,#nhSi,#nhPwr,#nhDrive'))return;if(NHCARD)nhCardOff(true);if(BQ.el)bqOff(true);if(NHWX)nhWxOff(true);if(NHSM)nhSmxOff(true);if(NHPWR)nhPwrOff(true);
   if(menuOpen()){closeMenu();return}
   const r=phone.getBoundingClientRect();NH.pt={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX-r.left,py:e.clientY-r.top,t:e.timeStamp,m:false,ax:null,vy:0,ly:e.clientY,lt:e.timeStamp,lp:false};
   try{NHEL.setPointerCapture(e.pointerId)}catch(_){}
@@ -4835,7 +5147,7 @@ function nhSayKo(text){let s=String(text==null?'':text);if(!s)return s;
   s=s.replace(/(\d{1,2})\s*월(?![a-zA-Z가-힣]*요일)/g,(m,mo)=>+mo>=1&&+mo<=12?koMonth(mo):m);
   s=s.replace(/(\d{1,2})\s*시(?![간작청내외장티])/g,(m,h)=>koHour(h));
   s=s.replace(/(\d{1,2})\s*(번째)/g,(m,n)=>(+n===1?'첫':koNative(n))+' 번째');
-  s=s.replace(/(\d{1,2})\s*(시간|개|건|명|살|정류장|대|가지|마리|잔|군데|곳|통|장)(?![가-힣]*(?:요일))/g,(m,n,c)=>koNative(n)+' '+c);
+  s=s.replace(/(\d{1,2})\s*(시간|개|건|명|살|정류장|정거장|대|가지|마리|잔|군데|곳|통|장)(?![가-힣]*(?:요일))/g,(m,n,c)=>koNative(n)+' '+c);
   s=s.replace(/\d+/g,(m,i,all)=>{const nx=all.charAt(i+m.length);if((m.length>=5||(m.length>1&&m[0]==='0'))&&!/[원만억조년]/.test(nx))return koDigits(m);return koSino(m)+(/[가-힣]/.test(nx)&&/[원년일분초도번층호회차]/.test(nx)?'':'')});
   return s.replace(/,\s*,/g,',').replace(/\s+,/g,',').replace(/\s{2,}/g,' ').trim()}
 function nhTts(text,force){if(!text)return 'fail';text=nhSayKo(text);
@@ -4853,7 +5165,7 @@ function nhTtsHint(el,r){nhTtsClear(el);if(!el)return r;
   if(r==='vol0'){nhTtsFailNote(el,'vol0')}
   if(r==='wait'||r==='ok'||r==='vol0'){el._ttsW=setTimeout(()=>{el._ttsW=0;if(!el.isConnected||el.classList.contains('talk'))return;nhTtsFailNote(el,r==='vol0'?'vol0':undefined)},2500)}
   return r}
-window.NV_onTts=type=>{const el=document.getElementById('nhWx')||document.getElementById('nhSm');if(!el)return;if(type==='start')nhTtsClear(el);el.classList.toggle('talk',type==='start');const b=el.querySelector('.sp');if(b){b.setAttribute('aria-label',type==='start'?'읽기 멈추기':'다시 읽기');b.innerHTML=ico(type==='start'?'stop':'sound')}
+window.NV_onTts=type=>{const el=document.getElementById('nhWx')||document.getElementById('nhSm')||document.getElementById('nhBq');if(!el)return;if(type==='start')nhTtsClear(el);el.classList.toggle('talk',type==='start');const b=el.querySelector('.sp');if(b){b.setAttribute('aria-label',type==='start'?'읽기 멈추기':'다시 읽기');b.innerHTML=ico(type==='start'?'stop':'sound')}
   if(type==='error'||type==='fail')nhTtsFailNote(el);if(type==='nolang')nhTtsFailNote(el,'nolang');if(type==='vol0')nhTtsFailNote(el,'vol0')};
 var NHWX=null,NHWXT=0;
 function nhWxDo(c){nhClear(false);nhWxShow(c||{ask:''})}
@@ -5542,6 +5854,7 @@ function drvHeard(q,cands){if(!drvOn())return false;
   if(DRV.wait&&DRV.wait.kind==='compose'){drvComposeHeard(q);return true}
   let c=null;for(const s of list){const d=nhDrive(s);if(d){c=d;break}}
   if(c&&c.act==='off'){drvOff();return true}if(c&&c.act==='on'){drvSay('이미 운전 모드예요',true);return true}
+  {let bp=null;for(const s of list){bp=bqParse(s);if(bp)break}if(bp){drvLine(bqTitle(bp)+' 확인 중');bqAsk(bp,{voice:true,drive:true});return true}}   // v51: 운전 중 「111번 옥동 가는 방향 언제 와?」
   const s=nhNorm(q);
   if(/문자읽|메시지읽|카톡읽|문자좀읽|문자봐/.test(s)||s==='문자읽기'||s==='메시지'&&s.length<6){drvReadSms(true);return true}
   if(/^답장(해|할게|할래|보내|보내줘)?$/.test(s)||s==='문자답장'||s==='답장해줘'){drvReplyStart();return true}
@@ -5567,7 +5880,7 @@ function drvParseNav(raw){const s=nhNorm(raw);
   return null}
 
 
-function nhReset(){clearTimeout(NH.aT);nhCardOff(false);nhWxOff(false);nhSmxOff(false);nhPwrOff(false);nhListenStop();if(NH.stars||NHST.classList.contains('on')){NH.stars=false;NHST.classList.remove('on');NHST.style.opacity=0;NHUI.style.opacity=1;NHUI.style.pointerEvents=''}NHQ.blur();if(NH.q||NHQ.value)nhSetQ('');if(nhOn())nhSug()}
+function nhReset(){clearTimeout(NH.aT);nhCardOff(false);nhWxOff(false);try{bqOff(false)}catch(_){}nhSmxOff(false);nhPwrOff(false);nhListenStop();if(NH.stars||NHST.classList.contains('on')){NH.stars=false;NHST.classList.remove('on');NHST.style.opacity=0;NHUI.style.opacity=1;NHUI.style.pointerEvents=''}NHQ.blur();if(NH.q||NHQ.value)nhSetQ('');if(nhOn())nhSug()}
 function nhBack(){if(typeof drvOn==='function'&&drvOn()){drvOff();return true}if(NHCARD){nhCardOff(true);return true}if(NHWX){nhWxOff(true);return true}if(NHSM){nhSmxOff(true);return true}if(NHPWR){nhPwrOff(true);return true}if(NH.stars){nhStarsClose();return true}if(NH.listen){nhListenStop();return true}if(NH.q||document.activeElement===NHQ){nhClear(true);return true}return false}
 window.addEventListener('resize',()=>setTimeout(nhPlace,30));
 {const oi=window.NV_onInsets;window.NV_onInsets=()=>{try{oi&&oi()}catch(_){}nhPlace()}}
@@ -5581,6 +5894,9 @@ setTimeout(()=>{try{calSync()}catch(_){}},2500);
 window.NV_onNotiPerm=r=>{try{calSync()}catch(_){}if(r==='no')toast('알림이 꺼져 있어요 · 홈 카드로만 알려 드려요')};
 {const orz2=window.NV_onResume;window.NV_onResume=()=>{try{orz2&&orz2()}catch(_){}try{calSync()}catch(_){}}}
 setTimeout(()=>{nhPlace();nhSug();if(nhOn()&&!S.nhTip){S.nhTip=1;saveS();setTimeout(()=>toast('빈 곳을 두 번 톡톡하면 말로 찾기 · 위로 밀면 최근 앱 · 아래로 빠른 설정'),900)}},300);
+window.__nv.bq={parse:bqParse,koNum:bqKoNum,dir:bqDirSync,ways:bqWays,bis:b=>bqBisRead({code:200,body:b}),relay:bqRelayRead,ask:(q,o)=>{const p=typeof q==='string'?bqParse(q):q;return bqAsk(p,o||{})},retry:bqRetry,say:t=>nhSayKo(bqSay(t)),
+  st:()=>({busy:BQ.busy,res:BQ.res&&{kind:BQ.res.kind,title:BQ.res.title||'',say:BQ.res.say||'',line:bqLine(BQ.p,BQ.res),old:!!BQ.res.old,loc:BQ.res.loc||'',stop:BQ.res.stop&&BQ.res.stop.nodenm||'',dirUnk:!!BQ.res.dirUnk,sug:BQ.res.sug&&BQ.res.sug.nodenm||'',rows:(BQ.res.rows||[]).map(r=>r.x.routeno+'@'+r.s.nodenm+':'+(r.j&&r.j.how||''))},card:BQ.el?{title:BQ.el.querySelector('.tx b').textContent,sub:BQ.el.querySelector('.tx small').textContent,html:BQ.el.innerHTML,line:BQ.el.dataset.line||'',kind:BQ.el.dataset.kind||''}:null,rateUntil:BQ.rateUntil,failN:BQ.failN}),
+  _set:o=>Object.assign(BQ,o),_reset:()=>{BQ.arr={};BQ.fly={};BQ.routes={};BQ.seen={};BQ.res=null;BQ.lastKey='';BQ.rateUntil=0;BQ.failN=0;BQ.busy=false;BQ.gen++;try{localStorage.removeItem('nv_bq')}catch(_){}},off:()=>bqOff(false)};
 window.__nv.nh={on:nhOn,set:nhSet,q:v=>nhSetQ(v),tiles:()=>NH.tiles.map(x=>x.k==='act'?'act:'+x.t:(x.a.__base||x.a).pkg),hd:()=>NHRES.querySelector('.hd').textContent,sug:()=>[...NHSUG.querySelectorAll('button:not(.nvall)')].map(b=>b.textContent),
   stars:()=>NH.stars,starsOpen:nhStarsOpen,recent:()=>nhRecent().map(a=>a.pkg),state:()=>({q:NH.q,listen:NH.listen,stars:NH.stars,still:NH.still,drift:NHCOS.classList.contains('mo'),tw:NHCOS.querySelectorAll('.tw i').length,busUntil:NH.busUntil,heard:NH.heard||'',ui:!!NH.speechUi,hold:!!NH.hold,cue:!!(document.getElementById('nhCue')&&document.getElementById('nhCue').classList.contains('go')),listening:!!(NH.listen||NH.speechUi||NHEL.classList.contains('listen'))}),back:nhBack,reset:nhReset,place:nhPlace,
   pwr:{q:nhPwr,avail:pwrAvail,on:()=>S.pwr===true,enabled:pwrEnabled,card:()=>{const c=document.getElementById('nhPwr');return c?{b:c.querySelector('b').textContent,s:c.querySelector('small').textContent,btn:(c.querySelector('.bt')||{}).textContent||''}:null}},

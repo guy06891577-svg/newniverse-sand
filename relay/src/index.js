@@ -139,7 +139,9 @@ async function bisArrivals(ctx, node) {
       const st = x.remainStation != null ? +x.remainStation : (x.rstop != null ? +x.rstop : NaN);
       return { route: String(x.routeNum != null ? x.routeNum : x.routeName), routeId: x.routeId == null ? '' : String(x.routeId),
         type: '', vehicle: '', sec: isFinite(min) && min >= 0 ? Math.round(min * 60) : 0, stops: isFinite(st) && st >= 0 ? st : 0,
-        stopName: '', has: isFinite(min) && min >= 0, dir: bisDir(x.via) };
+        stopName: '', has: isFinite(min) && min >= 0, dir: bisDir(x.via),
+        // v51(런처 말로 묻는 버스): 방향 판별용 원문 — 노선 이름(주요 경유지), 기점 -> 종점, 이 정류장 순번
+        name: typeof x.routeNm === 'string' ? x.routeNm.slice(0, 120) : '', via: typeof x.via === 'string' ? x.via.slice(0, 80) : '', ord: +x.stationOrd || 0 };
     }) };
   });
 }
@@ -204,6 +206,7 @@ async function arrivals(url, env, ctx) {
     buses.push({ route: f.route, routeId: f.routeId, type: f.type, vehicle: f.vehicle,
       state: busState(has(f), sec, f.stops), sec: has(f) ? sec : null, stops: has(f) ? f.stops : null,
       dir: f.dir || '',   // 방면(종점). 모르면 '' — TAGO 도착 정보에는 방향이 없어서 안동 BIS만 채워짐
+      name: f.name || '', via: f.via || '', ord: f.ord || 0,   // v51: 안동 BIS만 채워짐(배포해야 반영)
       next: n ? { sec: Math.max(0, n.sec - age), stops: n.stops, dir: n.dir || '' } : null });
   }
   const rank = s => s.state === 'nodata' ? 1e9 : s.sec;
