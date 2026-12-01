@@ -69,17 +69,19 @@ final class BusInfo {
   static final String BIS="https://bus.andong.go.kr/m01/s04.do";
   /** v51: 부를 주소를 정해진 몇 가지로만 만듦(아무 주소나 부르는 통로가 되지 않게). 못 만들면 null.
    *  near(위도,경도) / arr(도시코드,정류소ID) / route(도시코드,노선ID: 노선이 지나는 정류장 순서) — 공공데이터 키 필요
-   *  bis(안동 정류장 번호 숫자만) — 안동시 버스정보시스템 공개 도착 정보(키 없음, 노선 이름·기점→종점·정류장 순번 포함) */
+   *  bis(안동 정류장 번호 숫자만) — 안동시 버스정보시스템 공개 도착 정보(키 없음, 노선 이름·기점→종점·정류장 순번 포함)
+   *  bisr(안동 노선 번호 숫자만) — 안동시 버스정보시스템 노선별 정류장 순서(키 없음) */
   static String url(String op,String p1,String p2,String ek){
     if(!safe(p1)) return null;
     if("bis".equals(op)) return p1.matches("\\d{6,12}")?BIS+"?i="+p1+"&tab=2":null;
+    if("bisr".equals(op)) return p1.matches("\\d{6,12}")?BIS+"?i="+p1+"&tab=4":null;   // v52: 노선별 정류장 순서(정류장 쪽 방면 이름표용, 키 없음)
     if(ek==null||ek.isEmpty()||!safe(p2)) return null;
     if("near".equals(op)) return BASE+"BusSttnInfoInqireService/getCrdntPrxmtSttnList?serviceKey="+ek+"&gpsLati="+p1+"&gpsLong="+p2+"&numOfRows=40&pageNo=1&_type=json";
     if("arr".equals(op)) return BASE+"ArvlInfoInqireService/getSttnAcctoArvlPrearngeInfoList?serviceKey="+ek+"&cityCode="+p1+"&nodeId="+p2+"&numOfRows=60&pageNo=1&_type=json";
     if("route".equals(op)) return BASE+"BusRouteInfoInqireService/getRouteAcctoThrghSttnList?serviceKey="+ek+"&cityCode="+p1+"&routeId="+p2+"&numOfRows=300&pageNo=1&_type=json";
     return null;
   }
-  static boolean needsKey(String op){ return !"bis".equals(op); }
+  static boolean needsKey(String op){ return !"bis".equals(op)&&!"bisr".equals(op); }
   static void fetch(final Context c,final String op,final String p1,final String p2,final Cb cb){
     new Thread(()->{ int code=0; String body="";
       try{
@@ -90,7 +92,7 @@ final class BusInfo {
         String u=url(op,p1,p2,ek);
         if(u==null){ cb.done("0,'bad'"); return; }
         HttpURLConnection h=(HttpURLConnection)new URL(u).openConnection(); h.setConnectTimeout(8000); h.setReadTimeout(10000); h.setRequestProperty("Accept","application/json");
-        if("bis".equals(op)) h.setRequestProperty("User-Agent","newniverse-launcher/51 (+https://guy06891577-svg.github.io/newniverse-sand/)");
+        if("bis".equals(op)||"bisr".equals(op)) h.setRequestProperty("User-Agent","newniverse-launcher/52 (+https://guy06891577-svg.github.io/newniverse-sand/)");
         code=h.getResponseCode(); InputStream in=code>=400?h.getErrorStream():h.getInputStream();
         ByteArrayOutputStream bo=new ByteArrayOutputStream(); if(in!=null){ byte[] buf=new byte[8192]; int n,t=0; while((n=in.read(buf))>0&&t<600000){ bo.write(buf,0,n); t+=n; } in.close(); }
         body=bo.toString("UTF-8"); h.disconnect();

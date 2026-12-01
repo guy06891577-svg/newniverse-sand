@@ -21,6 +21,13 @@ public class BusInfoTest {
     assertNull(BusInfo.url("bis", "../../etc", "", ""));
   }
 
+  @Test public void bisRouteSeqNeedsNoKeyAndOnlyDigits() {
+    assertFalse(BusInfo.needsKey("bisr"));
+    assertEquals("https://bus.andong.go.kr/m01/s04.do?i=354300279&tab=4", BusInfo.url("bisr", "354300279", "", ""));
+    assertNull(BusInfo.url("bisr", "ADB354300279", "", ""));
+    assertNull(BusInfo.url("bisr", "354300279&tab=1", "", ""));
+  }
+
   @Test public void routeNeedsKeyAndSafeIds() {
     assertTrue(BusInfo.needsKey("route"));
     String u = BusInfo.url("route", "37040", "ADB354300279", EK);
