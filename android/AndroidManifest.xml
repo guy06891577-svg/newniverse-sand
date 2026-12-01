@@ -34,6 +34,7 @@
     <package android:name="kr.newniverse.calc"/>
     <package android:name="kr.newniverse.settings"/>
     <package android:name="kr.newniverse.memo"/>
+    <package android:name="kr.newniverse.clock"/>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
     <package android:name="com.samsung.SMT"/>

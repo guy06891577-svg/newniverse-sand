@@ -3011,7 +3011,7 @@ setQP(0);setDR(0);
 window.__nv.panel=()=>({qp:qpP,dr:drP});window.__nv.S=S;window.__nv.layout=layout;window.__nv.buildDrawer=buildDrawer;
 // ---------- 설정 화면 (삼성 설정 구성을 참고한 뉴니버스 설정) ----------
 // v46: 고정 문구('v37') 대신 폰에 실제로 설치된 앱의 버전(versionName·versionCode)을 읽어 보여줌 (런처 + 설치된 문자·전화·설정·계산기)
-const NVPKG={launcher:'kr.newniverse.launcher',sms:'kr.newniverse.sms',phone:'kr.newniverse.phone',settings:'kr.newniverse.settings',calc:'kr.newniverse.calc',memo:'kr.newniverse.memo'};
+const NVPKG={launcher:'kr.newniverse.launcher',sms:'kr.newniverse.sms',phone:'kr.newniverse.phone',settings:'kr.newniverse.settings',calc:'kr.newniverse.calc',memo:'kr.newniverse.memo',clock:'kr.newniverse.clock'};
 let NVV={};function loadVers(){try{if(window.NVNative&&NVNative.appVers)NVV=JSON.parse(NVNative.appVers())||NVV||{}}catch(_){}}
 loadVers();
 function verName(vn){return vn?'v'+String(vn).replace(/^0\./,'').replace(/-(basic|plus|test)$/,''):''}
@@ -4434,7 +4434,7 @@ const NHI=[
  {id:'bus',w:['버스','정류장','버스도착','출근길','버스언제','버스정류장','버스언제와','버스몇분'],hd:'버스',auto:1,acts:[{t:'버스 도착 보기',ic:'bus',fn:()=>nhBusAsk()}]},
  {id:'map',w:['길찾기','지도','내비','네비','길안내','집으로'],hd:'길찾기',apps:()=>nhLab(/지도|맵|map|내비|navi|티맵|tmap/i)},
  {id:'memo',w:['메모','노트','적어','메모적어'],hd:'메모',auto:1,apps:()=>nhLab(/메모|노트|notes|keep|memo/i)},
- {id:'alarm',w:['알람','시계','타이머','깨워'],hd:'알람 · 시계',auto:1,apps:()=>nhLab(/시계|알람|clock/i)},
+ {id:'alarm',w:['알람','시계','타이머','깨워'],hd:'알람 · 시계',auto:1,apps:()=>nhUniq([nhBy('kr.newniverse.clock'),...nhLab(/시계|알람|clock/i)])},
  {id:'web',w:['인터넷','브라우저','웹'],hd:'인터넷',apps:()=>nhUniq([nhRole('browser'),...nhLab(/인터넷|chrome|크롬|웨일|whale|firefox/i)])},
  {id:'all',w:['모든앱','전체앱','앱목록','앱서랍'],ex:['앱'],hd:'',acts:[{t:'모든 앱',ic:'widget',fn:()=>{nhClear(true);openDR()}}]},
  {id:'old',w:['예전홈','옛날홈','아이콘홈','원래홈','이전홈'],hd:'',acts:[{t:'예전 홈으로',ic:'undo',fn:()=>nhSet(false)}]},
@@ -4525,10 +4525,90 @@ function nhBusScore(forms,voice){const I=NHI.find(x=>x.id==='bus');let b=0;
     else if(rest)b=Math.max(b,nhScoreI(I,rest)>=100?nhScoreI(I,rest):0)});
   return b}
 // 결과: [{k:'app',a}|{k:'act',t,ic,fn}] · 첫 묶음의 제목
+
+// ---- v54: 「7시에 깨워」「30분 타이머」→ SET_ALARM / SET_TIMER (뉴니버스 시계가 있으면 그 앱, 없으면 기본 시계)
+const CLK_KO={영:0,공:0,한:1,하나:1,일:1,두:2,둘:2,이:2,세:3,셋:3,삼:3,네:4,넷:4,사:4,다섯:5,오:5,여섯:6,육:6,일곱:7,칠:7,여덟:8,팔:8,아홉:9,구:9,열:10,십:10,열한:11,십일:11,열두:12,십이:12,스물:20,이십:20,서른:30,삼십:30,마흔:40,사십:40,쉰:50,오십:50};
+function clkNum(w){w=String(w||'');if(!w)return null;if(/^\d+$/.test(w))return +w;if(w in CLK_KO)return CLK_KO[w];
+  const m=/^(열|십)?(한|두|세|네|다섯|여섯|일곱|여덟|아홉)?$/.exec(w);if(m&&(m[1]||m[2]))return (m[1]?10:0)+(m[2]?CLK_KO[m[2]]:0);
+  const m2=/^(이|삼|사|오)?십(일|이|삼|사|오|육|칠|팔|구)?$/.exec(w);if(m2)return (m2[1]?CLK_KO[m2[1]]:1)*10+(m2[2]?CLK_KO[m2[2]]:0);
+  return null}
+function clkDays(s){
+  if(/매일|everyday/.test(s))return [1,2,3,4,5,6,7];
+  if(/평일|주중/.test(s))return [2,3,4,5,6];
+  if(/주말/.test(s))return [1,7];
+  const map=[['일요일',1],['월요일',2],['화요일',3],['수요일',4],['목요일',5],['금요일',6],['토요일',7],['일욜',1],['월욜',2],['화욜',3],['수욜',4],['목욜',5],['금욜',6],['토욜',7]];
+  const d=[];map.forEach(([k,v])=>{if(s.includes(k)&&!d.includes(v))d.push(v)});
+  return d.length?d:[]}
+function clkParse(raw){
+  const src=String(raw==null?'':raw).normalize('NFKC').replace(/[?？!.,~]+/g,' ').replace(/\s+/g,' ').trim();
+  if(!src||src.length>60)return null;
+  const s=src.replace(/\s+/g,'');
+  // 타이머: 「30분 타이머」「1시간 타이머」「타이머 10분」만. 「7분 뒤에 알려줘」는 타이머가 아님.
+  if(/타이머/.test(s)){
+    let sec=null;
+    let m=s.match(/(?:타이머(?:를|를맞춰|맞춰|설정|맞춰줘|켜|시작)?)?((?:[0-9]+)|[가-힣]{1,4})시간(?:((?:[0-9]+)|[가-힣]{1,4})분)?(?:((?:[0-9]+)|[가-힣]{1,4})초)?(?:짜리)?타이머/);
+    if(!m) m=s.match(/타이머(?:를)?(?:을)?(?:을)?(?:맞춰|설정|켜|시작)?((?:[0-9]+)|[가-힣]{1,4})시간(?:((?:[0-9]+)|[가-힣]{1,4})분)?(?:((?:[0-9]+)|[가-힣]{1,4})초)?/);
+    if(m){const h=clkNum(m[1]),mi=m[2]?clkNum(m[2]):0,sc=m[3]?clkNum(m[3]):0;if(h!=null&&h>=0&&h<=23)sec=h*3600+(mi||0)*60+(sc||0)}
+    if(sec==null){const m2=s.match(/((?:[0-9]+)|[가-힣]{1,4})분(?:((?:[0-9]+)|[가-힣]{1,4})초)?(?:짜리)?타이머/)||s.match(/타이머(?:를)?(?:맞춰|설정|켜|시작)?((?:[0-9]+)|[가-힣]{1,4})분(?:((?:[0-9]+)|[가-힣]{1,4})초)?/);
+      if(m2){const mi=clkNum(m2[1]),sc=m2[2]?clkNum(m2[2]):0;if(mi!=null&&mi>=0&&mi<=24*60)sec=mi*60+(sc||0)}}
+    if(sec==null){const m3=s.match(/((?:[0-9]+)|[가-힣]{1,4})초(?:짜리)?타이머/)||s.match(/타이머(?:를)?(?:맞춰|설정|켜|시작)?((?:[0-9]+)|[가-힣]{1,4})초/);
+      if(m3){const sc=clkNum(m3[1]);if(sc!=null&&sc>=1&&sc<=24*3600)sec=sc}}
+    if(sec!=null&&sec>=1&&sec<=24*3600){
+      const title=sec>=3600?Math.floor(sec/3600)+'시간 '+(sec%3600?Math.floor((sec%3600)/60)+'분 ':'')+'타이머':sec>=60?Math.floor(sec/60)+'분 타이머':sec+'초 타이머';
+      return {kind:'timer',sec,title:title.trim(),label:''}
+    }
+    return null;
+  }
+  // 알람: 깨워/알람 + 시각. 「버스 언제」와 겹치지 않게 시각이 있어야 함.
+  if(!/(깨워|알람|기상)/.test(s))return null;
+  if(/버스|정류장/.test(s))return null;
+  let hour=null,minute=0;
+  if(/자정/.test(s)){hour=0;minute=0}
+  else if(/정오/.test(s)){hour=12;minute=0}
+  else {
+    const m=s.match(/((?:[0-9]{1,2})|열한|열두|십일|십이|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉|일|이|삼|사|오|육|칠|팔|구)시(?:반|((?:[0-9]{1,2})|[가-힣]{1,4})분)?/);
+    if(!m)return null;
+    hour=clkNum(m[1]); if(hour==null)return null;
+    if(/시반/.test(s)&&!m[2]) minute=30;
+    else if(m[2]){const mi=clkNum(m[2]); if(mi==null||mi<0||mi>59)return null; minute=mi}
+  }
+  if(hour==null||hour<0||hour>23)return null;
+  const pm=/(오후|저녁|밤)/.test(s), am=/(오전|아침|새벽)/.test(s);
+  if(hour<=12){
+    if(pm && hour<12) hour+=12;
+    else if(am && hour===12) hour=0;
+    else if(!pm && !am && hour<=12){
+      // 「깨워」는 보통 아침. 1~11시는 오전으로 봐요. 12시는 정오.
+      if(/(깨워|기상)/.test(s) && hour===12) hour=12;
+    }
+  }
+  const days=clkDays(s);
+  const title=((days.length?(days.length===7?'매일 ':(days.length===5&&[2,3,4,5,6].every(x=>days.includes(x))?'평일 ':(days.length===2&&days.includes(1)&&days.includes(7)?'주말 ':''))):'')+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')+' 알람');
+  return {kind:'alarm',hour,minute,days,title,label:'',skipUi:true}
+}
+function clkGo(p){
+  try{if(typeof nhClear==='function')nhClear(true)}catch(_){}
+  if(!p)return;
+  try{
+    if(!(typeof NATIVE!=='undefined'&&NATIVE&&window.NVNative)){ if(typeof toast==='function')toast('시제품 · 폰에서는 뉴니버스 시계가 열려요'); return }
+    let r='';
+    if(p.kind==='alarm'&&NVNative.setAlarm) r=NVNative.setAlarm(JSON.stringify({hour:p.hour,minute:p.minute,message:p.label||'',days:p.days||[],skipUi:true}));
+    else if(p.kind==='timer'&&NVNative.setTimer) r=NVNative.setTimer(JSON.stringify({length:p.sec,message:p.label||'',skipUi:true}));
+    else if(NVNative.showAlarms) r=NVNative.showAlarms();
+    if(r==='none'){ if(typeof toast==='function')toast('시계 앱을 열지 못했어요') }
+    else if(r==='ok-fallback'){ if(typeof toast==='function')toast('기본 시계 앱에 맡겼어요') }
+  }catch(_){ if(typeof toast==='function')toast('시계 앱을 열지 못했어요') }
+}
+function nhClockGroup(q){
+  const p=clkParse(q); if(!p)return null;
+  const t=p.kind==='timer'?'타이머 맞추기':p.title;
+  return {sc:170,I:{id:p.kind==='timer'?'clktimer':'clkset',hd:p.kind==='timer'?'타이머':'알람',auto:1,none:''},tiles:[{k:'act',t:t,ic:p.kind==='timer'?'timer':'clock2',fn:()=>clkGo(p)}],clock:p}
+}
 function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'',tiles:[],top:null};
   const groups=[];
   NHI.forEach(I=>{const sc=nhScoreIAll(I,forms,!!voice);if(!sc)return;const t=[];const A=()=>(typeof I.acts==='function'?I.acts():(I.acts||[])).forEach(x=>t.push(Object.assign({k:'act'},x)));if(!I.al)A();(I.apps?I.apps():[]).forEach(a=>t.push({k:'app',a}));if(I.al)A();(I.post?I.post():[]).forEach(a=>t.push({k:'app',a}));
     groups.push({sc,I,tiles:t})});
+  try{const cg=nhClockGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const bg=nhBqGroup(q);if(bg)groups.push(bg)}catch(_){}
   try{const wg=nhWxGroup(q);if(wg)groups.push(wg)}catch(_){}
   try{const mg=nhSmxGroup(q);if(mg)groups.push(mg)}catch(_){}
@@ -5955,6 +6035,7 @@ setTimeout(()=>{try{calSync()}catch(_){}},2500);
 window.NV_onNotiPerm=r=>{try{calSync()}catch(_){}if(r==='no')toast('알림이 꺼져 있어요 · 홈 카드로만 알려 드려요')};
 {const orz2=window.NV_onResume;window.NV_onResume=()=>{try{orz2&&orz2()}catch(_){}try{calSync()}catch(_){}}}
 setTimeout(()=>{nhPlace();nhSug();if(nhOn()&&!S.nhTip){S.nhTip=1;saveS();setTimeout(()=>toast('빈 곳을 두 번 톡톡하면 말로 찾기 · 위로 밀면 최근 앱 · 아래로 빠른 설정'),900)}},300);
+window.__nv.clock={parse:clkParse,num:clkNum,days:clkDays,go:clkGo,group:q=>nhClockGroup(q),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a&&(x.a.__base||x.a).pkg)),clock:r.top&&r.top.clock?r.top.clock:null}}};
 window.__nv.bq={parse:bqParse,koNum:bqKoNum,nameSide:bqNameSide,twin:bqTwin,lm:bqLmOf,seqRead:b=>bqSeqRead({code:200,body:b}),sideOf:(s,list,R)=>bqSideOf(s,list||[],R||''),sides:()=>BQ.res&&BQ.res.sides?BQ.res.sides.map(sd=>({node:sd.s.nodeid,name:sd.s.nodenm,near:sd.near,label:sd.lab.label,src:sd.lab.src,items:sd.items.map(x=>x.routeno)})):null,bis:b=>bqBisRead({code:200,body:b}),relay:bqRelayRead,ask:(q,o)=>{const p=typeof q==='string'?bqParse(q):q;return bqAsk(p,o||{})},retry:bqRetry,say:t=>nhSayKo(bqSay(t)),
   st:()=>({busy:BQ.busy,res:BQ.res&&{kind:BQ.res.kind,title:BQ.res.title||'',say:BQ.res.say||'',line:bqLine(BQ.p,BQ.res),old:!!BQ.res.old,loc:BQ.res.loc||'',stop:BQ.res.stop&&BQ.res.stop.nodenm||'',destUnk:!!BQ.res.destUnk,pick:BQ.res.pickId||'',sug:BQ.res.sug&&BQ.res.sug.nodenm||'',rows:(BQ.res.rows||[]).map(r=>r.x.routeno+'@'+r.s.nodenm)},card:BQ.el?{title:BQ.el.querySelector('.tx b').textContent,sub:BQ.el.querySelector('.tx small').textContent,html:BQ.el.innerHTML,line:BQ.el.dataset.line||'',kind:BQ.el.dataset.kind||''}:null,rateUntil:BQ.rateUntil,failN:BQ.failN}),
   _set:o=>Object.assign(BQ,o),_reset:()=>{BQ.arr={};BQ.fly={};BQ.routes={};BQ.seen={};BQ.side={};BQ.res=null;BQ.lastKey='';BQ.rateUntil=0;BQ.failN=0;BQ.busy=false;BQ.gen++;try{localStorage.removeItem('nv_bq')}catch(_){}},off:()=>bqOff(false)};

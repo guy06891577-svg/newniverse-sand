@@ -570,8 +570,53 @@ public class MainActivity extends Activity {
       else if("access".equals(which)) a=Settings.ACTION_ACCESSIBILITY_SETTINGS;
       else if("apps".equals(which)) a=Settings.ACTION_APPLICATION_SETTINGS;
       else if("storage".equals(which)) a=Settings.ACTION_INTERNAL_STORAGE_SETTINGS;
-      else if("clock".equals(which)) a=android.provider.AlarmClock.ACTION_SHOW_ALARMS;
+      else if("clock".equals(which)){
+        try{ startActivity(clockIntent(android.provider.AlarmClock.ACTION_SHOW_ALARMS,null)); return; }
+        catch(Exception e){ a=android.provider.AlarmClock.ACTION_SHOW_ALARMS; }
+      }
       try{ Intent i=new Intent(a); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i);}catch(Exception e){ try{ Intent i=new Intent(Settings.ACTION_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i);}catch(Exception e2){} }
+    }
+    static final String CLOCK_PKG="kr.newniverse.clock";
+    boolean hasClock(){ try{ getPackageManager().getPackageInfo(CLOCK_PKG,0); return true; }catch(Exception e){ return false; } }
+    Intent clockIntent(String action, org.json.JSONObject extra) throws Exception {
+      Intent i=new Intent(action); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      if(extra!=null){
+        if(extra.has("hour")) i.putExtra(android.provider.AlarmClock.EXTRA_HOUR, extra.getInt("hour"));
+        if(extra.has("minute")) i.putExtra(android.provider.AlarmClock.EXTRA_MINUTES, extra.optInt("minute",0));
+        if(extra.has("message")) i.putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, extra.optString("message",""));
+        if(extra.has("length")) i.putExtra(android.provider.AlarmClock.EXTRA_LENGTH, extra.getInt("length"));
+        if(extra.optBoolean("skipUi",false)) i.putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true);
+        if(extra.has("days")){
+          org.json.JSONArray arr=extra.optJSONArray("days");
+          if(arr!=null){ java.util.ArrayList<Integer> d=new java.util.ArrayList<>(); for(int k=0;k<arr.length();k++) d.add(arr.getInt(k)); if(!d.isEmpty()) i.putExtra(android.provider.AlarmClock.EXTRA_DAYS, d); }
+        }
+      }
+      if(hasClock()) i.setPackage(CLOCK_PKG);
+      return i;
+    }
+    /** v54: 「7시에 깨워」→ SET_ALARM. 뉴니버스 시계가 있으면 그 앱, 없으면 기본 시계. ok / ok-fallback / none */
+    @JavascriptInterface public String setAlarm(String json){
+      try{
+        org.json.JSONObject o=new org.json.JSONObject(json==null?"{}":json);
+        boolean ours=hasClock();
+        startActivity(clockIntent(android.provider.AlarmClock.ACTION_SET_ALARM,o));
+        return ours?"ok":"ok-fallback";
+      }catch(Exception e){ return "none"; }
+    }
+    @JavascriptInterface public String setTimer(String json){
+      try{
+        org.json.JSONObject o=new org.json.JSONObject(json==null?"{}":json);
+        boolean ours=hasClock();
+        startActivity(clockIntent(android.provider.AlarmClock.ACTION_SET_TIMER,o));
+        return ours?"ok":"ok-fallback";
+      }catch(Exception e){ return "none"; }
+    }
+    @JavascriptInterface public String showAlarms(){
+      try{
+        boolean ours=hasClock();
+        startActivity(clockIntent(android.provider.AlarmClock.ACTION_SHOW_ALARMS,null));
+        return ours?"ok":"ok-fallback";
+      }catch(Exception e){ return "none"; }
     }
     @JavascriptInterface public void appInfo(String pkg){ try{ Intent i=new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+pkg)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i);}catch(Exception e){} }
     @JavascriptInterface public boolean torch(boolean on){
@@ -588,7 +633,7 @@ public class MainActivity extends Activity {
     /** v46: 폰 정보에 보여 줄 설치된 뉴니버스 앱들의 실제 버전 {"pkg":{"vn":"...","vc":N}} — 설치 안 된 앱은 빠짐 (queries 에 적힌 패키지만 볼 수 있음) */
     @JavascriptInterface public String appVer(){ return Ver.pkgVerJson(MainActivity.this); }
     @JavascriptInterface public String appVers(){ JSONObject o=new JSONObject();
-      String[] ps={getPackageName(),"kr.newniverse.sms","kr.newniverse.phone","kr.newniverse.settings","kr.newniverse.calc","kr.newniverse.memo"};
+      String[] ps={getPackageName(),"kr.newniverse.sms","kr.newniverse.phone","kr.newniverse.settings","kr.newniverse.calc","kr.newniverse.memo","kr.newniverse.clock"};
       for(String p:ps){ try{ android.content.pm.PackageInfo pi=getPackageManager().getPackageInfo(p,0); String vn=pi.versionName==null?"":pi.versionName.replaceAll("[^A-Za-z0-9._\\-]","");
           long vc=Build.VERSION.SDK_INT>=28?pi.getLongVersionCode():pi.versionCode; JSONObject e=new JSONObject(); e.put("vn",vn); e.put("vc",vc); o.put(p,e); }catch(Exception e){} }
       return o.toString(); }
