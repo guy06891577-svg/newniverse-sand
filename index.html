@@ -109,6 +109,9 @@
   #settings .sw{width:54px;height:32px;border-radius:16px;background:rgba(255,255,255,.22);position:relative;flex:0 0 54px;border:none;transition:background .2s}
   #settings .sw::after{content:'';position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
   #settings .sw.on{background:linear-gradient(135deg,#8f7bff,#4fc3f7)}#settings .sw.on::after{left:26px}
+  #settings .verline{margin:16px 8px 8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+  #phone[data-ui=bojagi] #settings .verline{color:rgba(46,34,24,.65);background:rgba(255,252,244,.7);border-color:rgba(184,67,58,.28)}
+
   #settings .pt{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:rgba(255,200,120,.2);color:#ffd59a;margin-left:6px;vertical-align:2px}
   #settings .sl{padding:12px 14px}#settings .sl label{display:flex;justify-content:space-between;font-size:calc(16px*var(--fs));font-weight:600;margin-bottom:8px}
   #settings .sl input{width:100%;accent-color:#b9a8ff;height:30px}
@@ -3008,11 +3011,22 @@ setQP(0);setDR(0);
 window.__nv.panel=()=>({qp:qpP,dr:drP});window.__nv.S=S;window.__nv.layout=layout;window.__nv.buildDrawer=buildDrawer;
 // ---------- 설정 화면 (삼성 설정 구성을 참고한 뉴니버스 설정) ----------
 // v46: 고정 문구('v37') 대신 폰에 실제로 설치된 앱의 버전(versionName·versionCode)을 읽어 보여줌 (런처 + 설치된 문자·전화·설정·계산기)
-const NVPKG={launcher:'kr.newniverse.launcher',sms:'kr.newniverse.sms',phone:'kr.newniverse.phone',settings:'kr.newniverse.settings',calc:'kr.newniverse.calc'};
-let NVV={};try{if(window.NVNative&&NVNative.appVers)NVV=JSON.parse(NVNative.appVers())||{}}catch(_){NVV={}}
+const NVPKG={launcher:'kr.newniverse.launcher',sms:'kr.newniverse.sms',phone:'kr.newniverse.phone',settings:'kr.newniverse.settings',calc:'kr.newniverse.calc',memo:'kr.newniverse.memo'};
+let NVV={};function loadVers(){try{if(window.NVNative&&NVNative.appVers)NVV=JSON.parse(NVNative.appVers())||NVV||{}}catch(_){}}
+loadVers();
 function verName(vn){return vn?'v'+String(vn).replace(/^0\./,'').replace(/-(basic|plus|test)$/,''):''}
 function verFlavor(vn){return /-plus$/.test(vn||'')?'추가판':/-basic$/.test(vn||'')?'기본판':/-test$/.test(vn||'')?'시험판':''}
 function verLine(pkg){const e=NVV[pkg];if(!e||!e.vn)return '';const fl=verFlavor(e.vn);return verName(e.vn)+(fl?' · '+fl:'')+(e.vc?' · 빌드 '+e.vc:'')}
+function verFoot(pkg){
+  try{if((!pkg||pkg===NVPKG.launcher)&&window.NVNative&&NVNative.appVer){const o=JSON.parse(NVNative.appVer()||'{}');if(o&&o.label)return o.label}}catch(_){}
+  loadVers();
+  const e=(NVV&&NVV[pkg||NVPKG.launcher])||{};
+  let vn=e.vn||''; if(!vn){try{vn=JSON.parse(NVNative.info()).app||''}catch(_){}}
+  const name=vn?('v'+String(vn).replace(/^0\./,'').replace(/-(basic|plus|test)/g,'')):'';
+  if(!name) return NATIVE?'버전 확인 안 됨':'웹 시제품';
+  const ed=/-plus$/.test(vn)?'추가판':/-basic$/.test(vn)?'기본판':'';
+  return '버전 '+name+(e.vc!=null&&e.vc!==''?' ('+e.vc+')':'')+(ed?' · '+ed:'');
+}
 const VER=(()=>{let vn=(NVV[NVPKG.launcher]||{}).vn||'';if(!vn){try{vn=JSON.parse(NVNative.info()).app||''}catch(_){}}return vn?verName(vn):(NATIVE?'버전 확인 안 됨':'웹 시제품')})();
 Object.assign(GLY,{
  wifi:'M2.5 9a14 14 0 0 1 19 0 M5.5 12.3a9.5 9.5 0 0 1 13 0 M8.6 15.5a5 5 0 0 1 6.8 0 M12 19h.01',
@@ -3123,7 +3137,7 @@ function buildPage(id){
         add(sCard(infoRow('위치 허락',pm==='fine'?'정확한 위치 허락됨':pm==='coarse'?'대략적인 위치만 허락됨 (정류장이 잘 안 맞을 수 있어요)':'허락 안 됨 · 설정 › 위치에서 기능을 켜면 물어봐요',()=>{try{window.__nv.settings.push('loc')}catch(_){}}),rs,
           infoRow('버스',busStatus()),infoRow('날씨·미세먼지',airStatus())));
         busRelay('/v1').then(j=>{try{rs.querySelector('small').textContent=j&&j.ok?'연결됨':'연결 안 됨 · 인터넷(와이파이·데이터)을 확인해 주세요'}catch(_){}})}}
-     add(sCard(infoRow('기기 이름','장지환의 뉴니버스폰'),infoRow('모델',NATIVE?'뉴니버스 런처 앱':'뉴니버스 시제품 (웹)'),infoRow('뉴니버스 버전',(NATIVE&&verLine(NVPKG.launcher))||VER),...(NATIVE?[['sms','문자'],['phone','전화'],['settings','설정'],['calc','계산기']].map(([k,n])=>{const l=verLine(NVPKG[k]);return l?infoRow('뉴니버스 '+n+' 앱 버전',l):null}).filter(Boolean):[]),infoRow('화면',`${Math.round(W)}×${Math.round(H)} · 픽셀 ${DPR}배`),infoRow('만든 곳','Crazing Factory')));
+     add(sCard(infoRow('기기 이름','장지환의 뉴니버스폰'),infoRow('모델',NATIVE?'뉴니버스 런처 앱':'뉴니버스 시제품 (웹)'),infoRow('뉴니버스 버전',(NATIVE&&verLine(NVPKG.launcher))||VER),...(NATIVE?[['sms','문자'],['phone','전화'],['settings','설정'],['calc','계산기'],['memo','빠른 메모']].map(([k,n])=>{const l=verLine(NVPKG[k]);return l?infoRow('뉴니버스 '+n+' 앱 버전',l):null}).filter(Boolean):[]),infoRow('화면',`${Math.round(W)}×${Math.round(H)} · 픽셀 ${DPR}배`),infoRow('만든 곳','Crazing Factory')));
      add(sCard(mk('div','ctl'))).firstChild.append(mvRow('stats'));break;
    case 'upd':add(sCard(mk('div','big',VER),mk('div','note','최신 버전이에요. 새 버전이 올라오면 이 화면에서 알려드려요.')));const br=mk('div','btnrow','<button>업데이트 확인</button>');br.firstChild.onclick=()=>toast(`최신 버전 ${VER} 이에요`);add(br);break;
    case 'tips':add(sCard(infoRow('옆으로 밀기','앱이 모래처럼 흩어지고 다음 화면이 모래로 다시 만들어져요'),infoRow('아래로 당기기','와이파이·밝기 같은 빠른 설정'),infoRow('위로 밀기','모든 앱과 앱 찾기'),infoRow('뒤로 · 홈 · 최근 앱','맨 아래 단추. 뒤로는 한 단계씩 돌아가요'),infoRow('폴더','누르면 카드처럼 펼쳐지고 좌우로 넘겨요')));break;
@@ -3148,10 +3162,11 @@ function buildMain(){
    const i5={n:'잠금화면 미리보기',sub:'잠금화면 › 잠금화면 미리보기',key:'§lock',c1:'#5a7cff',c2:'#2c45c0'};const r5=mk('div','it',`<img alt="" src="${setImg(i5)}"><div><b>${i5.n}</b><small>${i5.sub}</small></div>`);r5.dataset.k='잠금화면 미리보기 시계 스타일 잠금 해제';r5.dataset.id='lock';r5.dataset.so=1;r5.onclick=()=>settingsPush('lock');c.appendChild(r5);
    c.style.display='none';sc.appendChild(c)}
   sc.appendChild(mk('div','empty nv-empty',ico('search')+'<b>찾는 설정이 없어요</b><small>다른 낱말로 찾아보세요 · 예: 밝기, 글자</small>'));sc.lastChild.style.display='none';
+  const vl=mk('div','verline');vl.id='verline';vl.textContent=verFoot(NVPKG.launcher);sc.appendChild(vl);
   const sb=mk('div','search','<span>'+ico('search')+'</span><input type="search" placeholder="설정 검색 (예: 밝기, 글자)" aria-label="설정 검색">');pg.appendChild(sb);
   const q=sb.querySelector('input');q.oninput=()=>{const v=q.value.trim().toLowerCase();let any=false;
     sc.querySelectorAll('.card[data-g]').forEach(c=>{let n=0;c.querySelectorAll('.it').forEach(r=>{const ok=r.dataset.so?(!!v&&r.dataset.k.includes(v)):(!v||r.dataset.k.includes(v));r.style.display=ok?'':'none';if(ok)n++});c.style.display=n?'':'none';any=any||n>0});
-    prof.style.display=v?'none':'';sc.querySelector('.empty').style.display=any?'none':''};
+    prof.style.display=v?'none':'';vl.style.display=v?'none':'';sc.querySelector('.empty').style.display=any?'none':''};
   return pg;
 }
 

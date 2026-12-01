@@ -42,7 +42,8 @@ window.__state=s=>{state=s;window.NV_call&&NV_call(s)};
 window.NVPhone={
  version:()=> '6-test', vibrate:()=>{}, clearMissed:()=>{}, takeView:()=>{const v=cfg.view||'';cfg.view='';return v}, takeDial:()=>'', requestPerms:()=>L('requestPerms'), requestRole:()=>L('requestRole'),
  openAppSettings:()=>L('openAppSettings'), openDefaultApps:()=>L('openDefaultApps'), openFsiSettings:()=>L('openFsiSettings'), close:()=>L('close'), openCall:()=>{},
- status:()=>JSON.stringify({def,canRole:true,fsi:true,ver:'6-test',sdk:34,inCall:false,perms}),
+ status:()=>JSON.stringify({def,canRole:true,fsi:true,ver:'10-test',sdk:34,inCall:false,perms}),
+ appVer:()=>JSON.stringify({vn:'10-test',vc:10,label:'버전 v10 (10)'}),
  getContacts:()=>JSON.stringify([{name:'김민수',num:'010-2345-6789'},{name:'박지은',num:'010-7777-6666'},{name:'엄마',num:'010-9999-0000'},{name:'아빠',num:'010-8888-0000'},{name:'동생',num:'010-6666-0000'}]),
  getCalls:()=>JSON.stringify(calls),
  call:n=>{L('call',n);return 'ok'}, sms:n=>L('sms',n), deleteCalls:()=>0,
@@ -399,6 +400,13 @@ async def main():
                 ok(f'v6_views_no_overflow_{w}', not bad, bad)
                 if w == 320: await shot(pg, '27_memos_320')
                 await pg.context.close()
+
+            # 설정 화면 아래 버전 줄 (PackageManager 다리)
+            pg = await page({})
+            await pg.evaluate("__nvp.show('settings')"); await pg.wait_for_timeout(150)
+            vt = await pg.inner_text('#verline')
+            ok('settings_version_line', vt.strip()=='버전 v10 (10)' and await pg.is_visible('#verline'), vt)
+            await pg.context.close()
 
             ok('no_js_errors', not any(allerrs), [e for e in allerrs if e][:3])
             html = open(os.path.join(ROOT, 'www', 'index.html'), encoding='utf-8').read()

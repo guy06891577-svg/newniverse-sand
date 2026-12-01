@@ -167,7 +167,7 @@ async def main():
             ok('roleWarn says LMS is received', '장문' in sh and '내려받아' in sh)
             await ev("closeSheet();show('set');renderSettings()"); await pg.wait_for_timeout(250)
             st = await ev("document.querySelector('#setList').innerText")
-            ok('settings footer v10, no old versions', 'v10 시험판' in st and 'v9 시험판' not in st and 'v8 시험판' not in st and 'v1 ' not in st)
+            ok('settings has version slot, no stale 시험판', '시험판' not in st and (await pg.locator('#verline').count())==1)
             ok('settings footer no longer says cannot receive', '새로 받거나 보내지는 못해요' not in st)
             ok('settings says long text goes as one LMS', '장문(LMS) 한 통으로 보내요' in st and '나눠 보내요' not in st)
             await ctx.close()

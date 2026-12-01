@@ -83,6 +83,8 @@ p.sb{font-size:14.5px;color:var(--sub);text-align:center;line-height:1.5;max-wid
 .head .htitle{flex:1;min-width:0;padding-top:6px}
 .head .htitle h1{flex:none}
 .sver{font-size:12.5px;font-weight:600;color:var(--dim);letter-spacing:-.2px;margin-top:2px;margin-bottom:4px;line-height:1.35}
+.verline{margin:16px 14px 20px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+
 .sbox{margin:6px 14px 10px;border-radius:18px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;height:46px}
 .sbox>span{flex:none;display:flex;color:var(--sub)}.sbox>span .i{width:18px;height:18px}
 .sbox input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:15.5px}
@@ -201,8 +203,8 @@ mark{background:rgba(111,211,255,.25);color:#fff;border-radius:4px;padding:0 1px
  </section>
 
  <section id="set" class="view" hidden>
-  <div class="head set-head"><button class="icb" id="sBack" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><div class="htitle"><h1>설정</h1><div class="sver" id="sVer"></div></div></div>
-  <div class="scroll"><div class="body" id="sBody"></div></div>
+  <div class="head"><button class="icb" id="sBack" aria-label="뒤로"><svg class="i"><use href="#i-back"/></svg></button><h1>설정</h1></div>
+  <div class="scroll"><div class="body" id="sBody"></div><div class="verline sver" id="sVer"></div></div>
  </section>
  <div id="toast"></div>
 </div>
@@ -557,7 +559,8 @@ $('nPlay').onclick=function(){
 function row(title,sub,right){ var r=el('div','srow'); r.innerHTML='<div class="l"><b>'+esc(title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</div>'; if(right) r.appendChild(right); return r; }
 function toggle(key,val){ var s=el('button','sw'+(val?' on':'')); s.setAttribute('role','switch'); s.setAttribute('aria-checked',val?'true':'false'); s.onclick=function(){ val=!val; call('setSetting',key,String(val)); s.className='sw'+(val?' on':''); s.setAttribute('aria-checked',val?'true':'false'); }; return s; }
 function loadSettings(){
-  var ver=$('sVer'); if(ver) ver.textContent='뉴니버스 빠른 메모 · 버전 '+(call('version')||'');
+  function verLine(){ try{ var o=J(call('appVer')); if(o&&o.label) return o.label; }catch(e){} return ''; }
+  var ver=$('sVer'); if(ver) ver.textContent=verLine();
   var r=J(call('settings')), host=$('sBody'); host.innerHTML='';
   if(r.locked){ lockedView(host); return; }
   var st=J(call('status'));

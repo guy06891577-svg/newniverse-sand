@@ -40,6 +40,8 @@ class Bridge {
     }catch(Exception e){}
     return o.toString();
   }
+  @JavascriptInterface public String version(){ return Nv.pkgVersionName(a); }
+  @JavascriptInterface public String appVer(){ return Nv.pkgVerJson(a); }
   // v2 달력: 문자 속 일정 자동으로 달력에(「뉴니버스」 전용 달력)
   @JavascriptInterface public String calStatus(){ JSONObject o=new JSONObject(); try{ o.put("on",AutoCal.on(a)); o.put("perm",AutoCal.perm(a)); o.put("asked",AutoCal.asked(a)); }catch(Exception e){} return o.toString(); }
   @JavascriptInterface public void calSet(boolean on){ a.runOnUiThread(()->{ if(!on){ AutoCal.setOn(a,false); ((MainActivity)a).js("window.NV_cal&&NV_cal()"); return; }

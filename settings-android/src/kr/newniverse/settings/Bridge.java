@@ -68,7 +68,8 @@ class Bridge {
   }
   void close(){ try{ if(cam!=null&&tcb!=null) cam.unregisterTorchCallback(tcb); }catch(Throwable e){} }
 
-  @JavascriptInterface public String version(){ return Nv.VER; }
+  @JavascriptInterface public String version(){ return Nv.pkgVersionName(a); }
+  @JavascriptInterface public String appVer(){ return Nv.pkgVerJson(a); }
 
   @JavascriptInterface public void vibrate(int ms){
     try{ Vibrator v=a.getSystemService(Vibrator.class); if(v!=null) v.vibrate(VibrationEffect.createOneShot(Math.max(5,Math.min(ms,60)),VibrationEffect.DEFAULT_AMPLITUDE)); }catch(Throwable e){}

@@ -119,6 +119,8 @@ em{font-style:normal;color:var(--a1);font-weight:700}
 .crow .no{font-size:12.5px;color:var(--sub);margin-top:2px}
 /* 설정 */
 #setList{padding:4px 14px calc(var(--sab) + 30px)}
+.verline{margin:16px 2px 8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+
 .set{border-radius:var(--r);padding:6px 14px;margin-bottom:12px}
 .set h3{font-size:13px;font-weight:700;color:var(--sub);padding:10px 2px 4px}
 .srow2{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14.5px}
@@ -237,6 +239,8 @@ em{font-style:normal;color:var(--a1);font-weight:700}
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NV=window.NVSms||null;
+function verLine(){try{if(NV&&NV.appVer){const o=JSON.parse(NV.appVer()||'{}');if(o&&o.label)return o.label}}catch(e){}return '';}
+
 let ST={perms:{}};let CAL={on:false,perm:false,asked:true};
 function calStatus(){if(NV&&NV.calStatus)CAL=J(NV.calStatus(),CAL)||CAL}
 /* ---------- 선 아이콘 ---------- */
@@ -619,8 +623,9 @@ function renderSettings(){status();calStatus();const p=ST.perms||{};const yes=b=
  </div>
  <div class="set glass" id="moBox"><h3>MMS 보내기 기록 (시험)</h3>${moRows(dv.d)}</div>
  <div class="set glass"><h3>알아 두기</h3>
-  <div class="steps">문자 내용은 폰 밖으로 나가지 않아요 (인터넷 권한 없음).<br>사진·장문(LMS/MMS)은 기본 문자 앱일 때 받아서 저장해요. 긴 글(한 통 70자를 넘는 한글 등)은 장문(LMS) 한 통으로 보내요. 사진 보내기는 아직 안 돼요.<br>입금 요약·출금 예정은 이 폰 안의 문자만 읽어요(빠른 확인용).<br>뉴니버스 문자 v11 시험판 · ${esc(ST.ver||'')} · 안드로이드 ${ST.sdk||'?'}</div>
- </div>`;bindB($('#setList'))}
+  <div class="steps">문자 내용은 폰 밖으로 나가지 않아요 (인터넷 권한 없음).<br>사진·장문(LMS/MMS)은 기본 문자 앱일 때 받아서 저장해요. 긴 글(한 통 70자를 넘는 한글 등)은 장문(LMS) 한 통으로 보내요. 사진 보내기는 아직 안 돼요.<br>입금 요약·출금 예정은 이 폰 안의 문자만 읽어요(빠른 확인용).</div>
+ </div>
+ <div class="verline" id="verline">${esc(verLine())}</div>`;bindB($('#setList'))}
 $('#sBack').onclick=()=>{buzz();goList()};
 
 /* ---------- 시트 · 알림 띠 ---------- */

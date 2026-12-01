@@ -213,6 +213,8 @@ h1{padding-top:12px}
 .srow2:last-child{border-bottom:none}
 .srow2 .grow{flex:1}
 .srow2 small{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.45}
+.verline{margin:16px 2px 8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+
 .ok{color:var(--a1);font-weight:700;font-size:13px}
 .no{color:#ff8da0;font-weight:700;font-size:13px}
 .sbtn{padding:8px 13px;border-radius:13px;font-size:13px;font-weight:700;border:1px solid var(--line)}
@@ -551,6 +553,8 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NV=window.NVPhone;
+function verLine(){try{if(NV&&NV.appVer){const o=JSON.parse(NV.appVer()||'{}');if(o&&o.label)return o.label}}catch(e){}return '';}
+
 const MODE=/mode=call/.test(location.search)?'call':'main';
 const J=(f,d)=>{try{const v=f();return v==null?d:JSON.parse(v)}catch(e){return d}};
 /* ---------- line icons ---------- */
@@ -911,8 +915,9 @@ function renderSettings(){const P0=ST.perms||{};const yes=b=>b?'<span class="ok"
   <div class="srow2"><div class="grow">기본 앱 설정 바로 열기</div><button class="sbtn" data-b="defapps">열기</button></div>
  </div>
  <div class="set glass"><h3>알아 두기</h3>
-  <div class="steps">112·119 같은 긴급 전화는 안전을 위해 항상 폰 기본 전화 앱이 연결해요.<br>통화 녹음은 넣지 않았어요 (안드로이드가 일반 앱의 통화 녹음을 막아요).<br>뉴니버스 전화 v9 시험판 · ${esc(ST.ver||'')} · 안드로이드 ${ST.sdk||'?'}</div>
- </div>`}
+  <div class="steps">112·119 같은 긴급 전화는 안전을 위해 항상 폰 기본 전화 앱이 연결해요.<br>통화 녹음은 넣지 않았어요 (안드로이드가 일반 앱의 통화 녹음을 막아요).</div>
+ </div>
+ <div class="verline" id="verline">${esc(verLine())}</div>`}
 
 /* ---------- 화면 전환 ---------- */
 let cur='recent';

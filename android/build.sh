@@ -10,7 +10,7 @@ set -e
 cd "$(dirname "$0")"
 FLAVOR=${1:-basic}
 STORE=${2:-}
-VC=56; VN=52-test-$FLAVOR
+VC=57; VN=53-test-$FLAVOR
 export JAVA_HOME=${JAVA_HOME:-$HOME/jdk}; export PATH=$JAVA_HOME/bin:$PATH
 SDK=${ANDROID_HOME:-$HOME/android-sdk}; BT=$SDK/build-tools/34.0.0; JAR=$SDK/platforms/android-34/android.jar
 KEYDIR=${NV_KEYDIR:-$HOME/.nv-release}

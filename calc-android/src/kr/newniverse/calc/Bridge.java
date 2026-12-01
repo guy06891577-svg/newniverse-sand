@@ -23,7 +23,8 @@ class Bridge {
   ));
   Bridge(Activity a){ this.a=a; }
 
-  @JavascriptInterface public String version(){ return Nv.VER; }
+  @JavascriptInterface public String version(){ return Nv.pkgVersionName(a); }
+  @JavascriptInterface public String appVer(){ return Nv.pkgVerJson(a); }
 
   @JavascriptInterface public void copy(String text){
     a.runOnUiThread(()->{

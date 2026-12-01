@@ -324,7 +324,7 @@ public class RereadRoboTest {
     d = SmsDiag.json(app);
     assertTrue("cal_at 갱신", d.getLong("calAt") >= t0);
     assertTrue(d.getBoolean("calCurrent"));
-    assertEquals(Nv.VER, d.getString("calVer")); assertEquals("11-test", Nv.VER);
+    assertEquals(Nv.VER, d.getString("calVer")); assertEquals("14-test", Nv.VER);
     assertTrue(d.getLong("rrAt") >= t0);
     assertEquals("MMS", d.getString("rrType"));
     assertEquals(LMS.length(), d.getInt("rrLen"));
@@ -395,7 +395,8 @@ public class RereadRoboTest {
     shadowOf(app).denyPermissions(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR);
     addMms(7, NOW, "", "01055556666", LMS);
     JSONObject r = reread();
-    assertEquals("skip", r.getString("steps"));
+    // v13부터 권한 없으면 자동으로 넣지 않고 물어봄(ask/noperm). 조용히 넘어가지 않음.
+    assertEquals("ask", r.getString("steps"));
     assertEquals("noperm", SmsDiag.json(app).getString("rrReason"));
   }
 

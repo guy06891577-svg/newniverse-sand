@@ -21,7 +21,8 @@ const perms=Object.assign({read:true,send:true,recv:true,contacts:true,notif:tru
 const now=Date.now();
 const threads=cfg.threads||[];
 window.NVSms={
-  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'13-test',now}),
+  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'14-test',now}),
+  appVer:()=>JSON.stringify({vn:'14-test',vc:14,label:'버전 v14 (14)'}),
   calStatus:()=>JSON.stringify(Object.assign({on:true,perm:true,asked:true},cfg.cal||{})),
   diag:()=>JSON.stringify(cfg.diag||{at:0,insert:'',inbox:0,def:!!cfg.def,perms,feedAt:0,feedSeen:false,ver:'13-test'}),
   requestPerms:()=>__LOG.push('requestPerms'),requestRole:()=>__LOG.push('requestRole'),
@@ -126,6 +127,9 @@ async def main():
             await ev("window.act && act('settab')"); await pg.wait_for_timeout(300)
             stxt=await ev("document.querySelector('#setList')&&document.querySelector('#setList').innerText")
             ok('settings has auto-insert label', stxt is not None and '확실한 예약 문자는 자동으로 달력에 넣기' in stxt)
+            vt=await ev("document.querySelector('#verline')&&document.querySelector('#verline').innerText")
+            ok('settings version line at bottom', (vt or '').strip()=='버전 v14 (14)')
+            ok('settings no stale 시험판 footer', stxt is not None and '시험판' not in stxt)
             await ctx.close()
 
             # money regression: 오늘 입금 card still on list

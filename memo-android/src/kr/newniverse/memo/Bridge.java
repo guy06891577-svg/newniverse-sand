@@ -34,7 +34,8 @@ class Bridge {
   boolean open(){ return MainActivity.gate.unlocked(a); }
   static long id(String s){ try{ return Long.parseLong(s); }catch(Exception e){ return 0; } }
 
-  @JavascriptInterface public String version(){ return Nv.VER; }
+  @JavascriptInterface public String version(){ return Nv.pkgVersionName(a); }
+  @JavascriptInterface public String appVer(){ return Nv.pkgVerJson(a); }
   @JavascriptInterface public void ready(){ a.main.post(a::onPageReady); }
   @JavascriptInterface public String snapshot(){ return a.snapshot(); }
 

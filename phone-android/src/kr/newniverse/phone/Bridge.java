@@ -41,6 +41,8 @@ class Bridge {
     }catch(Exception e){}
     return o.toString();
   }
+  @JavascriptInterface public String version(){ return Nv.pkgVersionName(a); }
+  @JavascriptInterface public String appVer(){ return Nv.pkgVerJson(a); }
 
   @JavascriptInterface public void requestPerms(){ a.runOnUiThread(()->{ String[] m=missing(a); if(m.length>0) a.requestPermissions(m,MainActivity.RQ_PERM); else MainActivity.jsResume(a); }); }
   @JavascriptInterface public void requestRole(){ a.runOnUiThread(()->{ Intent i=Nv.roleIntent(a); if(i==null){ openDefaultApps(); return; } try{ a.startActivityForResult(i,MainActivity.RQ_ROLE); }catch(Exception e){ openDefaultApps(); } }); }

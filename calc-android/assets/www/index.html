@@ -106,6 +106,13 @@ body.sci #keys{padding-top:2px}
 #v-unit{padding-top:calc(var(--sat) + 6px)}
 #uHead{display:flex;align-items:center;padding:4px 8px 2px;gap:4px;flex:none}
 #uHead h1{flex:1;font-size:22px;font-weight:800;letter-spacing:-.4px}
+#v-set{padding-top:calc(var(--sat) + 6px);display:flex;flex-direction:column}
+#sHead{display:flex;align-items:center;padding:4px 8px 2px;gap:4px;flex:none}
+#sHead h1{flex:1;font-size:22px;font-weight:800;letter-spacing:-.4px}
+#sBody{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 14px calc(var(--sab) + 16px)}
+.verline{margin-top:auto;margin-bottom:8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+#sNote{margin:8px 0 0;padding:14px 16px;border-radius:20px;font-size:15px;line-height:1.5;color:var(--sub)}
+#sNote b{display:block;color:var(--fg);font-size:16px;font-weight:800;margin-bottom:4px}
 #uCats{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,minmax(44px,auto));gap:6px;padding:6px 14px 6px;flex:none;overflow:visible}
 #uCats button{min-height:44px;height:100%;padding:4px 2px;border-radius:14px;font-size:14px;font-weight:700;color:var(--sub);background:rgba(255,255,255,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;white-space:normal;word-break:keep-all}
 #uCats button.long{font-size:13px;letter-spacing:-.3px}
@@ -198,6 +205,7 @@ body.sci #keys{padding-top:2px}
       <button type="button" class="icb" id="btnHist" aria-label="계산 기록"></button>
       <button type="button" class="icb" id="btnUnit" aria-label="단위 계산기"></button>
       <button type="button" class="icb" id="btnSci" aria-label="공학용"></button>
+      <button type="button" class="icb" id="btnSet" aria-label="설정"></button>
     </div>
   </header>
 
@@ -252,6 +260,17 @@ body.sci #keys{padding-top:2px}
     </div>
   </section>
 
+  <section id="v-set" class="view" hidden>
+    <div id="sHead">
+      <button type="button" class="icb" id="sBack" aria-label="뒤로"></button>
+      <h1>설정</h1>
+    </div>
+    <div id="sBody">
+      <div id="sNote" class="glass"><b>뉴니버스 계산기</b>이 앱의 버전은 아래 줄에서 확인할 수 있어요.</div>
+      <div class="verline" id="verline"></div>
+    </div>
+  </section>
+
   <nav id="tabs" class="glass">
     <button type="button" data-v="calc" class="on"><span data-i="calc"></span>계산</button>
     <button type="button" data-v="fx"><span data-i="fx"></span>환율</button>
@@ -287,7 +306,8 @@ const P={
   larr:'<path d="M15 6L9 12l6 6"/>',
   hist:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.5"/><path d="M8 4.5h8"/>',
   unit:'<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v4M11 8v5.5M15 8v4M19 8v5.5"/>',
-  sci:'<path d="M4 14h2.8l2.6 7 4.2-16H20"/>'
+  sci:'<path d="M4 14h2.8l2.6 7 4.2-16H20"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
 };
 const ic=(n,sw=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
 function icons(root){(root||document).querySelectorAll('[data-i]').forEach(e=>{if(!e.querySelector('svg'))e.insertAdjacentHTML('afterbegin',ic(e.dataset.i))})}
@@ -298,7 +318,9 @@ $('#fxRef').insertAdjacentHTML('afterbegin',ic('ref',2));
 $('#btnHist').innerHTML=ic('hist',1.9);
 $('#btnUnit').innerHTML=ic('unit',1.9);
 $('#btnSci').innerHTML=ic('sci',1.9);
+$('#btnSet').innerHTML=ic('gear',1.9);
 $('#uBack').innerHTML=ic('larr',2);
+$('#sBack').innerHTML=ic('larr',2);
 const buzz=()=>{try{NV&&NV.vibrate(12)}catch(e){}};
 const J=(s,d)=>{try{return JSON.parse(s)}catch(e){return d}};
 let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2000)}
@@ -1410,22 +1432,28 @@ $('#uKeys').onclick=e=>{
 };
 $('#btnUnit').onclick=()=>{buzz(); show('unit');};
 $('#uBack').onclick=()=>{buzz(); show('calc');};
+function verLine(){try{if(NV&&NV.appVer){const o=JSON.parse(NV.appVer()||'{}');if(o&&o.label)return o.label}}catch(e){}return '';}
+function renderSet(){const el=$('#verline'); if(el) el.textContent=verLine();}
+$('#btnSet').onclick=()=>{buzz(); show('set');};
+$('#sBack').onclick=()=>{buzz(); show('calc');};
 
 /* ---------- 탭 · 뒤로 ---------- */
 let tab='calc';
 function show(v){
   tab=v; $('#toast').classList.remove('on');
-  ['calc','fx','unit'].forEach(k=>{ const el=$('#v-'+k); if(el) el.hidden=k!==v; });
+  ['calc','fx','unit','set'].forEach(k=>{ const el=$('#v-'+k); if(el) el.hidden=k!==v; });
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('#tabs').style.display=v==='unit'?'none':'';
-  $('.head').style.visibility=v==='unit'?'hidden':'visible';
-  try{ if(v!=='unit') localStorage.setItem('nvc_tab',v);}catch(e){}
+  const sub=v==='unit'||v==='set';
+  $('#tabs').style.display=sub?'none':'';
+  $('.head').style.visibility=sub?'hidden':'visible';
+  try{ if(!sub) localStorage.setItem('nvc_tab',v);}catch(e){}
   if(v==='fx' && (!fxInfo||!fxInfo.krwPer)) loadRates();
   if(v==='unit') renderUnit();
+  if(v==='set') renderSet();
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button[data-v]'); if(b){buzz(); show(b.dataset.v)}};
 function closeSheet(){ if($('#sheet').hidden) return false; $('#sheet').hidden=true; sheetMode='fx'; $('#fxQ').placeholder='이름이나 코드로 찾기'; $('#shTitle').textContent='통화 고르기'; return true; }
-window.NV_back=()=>{ if(closeSheet()) return true; if(closeHist()) return true; if(tab==='unit'){ show('calc'); return true; } return false; };
+window.NV_back=()=>{ if(closeSheet()) return true; if(closeHist()) return true; if(tab==='unit'||tab==='set'){ show('calc'); return true; } return false; };
 window.NV_resume=()=>{};
 $('#shBd').onclick=()=>closeSheet();
 
