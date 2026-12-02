@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
 <title>뉴니버스 달력</title>
 <style>
-:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f3f1ff;--sub:rgba(226,222,255,.7);--dim:rgba(226,222,255,.45);
- --glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.14);--red:#ff5c7a;--sky:#6fd3ff;
- --toph:56px;--wkh:26px;--rowh:clamp(58px,7.6vh,68px);--fab:84px;--fabgap:14px;
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f5f3ff;--sub:#d4d0f0;--dim:#c4c0e0;--lu:#dce1f8;
+ --glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--red:#ff7a90;--sky:#7adbff;
+ --toph:56px;--wkh:30px;--rowh:clamp(72px,9.2vh,84px);--fab:84px;--fabgap:14px;
  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -29,44 +29,49 @@ svg{display:block}
 #sp{flex:1}
 #btnToday{height:36px;padding:0 14px;border-radius:18px;font-size:15px;font-weight:800;color:var(--fg);margin-right:2px;flex:none}
 #btnToday.on{color:#0a0820;background:var(--acc);border-color:transparent}
-#wk{position:relative;z-index:2;flex:none;display:grid;grid-template-columns:repeat(7,1fr);height:var(--wkh);align-items:center;padding:0 6px;font-size:13px;font-weight:800;color:var(--sub);text-align:center}
+#wk{position:relative;z-index:2;flex:none;display:grid;grid-template-columns:repeat(7,1fr);height:var(--wkh);align-items:center;padding:0 6px;font-size:14px;font-weight:800;color:var(--sub);text-align:center}
 #wk .sun{color:var(--red)}#wk .sat{color:var(--sky)}
 #gridwrap{position:relative;z-index:2;flex:none;padding:0 6px;touch-action:pan-y}
 #grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:var(--rowh);row-gap:2px}
 #grid.anim-l{animation:inl .22s ease-out}#grid.anim-r{animation:inr .22s ease-out}
 @keyframes inl{from{opacity:.2;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes inr{from{opacity:.2;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:2px;border-radius:14px;min-width:0;overflow:hidden;color:var(--fg)}
-.c .n{width:25px;height:25px;line-height:25px;border-radius:50%;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
-.c .lu{height:12px;line-height:12px;font-size:10px;font-weight:600;color:var(--dim);letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.c .lu.l1{color:var(--sub);font-weight:800}
-.c .hn{height:12px;line-height:12px;font-size:9.5px;font-weight:700;color:var(--red);letter-spacing:-.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;padding:0 1px}
-.c .hn.sm{font-size:8.5px;letter-spacing:-.6px}
-.c .dots{height:5px;display:flex;gap:3px;justify-content:center;margin-top:3px;flex:none}
-.c .dots i{width:5px;height:5px;border-radius:50%;background:var(--a2)}
-.c .dots i.nv{background:var(--a1)}
+.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:3px 1px 3px;border-radius:14px;min-width:0;overflow:hidden;color:var(--fg)}
+.c .n{width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;flex:none;letter-spacing:-.4px}
+.c .lu{height:16px;line-height:16px;font-size:13px;font-weight:700;color:var(--lu);letter-spacing:-.15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c .lu.l1{color:#eef1ff;font-weight:800}
+.c .hn{height:15px;line-height:15px;font-size:12px;font-weight:800;color:var(--red);letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;padding:0 1px}
+.c .bars{height:9px;display:flex;align-items:center;justify-content:center;gap:2px;margin-top:auto;width:100%;padding:0 3px;flex:none}
+.c .bars i{display:block;height:4px;flex:1 1 auto;max-width:18px;border-radius:2px;background:#c4b4ff}
+.c .bars i.nv{background:#6fd3ff}
+.c .bars b{font-size:10px;font-weight:800;color:#efeefe;letter-spacing:-.3px;line-height:1;flex:none}
 .c.sun .n,.c.hol .n{color:var(--red)}
 .c.sat:not(.hol) .n{color:var(--sky)}
-.c.out{opacity:.34}
-.c.sel{background:rgba(143,107,255,.2);box-shadow:inset 0 0 0 1px rgba(143,107,255,.45)}
+.c.out .n{color:#c5c3d2;font-weight:800}
+.c.out.sun .n,.c.out.hol .n{color:#ff9aab}
+.c.out.sat:not(.hol) .n{color:#9ad8f5}
+.c.out .lu{color:#c5cbe6}
+.c.out .hn{color:#ff9aab}
+.c.sel{background:rgba(143,107,255,.10);box-shadow:inset 0 0 0 2px #b59cff}
+.c.today.sel{background:rgba(143,107,255,.10)}
 .c.today .n{background:var(--acc);color:#0a0820!important;font-weight:800}
 .c:active{background:rgba(255,255,255,.08)}
-#day{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 14px calc(var(--sab) + var(--fab) + var(--fabgap) + 22px);scrollbar-width:none;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
+#day{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 14px calc(var(--sab) + var(--fab) + var(--fabgap) + 36px);scrollbar-width:none;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.10);margin-top:4px}
 #day::-webkit-scrollbar{display:none}
 #dh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 4px 10px}
 #dh b{font-size:19px;font-weight:800;letter-spacing:-.4px}
-#dh span{font-size:14px;font-weight:600;color:var(--sub)}
+#dh span{font-size:15px;font-weight:700;color:var(--lu)}
 #dh .hr{color:var(--red);font-weight:800}
 .ev{display:flex;align-items:stretch;gap:12px;border-radius:18px;padding:12px 14px 12px 12px;margin:0 0 8px;width:100%;text-align:left;position:relative;overflow:hidden}
 .ev::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--a2)}
 .ev.nv::before{background:var(--acc)}
 .ev .tm{width:58px;flex:none;display:flex;flex-direction:column;justify-content:center;padding-left:4px;font-variant-numeric:tabular-nums}
-.ev .tm b{font-size:16px;font-weight:800;letter-spacing:-.3px}
-.ev .tm i{font-style:normal;font-size:13px;font-weight:600;color:var(--dim);margin-top:2px}
-.ev .tm.ad b{font-size:13.5px;white-space:nowrap;letter-spacing:-.4px}
+.ev .tm b{font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--fg)}
+.ev .tm i{font-style:normal;font-size:13.5px;font-weight:700;color:var(--sub);margin-top:2px}
+.ev .tm.ad b{font-size:13.5px;white-space:nowrap;letter-spacing:-.4px;color:var(--fg)}
 .ev .bd{flex:1;min-width:0}
-.ev .tt{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}
-.ev .mt{margin-top:3px;font-size:13.5px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .tt{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere;color:var(--fg)}
+.ev .mt{margin-top:3px;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev:active{background:rgba(143,107,255,.16)}
 .empty{text-align:center;color:var(--sub);font-size:16px;font-weight:600;padding:22px 12px 10px;line-height:1.55}
 .note{font-size:13.5px;font-weight:600;color:var(--dim);line-height:1.5;margin:6px 4px 0}
@@ -207,7 +212,9 @@ function holShort(h){
   let s=h.name||'';
   if(h.kind==='sub'||/^대체공휴일/.test(s)) return '대체휴일';
   s=s.replace(/ 연휴$/,'');
-  if(/선거/.test(s)&&s.length>5) return '선거일';
+  if(s==='부처님오신날') return '부처님날';
+  if(s==='새해 첫날') return '새해';
+  if(/선거/.test(s)) return '선거일';
   return s;
 }
 
@@ -265,11 +272,13 @@ function renderGrid(anim){
     let lu='';
     if(L) lu=`<span class="lu${L.d===1?' l1':''}">${L.leap?'윤':''}${L.m}.${L.d}</span>`; else lu='<span class="lu"></span>';
     let hn='';
-    if(H){ const s=holShort(H); hn=`<span class="hn${s.length>5?' sm':''}">${esc(s)}</span>`; }
+    if(H){ const s=holShort(H); hn=`<span class="hn">${esc(s)}</span>`; }
     const es=ev.byDay[n]||[];
-    const dots=es.slice(0,3).map(e=>`<i class="${e.nv?'nv':''}"></i>`).join('');
+    const show=es.slice(0,2);
+    const more=es.length-show.length;
+    const bars=es.length?`<span class="bars">${show.map(e=>`<i class="${e.nv?'nv':''}"></i>`).join('')}${more?`<b>+${more}</b>`:''}</span>`:'<span class="bars"></span>';
     const al=`${d.m}월 ${d.d}일 ${WD[w]}요일${H?' '+H.name:''}${es.length?' 일정 '+es.length+'개':''}`;
-    h+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(al)}"><span class="n">${d.d}</span>${lu}${hn}<span class="dots">${dots}</span></button>`;
+    h+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(al)}"><span class="n">${d.d}</span>${lu}${hn}${bars}</button>`;
   }
   const g=$('#grid'); g.innerHTML=h;
   g.classList.remove('anim-l','anim-r'); if(anim){ void g.offsetWidth; g.classList.add(anim); }
