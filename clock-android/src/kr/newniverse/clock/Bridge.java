@@ -174,6 +174,28 @@ class Bridge {
     }catch(Exception e){ return "{\"ok\":false}"; }
   }
 
+  @JavascriptInterface public String addTimer(int sec){
+    try{
+      AlarmStore st=ClockApp.store(a);
+      AlarmStore.TimerState t=st.timer();
+      if(t==null) return "{\"ok\":false}";
+      long add=Math.max(1, Math.min(sec, 60*60))*1000L;
+      if(t.running){
+        t.deadline+=add;
+        t.durationMs+=add;
+        t.remainMs=Math.max(0, t.deadline-System.currentTimeMillis());
+      }else if(t.paused){
+        t.remainMs+=add;
+        t.durationMs+=add;
+      }else return "{\"ok\":false}";
+      st.saveTimer(t);
+      AlarmScheduler.reschedule(a);
+      org.json.JSONObject o=new org.json.JSONObject();
+      o.put("ok",true); o.put("remain", t.remainMs); o.put("deadline", t.deadline);
+      return o.toString();
+    }catch(Exception e){ return "{\"ok\":false}"; }
+  }
+
   @JavascriptInterface public String cancelTimer(){
     try{
       ClockApp.store(a).clearTimer();

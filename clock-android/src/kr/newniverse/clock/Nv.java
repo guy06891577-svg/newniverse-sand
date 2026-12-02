@@ -5,7 +5,7 @@ import android.webkit.*;
 
 /** 공용 도구: WebView 설정, 상태 표시줄·내비게이션 바 높이 */
 final class Nv {
-  static final String VER="1-test";
+  static final String VER="2-test";
   static final String PKG="kr.newniverse.clock";
 
   /** 설정 화면 아래 줄: 설치된 패키지의 versionName·versionCode로 「버전 v14 (14)」. 런처는 · 기본판/추가판 */

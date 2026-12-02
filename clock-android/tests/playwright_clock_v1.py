@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""뉴니버스 시계 v1 화면 시험. 실행: python3 playwright_clock_v1.py"""
+"""뉴니버스 시계 화면 시험 (알람·시계·타이머·스톱워치). 실행: python3 playwright_clock_v1.py"""
 import asyncio, json, os, re, subprocess, time
 from playwright.async_api import async_playwright
 
@@ -14,8 +14,8 @@ PERMS={'notif':True,'exact':True,'fullScreen':True,'batteryIgnored':True,'dndAll
 MOCK=r'''
 window.__store={alarms:[],timer:null,pending:'{}',perms:''' + json.dumps(PERMS) + r'''};
 window.NVClock={
-  version:()=>'1-test',
-  appVer:()=>JSON.stringify({vn:'1-test',vc:1,label:'버전 v1 (1)'}),
+  version:()=>'2-test',
+  appVer:()=>JSON.stringify({vn:'2-test',vc:2,label:'버전 v2 (2)'}),
   perms:()=>JSON.stringify(window.__store.perms),
   now:()=>Date.now(),
   vibrate:()=>{},
@@ -34,6 +34,7 @@ window.NVClock={
   pauseTimer:()=>{const t=window.__store.timer; if(!t) return '{"ok":false}'; t.remain=Math.max(0,t.deadline-Date.now()); t.running=false; t.paused=true; t.deadline=0; return '{"ok":true,"remain":'+t.remain+'}';},
   resumeTimer:()=>{const t=window.__store.timer; if(!t||!t.paused) return '{"ok":false}'; t.deadline=Date.now()+t.remain; t.running=true; t.paused=false; return '{"ok":true}';},
   cancelTimer:()=>{window.__store.timer=null; return '{"ok":true}';},
+  addTimer:(sec)=>{const t=window.__store.timer; if(!t) return '{"ok":false}'; const add=(sec||60)*1000; if(t.running){t.deadline+=add;t.remain=Math.max(0,t.deadline-Date.now());} else if(t.paused){t.remain+=add;} t.durationMs=(t.durationMs||0)+add; return JSON.stringify({ok:true,remain:t.remain});},
   todayInfo:(y,m,d)=>JSON.stringify({y,m,d,lunar:{y:2026,m:10,d:13,leap:false}}),
   pending:()=>window.__store.pending||'{}'
 };
@@ -82,9 +83,9 @@ async def main():
             ok('timer presets', await pg.locator('.presets button').count()>=6)
             await pg.click('.presets button[data-p="60"]')
             await pg.click('#tstart'); await pg.wait_for_timeout(200)
-            ok('timer running', '잠시 멈춤' in await pg.inner_text('#p-timer'))
+            ok('timer running', await pg.locator('#tpause').count()==1 and '일시정지' in await pg.locator('#tpause').inner_text())
             await pg.click('#tcancel'); await pg.wait_for_timeout(150)
-            ok('timer canceled', '시작' in await pg.inner_text('#p-timer'))
+            ok('timer canceled', await pg.locator('#tstart').count()==1 and '시작' in await pg.locator('#tstart').inner_text())
 
             await pg.click('.tab[data-t="sw"]'); await pg.wait_for_timeout(150)
             await pg.click('#sstart'); await pg.wait_for_timeout(120)
@@ -98,7 +99,7 @@ async def main():
             await pg.click('#btnSet'); await pg.wait_for_timeout(200)
             ok('settings opens', '설정' in await pg.inner_text('#sheet'))
             vt=await pg.inner_text('#foot')
-            ok('version line', vt.strip()=='버전 v1 (1)', vt)
+            ok('version line', vt.strip()=='버전 v2 (2)', vt)
             ok('visible at bottom', await pg.is_visible('#foot'))
             st=await pg.inner_text('#sheet')
             ok('no lunar anniversary in clock settings', '메모 앱' in st)

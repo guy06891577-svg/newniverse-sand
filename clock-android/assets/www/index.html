@@ -8,6 +8,7 @@
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f3f1ff;--sub:rgba(226,222,255,.7);--dim:rgba(226,222,255,.45);
  --glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.14);
+ --tabh:64px;--tabgap:8px;--run:90px;--runside:56px;--rungap:24px;--runpad:10px;
  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -25,10 +26,11 @@ svg{display:block}
 #top h1{flex:1;font-size:28px;font-weight:800;letter-spacing:-.6px}
 #btnSet{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--fg)}
 #btnSet:active{background:rgba(143,107,255,.22)}
-#pages{position:absolute;left:0;right:0;top:calc(var(--sat) + 56px);bottom:calc(var(--sab) + 76px);overflow:hidden}
+#pages{position:absolute;left:0;right:0;top:calc(var(--sat) + 56px);bottom:calc(var(--sab) + var(--tabgap) + var(--tabh) + var(--runpad));overflow:hidden}
+#pages.run{bottom:calc(var(--sab) + var(--tabgap) + var(--tabh) + var(--runpad) + var(--run) + var(--runpad))}
 .page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:4px 16px 24px;scrollbar-width:none;overscroll-behavior:contain}
 .page::-webkit-scrollbar{display:none}
-#tabs{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + 8px);height:64px;border-radius:22px;display:flex;z-index:5;padding:4px}
+#tabs{position:absolute;left:12px;right:12px;bottom:calc(var(--sab) + var(--tabgap));height:var(--tabh);border-radius:22px;display:flex;z-index:5;padding:4px}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--dim);font-size:12px;font-weight:700;border-radius:18px}
 .tab.on{color:var(--fg);background:rgba(143,107,255,.22)}
 .tab svg{width:22px;height:22px}
@@ -78,10 +80,19 @@ svg{display:block}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
 .presets button{height:46px;padding:0 16px;border-radius:16px;font-size:16px;font-weight:800;color:var(--fg);background:rgba(255,255,255,.08);border:1px solid var(--line)}
 .presets button.on{color:#0a0820;background:var(--acc);border-color:transparent}
-.tbtns,.sbtns{display:flex;gap:10px;margin:8px 0}
-.tbtns button,.sbtns button{flex:1;height:56px;border-radius:18px;font-size:18px;font-weight:800}
-.tbtns .pri,.sbtns .pri{color:#0a0820;background:var(--acc)}
-.tbtns .ghost,.sbtns .ghost{color:var(--fg);background:rgba(255,255,255,.08);border:1px solid var(--line)}
+#runbar{position:absolute;left:0;right:0;bottom:calc(var(--sab) + var(--tabgap) + var(--tabh) + var(--runpad));height:var(--run);display:flex;align-items:center;justify-content:center;gap:var(--rungap);z-index:6;padding:0 16px;pointer-events:none}
+#runbar button{pointer-events:auto;flex:none}
+#runbar[hidden]{display:none!important}
+.rpri{width:var(--run);height:var(--run);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--acc);color:#0a0820;border:2px solid transparent;box-shadow:0 8px 28px rgba(143,107,255,.38);transition:transform .12s,background .15s,color .15s,box-shadow .15s}
+.rpri svg{width:36px;height:36px}
+.rpri .rl{font-size:13px;font-weight:800;letter-spacing:-.2px;line-height:1.1}
+.rpri:active{transform:scale(.96)}
+.rpri.pause{background:linear-gradient(rgba(8,7,22,.92),rgba(8,7,22,.92)) padding-box,var(--acc) border-box;color:#eef6ff;box-shadow:0 0 0 3px rgba(111,211,255,.16),0 8px 24px rgba(143,107,255,.22)}
+.rsd{width:var(--runside);height:var(--runside);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--glass);border:1px solid var(--line);color:var(--fg);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+.rsd svg{width:20px;height:20px}
+.rsd .rl{font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.1}
+.rsd:active{transform:scale(.96)}
+.rsd.ghosted{visibility:hidden;pointer-events:none}
 #laps{margin-top:14px}
 .lap{display:flex;justify-content:space-between;padding:10px 6px;font-size:16px;font-weight:700;color:var(--sub);border-bottom:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
 #foot{margin-top:18px;margin-bottom:8px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
@@ -90,6 +101,7 @@ svg{display:block}
 .warn p{font-size:15px;font-weight:600;color:var(--sub);line-height:1.45}
 .warn button{margin-top:10px;height:44px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:800;color:#0a0820;background:var(--acc)}
 #toast{position:absolute;left:50%;bottom:calc(var(--sab) + 88px);transform:translateX(-50%) translateY(12px);background:rgba(18,16,40,.94);color:#fff;padding:12px 18px;border-radius:16px;font-size:16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:12;max-width:86%;text-align:center;border:1px solid var(--line)}
+body.hasrun #toast{bottom:calc(var(--sab) + var(--tabgap) + var(--tabh) + var(--runpad) + var(--run) + 12px)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .note{font-size:14px;font-weight:600;color:var(--dim);line-height:1.45;margin-top:8px}
 </style>
@@ -108,6 +120,7 @@ svg{display:block}
     <div class="page" id="p-timer" hidden></div>
     <div class="page" id="p-sw" hidden></div>
   </div>
+  <div id="runbar" hidden></div>
   <div id="tabs" class="glass"></div>
   <div id="overlay" hidden>
     <div id="sheet" class="glass"></div>
@@ -125,8 +138,14 @@ const I={
   timer:'<circle cx="12" cy="13" r="7"/><path d="M12 9.5v3.5l2 1.2M9 4h6"/>',
   sw:'<circle cx="12" cy="13" r="7"/><path d="M12 9.5v3.7M10 4h4M15.8 7.2l1.2-1.2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l-.1-.1a2 2 0 1 1 2.8 2.8l.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>'
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  play:'<path d="M9 6.6v10.8L19 12z"/>',
+  pause:'<path d="M8.2 6.8v10.4M15.8 6.8v10.4"/>',
+  lap:'<path d="M7 21V4"/><rect x="7" y="4" width="10" height="7" rx="1"/>',
+  undo:'<path d="M5 8.2v-3.4M5 8.2h3.4M5.2 8.2A7.4 7.4 0 1 0 6.1 7"/>',
+  x:'<path d="M7 7l10 10M17 7 7 17"/>'
 };
+
 function ic(n,s){return `<svg viewBox="0 0 24 24" width="${s||24}" height="${s||24}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`}
 $('#btnSet').innerHTML=ic('gear',22);
 
@@ -146,6 +165,7 @@ function setTab(id){
   if(id==='clock') renderClock();
   if(id==='timer') renderTimer();
   if(id==='sw') renderSw();
+  if(id!=='timer'&&id!=='sw') hideRunbar();
 }
 function $$tabs(){
   $('#tabs').innerHTML=TABS.map(x=>`<button type="button" class="tab${x.id===tab?' on':''}" data-t="${x.id}">${ic(x.ic,22)}<span>${x.t}</span></button>`).join('');
@@ -325,6 +345,28 @@ function fmtDur(ms){
   return h>0?`${h}:${p2(m)}:${p2(sec)}`:`${p2(m)}:${p2(sec)}`;
 }
 function timerObj(){ try{ return JSON.parse(call('timerState')||'{}') }catch(e){ return {} } }
+function hideRunbar(){
+  const b=$('#runbar'), p=$('#pages');
+  if(b) b.hidden=true;
+  if(p) p.classList.remove('run');
+  document.body.classList.remove('hasrun');
+}
+function setRunbar(spec){
+  const bar=$('#runbar'), pages=$('#pages');
+  if(!bar) return;
+  bar.hidden=false;
+  pages.classList.add('run');
+  document.body.classList.add('hasrun');
+  const cell=(x,cls)=>{
+    if(!x) return `<button type="button" class="${cls} ghosted" tabindex="-1" aria-hidden="true" disabled></button>`;
+    return `<button type="button" class="${cls}${x.pause?' pause':''}" id="${x.id}" aria-label="${esc(x.lab)}">${ic(x.ic,x.big?36:20)}<span class="rl">${esc(x.lab)}</span></button>`;
+  };
+  bar.innerHTML=cell(spec.left,'rsd')+cell(spec.pri,'rpri')+cell(spec.right,'rsd');
+  const bind=(id,fn)=>{ const el=id&&document.getElementById(id); if(el&&fn) el.onclick=fn; };
+  if(spec.left) bind(spec.left.id, spec.left.fn);
+  if(spec.pri) bind(spec.pri.id, spec.pri.fn);
+  if(spec.right) bind(spec.right.id, spec.right.fn);
+}
 function renderTimer(){
   const t=timerObj();
   const running=!!t.running, paused=!!t.paused;
@@ -334,10 +376,6 @@ function renderTimer(){
     const on=!running&&!paused&&tPick===s;
     return `<button type="button" data-p="${s}" class="${on?'on':''}">${lab}</button>`;
   }).join('');
-  let btns='';
-  if(running) btns=`<button type="button" class="ghost" id="tpause">잠시 멈춤</button><button type="button" class="ghost" id="tcancel">취소</button>`;
-  else if(paused) btns=`<button type="button" class="pri" id="tresume">다시 시작</button><button type="button" class="ghost" id="tcancel">취소</button>`;
-  else btns=`<button type="button" class="pri" id="tstart">시작</button>`;
   $('#p-timer').innerHTML=`
     <div id="tbig">${fmtDur(remain)}</div>
     <div class="presets">${presets}</div>
@@ -346,11 +384,10 @@ function renderTimer(){
       <div class="col"><button type="button" data-tm="1">＋</button><div class="num" id="tm">${p2(Math.floor((tPick%3600)/60))}</div><button type="button" data-tm="-1">－</button><div class="lab">분</div></div>
       <div class="col"><button type="button" data-ts="1">＋</button><div class="num" id="ts">${p2(tPick%60)}</div><button type="button" data-ts="-1">－</button><div class="lab">초</div></div>
     </div>
-    <div class="tbtns">${btns}</div>
     <p class="note">화면을 나가거나 폰을 꺼도, 설정한 시각에 울리도록 알람으로 걸어 둬요.</p>`;
   const box=$('#p-timer');
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ if(running||paused) return; tPick=+b.dataset.p; renderTimer(); });
-  const bump=(k,delta,mod)=>{
+  const bump=(k,delta)=>{
     let h=Math.floor(tPick/3600), m=Math.floor((tPick%3600)/60), s=tPick%60;
     if(k==='h') h=Math.max(0,Math.min(23,h+delta));
     if(k==='m') m=(m+delta+60)%60;
@@ -361,10 +398,33 @@ function renderTimer(){
   box.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>bump('h',+b.dataset.th));
   box.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>bump('m',+b.dataset.tm));
   box.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>bump('s',+b.dataset.ts));
-  const st=$('#tstart'); if(st) st.onclick=()=>{ call('startTimer', tPick, ''); renderTimer(); startTTick(); toast('타이머를 시작했어요'); };
-  const pa=$('#tpause'); if(pa) pa.onclick=()=>{ call('pauseTimer'); renderTimer(); };
-  const rs=$('#tresume'); if(rs) rs.onclick=()=>{ call('resumeTimer'); renderTimer(); startTTick(); };
-  const ca=$('#tcancel'); if(ca) ca.onclick=()=>{ call('cancelTimer'); renderTimer(); toast('타이머를 취소했어요'); };
+  const onStart=()=>{ call('startTimer', tPick, ''); renderTimer(); startTTick(); toast('타이머를 시작했어요'); };
+  const onResume=()=>{ call('resumeTimer'); renderTimer(); startTTick(); };
+  const onPause=()=>{ call('pauseTimer'); renderTimer(); };
+  const onCancel=()=>{ call('cancelTimer'); renderTimer(); toast('타이머를 취소했어요'); };
+  const onPlus=()=>{
+    if(running||paused){ call('addTimer', 60); renderTimer(); if(running) startTTick(); toast('1분을 더했어요'); }
+    else { tPick=Math.min(24*3600, tPick+60); renderTimer(); }
+  };
+  if(running){
+    setRunbar({
+      left:{id:'tcancel',ic:'x',lab:'취소',fn:onCancel},
+      pri:{id:'tpause',ic:'pause',lab:'일시정지',pause:true,big:true,fn:onPause},
+      right:{id:'tplus',ic:'plus',lab:'+1분',fn:onPlus}
+    });
+  }else if(paused){
+    setRunbar({
+      left:{id:'tcancel',ic:'undo',lab:'초기화',fn:onCancel},
+      pri:{id:'tstart',ic:'play',lab:'시작',big:true,fn:onResume},
+      right:{id:'tplus',ic:'plus',lab:'+1분',fn:onPlus}
+    });
+  }else{
+    setRunbar({
+      left:null,
+      pri:{id:'tstart',ic:'play',lab:'시작',big:true,fn:onStart},
+      right:null
+    });
+  }
   if(running) startTTick();
 }
 function startTTick(){
@@ -384,17 +444,32 @@ function swNow(){ return SW.run? (SW.acc + (Date.now()-SW.start)) : SW.acc; }
 function renderSw(){
   $('#p-sw').innerHTML=`
     <div id="sbig">${fmtDurMs(swNow())}</div>
-    <div class="sbtns">
-      ${SW.run
-        ? `<button type="button" class="ghost" id="slap">구간</button><button type="button" class="pri" id="sstop">멈춤</button>`
-        : `<button type="button" class="pri" id="sstart">${SW.acc?'이어서':'시작'}</button><button type="button" class="ghost" id="sreset" ${SW.acc?'':'hidden'}>처음으로</button>`}
-    </div>
-    <div id="laps">${SW.laps.map((x,i)=>`<div class="lap"><span>구간 ${SW.laps.length-i}</span><span>${fmtDurMs(x)}</span></div>`).join('')}</div>
+    <div id="laps">${SW.laps.map((x,i)=>`<div class="lap"><span>랩 ${SW.laps.length-i}</span><span>${fmtDurMs(x)}</span></div>`).join('')}</div>
   `;
-  const st=$('#sstart'); if(st) st.onclick=()=>{ SW.run=true; SW.start=Date.now(); renderSw(); startSTick(); };
-  const sp=$('#sstop'); if(sp) sp.onclick=()=>{ SW.acc=swNow(); SW.run=false; renderSw(); };
-  const rs=$('#sreset'); if(rs) rs.onclick=()=>{ SW.run=false; SW.acc=0; SW.start=0; SW.laps=[]; renderSw(); };
-  const lp=$('#slap'); if(lp) lp.onclick=()=>{ SW.laps.unshift(swNow()); renderSw(); startSTick(); };
+  const onStart=()=>{ SW.run=true; SW.start=Date.now(); renderSw(); startSTick(); };
+  const onPause=()=>{ SW.acc=swNow(); SW.run=false; renderSw(); };
+  const onReset=()=>{ SW.run=false; SW.acc=0; SW.start=0; SW.laps=[]; renderSw(); };
+  const onLap=()=>{ SW.laps.unshift(swNow()); renderSw(); startSTick(); };
+  const hasTime=SW.run||SW.acc>0;
+  if(SW.run){
+    setRunbar({
+      left:{id:'slap',ic:'lap',lab:'랩',fn:onLap},
+      pri:{id:'sstop',ic:'pause',lab:'일시정지',pause:true,big:true,fn:onPause},
+      right:{id:'sreset',ic:'undo',lab:'초기화',fn:onReset}
+    });
+  }else if(hasTime){
+    setRunbar({
+      left:null,
+      pri:{id:'sstart',ic:'play',lab:'시작',big:true,fn:onStart},
+      right:{id:'sreset',ic:'undo',lab:'초기화',fn:onReset}
+    });
+  }else{
+    setRunbar({
+      left:null,
+      pri:{id:'sstart',ic:'play',lab:'시작',big:true,fn:onStart},
+      right:null
+    });
+  }
   if(SW.run) startSTick();
 }
 function fmtDurMs(ms){
