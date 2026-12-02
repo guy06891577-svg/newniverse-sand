@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
+<title>뉴니버스 달력</title>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f3f1ff;--sub:rgba(226,222,255,.7);--dim:rgba(226,222,255,.45);
+ --glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.14);--red:#ff5c7a;--sky:#6fd3ff;
+ --toph:56px;--wkh:26px;--rowh:clamp(58px,7.6vh,68px);--fab:84px;--fabgap:14px;
+ --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:#04030c;color:var(--fg);font-family:var(--font);overflow:hidden;color-scheme:dark;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+svg{display:block}
+#app{position:fixed;inset:0;background:#05040f;overflow:hidden;display:flex;flex-direction:column}
+#app::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 10% -10%,rgba(111,211,255,.18),transparent 55%),
+  radial-gradient(90% 60% at 110% 10%,rgba(143,107,255,.22),transparent 50%),
+  radial-gradient(70% 50% at 50% 120%,rgba(111,211,255,.08),transparent 50%);pointer-events:none}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+#top{position:relative;z-index:4;flex:none;display:flex;align-items:center;gap:2px;padding:calc(var(--sat) + 6px) 8px 6px 8px;min-height:calc(var(--sat) + var(--toph))}
+.ib{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--fg);flex:none}
+.ib:active{background:rgba(143,107,255,.22)}
+#title{font-size:24px;font-weight:800;letter-spacing:-.6px;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sp{flex:1}
+#btnToday{height:36px;padding:0 14px;border-radius:18px;font-size:15px;font-weight:800;color:var(--fg);margin-right:2px;flex:none}
+#btnToday.on{color:#0a0820;background:var(--acc);border-color:transparent}
+#wk{position:relative;z-index:2;flex:none;display:grid;grid-template-columns:repeat(7,1fr);height:var(--wkh);align-items:center;padding:0 6px;font-size:13px;font-weight:800;color:var(--sub);text-align:center}
+#wk .sun{color:var(--red)}#wk .sat{color:var(--sky)}
+#gridwrap{position:relative;z-index:2;flex:none;padding:0 6px;touch-action:pan-y}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:var(--rowh);row-gap:2px}
+#grid.anim-l{animation:inl .22s ease-out}#grid.anim-r{animation:inr .22s ease-out}
+@keyframes inl{from{opacity:.2;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:.2;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:2px;border-radius:14px;min-width:0;overflow:hidden;color:var(--fg)}
+.c .n{width:25px;height:25px;line-height:25px;border-radius:50%;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.c .lu{height:12px;line-height:12px;font-size:10px;font-weight:600;color:var(--dim);letter-spacing:-.2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c .lu.l1{color:var(--sub);font-weight:800}
+.c .hn{height:12px;line-height:12px;font-size:9.5px;font-weight:700;color:var(--red);letter-spacing:-.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;padding:0 1px}
+.c .hn.sm{font-size:8.5px;letter-spacing:-.6px}
+.c .dots{height:5px;display:flex;gap:3px;justify-content:center;margin-top:3px;flex:none}
+.c .dots i{width:5px;height:5px;border-radius:50%;background:var(--a2)}
+.c .dots i.nv{background:var(--a1)}
+.c.sun .n,.c.hol .n{color:var(--red)}
+.c.sat:not(.hol) .n{color:var(--sky)}
+.c.out{opacity:.34}
+.c.sel{background:rgba(143,107,255,.2);box-shadow:inset 0 0 0 1px rgba(143,107,255,.45)}
+.c.today .n{background:var(--acc);color:#0a0820!important;font-weight:800}
+.c:active{background:rgba(255,255,255,.08)}
+#day{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 14px calc(var(--sab) + var(--fab) + var(--fabgap) + 22px);scrollbar-width:none;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
+#day::-webkit-scrollbar{display:none}
+#dh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 4px 10px}
+#dh b{font-size:19px;font-weight:800;letter-spacing:-.4px}
+#dh span{font-size:14px;font-weight:600;color:var(--sub)}
+#dh .hr{color:var(--red);font-weight:800}
+.ev{display:flex;align-items:stretch;gap:12px;border-radius:18px;padding:12px 14px 12px 12px;margin:0 0 8px;width:100%;text-align:left;position:relative;overflow:hidden}
+.ev::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--a2)}
+.ev.nv::before{background:var(--acc)}
+.ev .tm{width:58px;flex:none;display:flex;flex-direction:column;justify-content:center;padding-left:4px;font-variant-numeric:tabular-nums}
+.ev .tm b{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.ev .tm i{font-style:normal;font-size:13px;font-weight:600;color:var(--dim);margin-top:2px}
+.ev .tm.ad b{font-size:13.5px;white-space:nowrap;letter-spacing:-.4px}
+.ev .bd{flex:1;min-width:0}
+.ev .tt{font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}
+.ev .mt{margin-top:3px;font-size:13.5px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:active{background:rgba(143,107,255,.16)}
+.empty{text-align:center;color:var(--sub);font-size:16px;font-weight:600;padding:22px 12px 10px;line-height:1.55}
+.note{font-size:13.5px;font-weight:600;color:var(--dim);line-height:1.5;margin:6px 4px 0}
+.warn{border-radius:18px;padding:14px 16px;margin:0 0 10px;background:rgba(111,211,255,.1);border:1px solid rgba(111,211,255,.28)}
+.warn b{display:block;font-size:16px;margin-bottom:4px}
+.warn p{font-size:15px;font-weight:600;color:var(--sub);line-height:1.5}
+.warn button{margin-top:10px;height:44px;padding:0 16px;border-radius:14px;font-size:16px;font-weight:800;color:#0a0820;background:var(--acc)}
+#fab{position:absolute;z-index:6;left:50%;bottom:calc(var(--sab) + var(--fabgap));transform:translateX(-50%);width:var(--fab);height:var(--fab);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--acc);color:#0a0820;box-shadow:0 8px 28px rgba(143,107,255,.42),0 0 0 6px rgba(5,4,15,.55);transition:transform .12s}
+#fab svg{width:34px;height:34px}
+#fab span{font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1}
+#fab:active{transform:translateX(-50%) scale(.95)}
+#fade{position:absolute;z-index:5;left:0;right:0;bottom:0;height:calc(var(--sab) + var(--fab) + var(--fabgap) + 18px);background:linear-gradient(to bottom,rgba(5,4,15,0),rgba(5,4,15,.92) 55%);pointer-events:none}
+/* sheet */
+#overlay{position:absolute;inset:0;z-index:8;background:rgba(4,3,12,.72);display:flex;flex-direction:column;justify-content:flex-end}
+#sheet{border-radius:28px 28px 0 0;padding:6px 18px calc(var(--sab) + 18px);max-height:calc(100% - var(--sat) - 10px);overflow-y:auto;overflow-x:hidden;background:rgba(16,14,38,.92)}
+#sheet::-webkit-scrollbar{display:none}
+.grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:6px auto 4px}
+#sheet h2{font-size:23px;font-weight:800;letter-spacing:-.5px;padding:10px 4px 12px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.lab{display:block;font-size:14px;font-weight:700;color:var(--sub);margin:0 4px 6px}
+.field{display:block;width:100%;height:52px;border-radius:16px;padding:0 14px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:17px;font-weight:600;outline:none;margin:0 0 14px;min-width:0}
+.field:focus{border-color:rgba(111,211,255,.6)}
+.field.bad{border-color:rgba(255,92,122,.75)}
+textarea.field{height:84px;padding:12px 14px;resize:none;line-height:1.45}
+select.field{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 20px) 23px,calc(100% - 14px) 23px;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+option{background:#141232;color:#f3f1ff}
+.two{display:flex;gap:8px}
+.two .field{flex:1}
+.two .field.t{flex:0 0 40%}
+.field.pk{position:relative;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:pointer}
+.field.pk span{overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.field.pk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:none;font-size:16px;cursor:pointer}
+.field.pk input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.rowsw{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;font-size:17px;font-weight:700}
+.rowsw span{flex:1}
+.toggle{width:54px;height:32px;border-radius:16px;background:rgba(255,255,255,.14);position:relative;flex:none}
+.toggle i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .18s}
+.toggle.on{background:linear-gradient(135deg,#5bc0ee,#7a5cff)}
+.toggle.on i{transform:translateX(22px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chips button{height:42px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:800;color:var(--fg);background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.chips button.on{color:#0a0820;background:var(--acc);border-color:transparent}
+.acts{display:flex;gap:10px;margin-top:14px}
+.acts button{flex:1;height:54px;border-radius:18px;font-size:18px;font-weight:800;min-width:0}
+.acts .pri{color:#0a0820;background:var(--acc)}
+.acts .ghost{color:var(--fg);background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.acts .danger{color:#ffd0d8;background:rgba(255,92,122,.16);border:1px solid rgba(255,92,122,.38)}
+.acts .danger.arm{color:#fff;background:rgba(255,92,122,.55)}
+.drow{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.drow svg{flex:none;color:var(--a1);margin-top:1px}
+.drow div{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.45;color:var(--fg);overflow-wrap:anywhere;white-space:pre-wrap}
+.drow div small{display:block;font-size:13px;color:var(--dim);font-weight:700}
+.dtime{font-size:17px;font-weight:700;color:var(--sub);margin:-4px 4px 8px;line-height:1.45}
+.card{border-radius:20px;padding:14px 16px;margin:0 0 10px}
+.card b{display:block;font-size:16px;font-weight:800;margin-bottom:4px}
+.card p{font-size:14.5px;font-weight:600;color:var(--sub);line-height:1.5}
+.calrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.calrow .nm{flex:1;min-width:0}
+.calrow .nm b{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calrow .nm small{display:block;font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calrow .sw{width:10px;height:10px;border-radius:50%;background:var(--a2);flex:none}
+.calrow .sw.nv{background:var(--acc)}
+.sec{font-size:15px;font-weight:800;color:var(--sub);margin:16px 4px 4px}
+#foot{margin-top:18px;margin-bottom:4px;padding:10px 14px;text-align:center;font-size:12px;font-weight:600;letter-spacing:-.2px;line-height:1.45;color:rgba(210,220,255,.78);border-radius:16px;background:linear-gradient(135deg,rgba(79,195,247,.10),rgba(143,123,255,.12));border:1px solid rgba(143,123,255,.28)}
+#toast{position:absolute;left:50%;bottom:calc(var(--sab) + var(--fab) + var(--fabgap) + 14px);transform:translateX(-50%) translateY(12px);background:rgba(18,16,40,.96);color:#fff;padding:12px 18px;border-radius:16px;font-size:16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:12;max-width:86%;text-align:center;border:1px solid var(--line)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+body.ovon #toast{bottom:auto;top:calc(var(--sat) + 14px)}
+</style>
+<script src="kcal.js"></script>
+<script src="kcal-data.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <button type="button" class="ib" id="btnPrev" aria-label="지난달"></button>
+    <div id="title"></div>
+    <button type="button" class="ib" id="btnNext" aria-label="다음 달"></button>
+    <div id="sp"></div>
+    <button type="button" id="btnToday" class="glass">오늘</button>
+    <button type="button" class="ib" id="btnSet" aria-label="설정"></button>
+  </div>
+  <div id="wk"></div>
+  <div id="gridwrap"><div id="grid"></div></div>
+  <div id="day"></div>
+  <div id="fade"></div>
+  <button type="button" id="fab" aria-label="일정 넣기"></button>
+  <div id="overlay" hidden><div id="sheet" class="glass"></div></div>
+  <div id="toast"></div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+function bridge(){ try{ return window.NVCal||null }catch(e){ return null } }
+function call(n,...a){ const b=bridge(); if(!b||typeof b[n]!=='function') return null; try{ return b[n](...a) }catch(e){ return null } }
+function J(s,d){ try{ const v=JSON.parse(s); return v==null?d:v }catch(e){ return d } }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600) }
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function p2(n){return String(n).padStart(2,'0')}
+const I={
+  prev:'<path d="M14.5 6 8.5 12l6 6"/>',
+  next:'<path d="M9.5 6l6 6-6 6"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+  pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>',
+  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  note:'<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h3.5"/>',
+  info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>'
+};
+function ic(n,s){return `<svg viewBox="0 0 24 24" width="${s||24}" height="${s||24}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`}
+$('#btnPrev').innerHTML=ic('prev',24); $('#btnNext').innerHTML=ic('next',24); $('#btnSet').innerHTML=ic('gear',22);
+$('#fab').innerHTML=ic('plus',34)+'<span>일정 넣기</span>';
+
+const WD=['일','월','화','수','목','금','토'];
+$('#wk').innerHTML=WD.map((w,i)=>`<div class="${i===0?'sun':i===6?'sat':''}">${w}</div>`).join('');
+
+let CAL=null;
+try{ if(window.NVCAL && window.NVCAL_DATA) CAL=NVCAL.make(window.NVCAL_DATA) }catch(e){ CAL=null }
+
+/* 날짜는 'YYYY-MM-DD' 문자열과, 1970-01-01부터 센 날수(n)로 다뤄요 (kcal.js와 같은 방식) */
+const DAYMS=864e5;
+function dnOf(y,m,d){return Math.floor(Date.UTC(y,m-1,d)/DAYMS)}
+function ymdOf(n){const t=new Date(n*DAYMS);return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}}
+function isoOf(n){const o=ymdOf(n);return o.y+'-'+p2(o.m)+'-'+p2(o.d)}
+function nOfIso(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?dnOf(+m[1],+m[2],+m[3]):NaN}
+function wdOf(n){return(((n+4)%7)+7)%7}
+function todayN(){const d=new Date();return dnOf(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function localN(ms){const d=new Date(ms);return dnOf(d.getFullYear(),d.getMonth()+1,d.getDate())}
+function utcN(ms){return Math.floor(ms/DAYMS)}
+function fmtDay(n,o){const d=ymdOf(n);o=o||{};const ty=ymdOf(todayN()).y;return (d.y!==ty||o.year?d.y+'년 ':'')+d.m+'월 '+d.d+'일'+(o.noWd?'':' ('+WD[wdOf(n)]+')')}
+function hm(min){return p2(Math.floor(min/60))+':'+p2(min%60)}
+function minOf(ms){const d=new Date(ms);return d.getHours()*60+d.getMinutes()}
+function ampm(min){const h=Math.floor(min/60),m=min%60;const ap=h<12?'오전':'오후';let hh=h%12;if(hh===0)hh=12;return ap+' '+hh+':'+p2(m)}
+
+function lunarOf(n){ try{ return CAL?CAL.solarToLunar(n):null }catch(e){ return null } }
+function holOf(n){ try{ const h=CAL?CAL.holiday(n):null; return h&&(h.kind==='h'||h.kind==='sub'||h.kind==='elec')?h:null }catch(e){ return null } }
+function holShort(h){
+  let s=h.name||'';
+  if(h.kind==='sub'||/^대체공휴일/.test(s)) return '대체휴일';
+  s=s.replace(/ 연휴$/,'');
+  if(/선거/.test(s)&&s.length>5) return '선거일';
+  return s;
+}
+
+/* ---------- 상태 ---------- */
+const tN=todayN();
+let view={y:ymdOf(tN).y,m:ymdOf(tN).m}, sel=tN;
+let perm={state:'ask',read:false,write:false};
+let cals=[], cache={}, ov=null, edit=null;
+function lsGet(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v) }catch(e){ return d } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+function hidden(){ const h=lsGet('nvcal.hidden',[]); return Array.isArray(h)?h:[] }
+
+function loadPerm(){ perm=J(call('perm'),null)||{state:bridge()?'ask':'granted',read:!!bridge(),write:!!bridge()}; }
+function loadCals(){ cals=perm.read?J(call('calendars'),[]):[]; if(!Array.isArray(cals)) cals=[]; }
+
+/* 화면에 보이는 6주(또는 5주) 범위 */
+function monthCells(y,m){
+  const first=dnOf(y,m,1), start=first-wdOf(first);
+  const nextFirst=m===12?dnOf(y+1,1,1):dnOf(y,m+1,1);
+  const rows=Math.ceil((nextFirst-start)/7);
+  return {start,rows,first,last:nextFirst-1};
+}
+function eventsFor(y,m){
+  const k=y+'-'+m;
+  if(cache[k]) return cache[k];
+  const mc=monthCells(y,m);
+  const from=isoOf(mc.start), to=isoOf(mc.start+mc.rows*7-1);
+  let list=perm.read?J(call('events',from,to,hidden().join(',')),[]):[];
+  if(!Array.isArray(list)) list=[];
+  const byDay={};
+  list.forEach(e=>{
+    const a=nOfIso(e.sDay), b=nOfIso(e.eDay);
+    if(isNaN(a)) return;
+    for(let n=Math.max(a,mc.start);n<=Math.min(isNaN(b)?a:b,mc.start+mc.rows*7-1);n++){ (byDay[n]=byDay[n]||[]).push(e); }
+  });
+  Object.keys(byDay).forEach(n=>byDay[n].sort((p,q)=>(q.allDay-p.allDay)||(p.begin-q.begin)||String(p.title).localeCompare(String(q.title))));
+  return cache[k]={list,byDay};
+}
+function dropCache(){ cache={}; }
+
+/* ---------- 달 보기 ---------- */
+function renderTitle(){
+  $('#title').textContent=view.y+'년 '+view.m+'월';
+  const t=ymdOf(tN); $('#btnToday').classList.toggle('on',!(sel===tN&&view.y===t.y&&view.m===t.m));
+}
+function renderGrid(anim){
+  const mc=monthCells(view.y,view.m);
+  const ev=eventsFor(view.y,view.m);
+  let h='';
+  for(let i=0;i<mc.rows*7;i++){
+    const n=mc.start+i, d=ymdOf(n), w=wdOf(n);
+    const out=n<mc.first||n>mc.last;
+    const L=lunarOf(n), H=holOf(n);
+    const cls=['c']; if(out) cls.push('out'); if(w===0) cls.push('sun'); if(w===6) cls.push('sat'); if(H) cls.push('hol'); if(n===tN) cls.push('today'); if(n===sel) cls.push('sel');
+    let lu='';
+    if(L) lu=`<span class="lu${L.d===1?' l1':''}">${L.leap?'윤':''}${L.m}.${L.d}</span>`; else lu='<span class="lu"></span>';
+    let hn='';
+    if(H){ const s=holShort(H); hn=`<span class="hn${s.length>5?' sm':''}">${esc(s)}</span>`; }
+    const es=ev.byDay[n]||[];
+    const dots=es.slice(0,3).map(e=>`<i class="${e.nv?'nv':''}"></i>`).join('');
+    const al=`${d.m}월 ${d.d}일 ${WD[w]}요일${H?' '+H.name:''}${es.length?' 일정 '+es.length+'개':''}`;
+    h+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(al)}"><span class="n">${d.d}</span>${lu}${hn}<span class="dots">${dots}</span></button>`;
+  }
+  const g=$('#grid'); g.innerHTML=h;
+  g.classList.remove('anim-l','anim-r'); if(anim){ void g.offsetWidth; g.classList.add(anim); }
+  renderTitle();
+}
+function goMonth(dm,anim){
+  let y=view.y, m=view.m+dm; while(m>12){m-=12;y++} while(m<1){m+=12;y--}
+  view={y,m};
+  const mc=monthCells(y,m);
+  // 고른 날이 이 달 밖이면 같은 날짜(없으면 말일)로 옮겨요. 이번 달로 오면 오늘.
+  const t=ymdOf(tN);
+  if(y===t.y&&m===t.m) sel=tN;
+  else if(sel<mc.first||sel>mc.last){ const sd=ymdOf(sel).d; sel=Math.min(mc.first+sd-1,mc.last); }
+  renderGrid(anim||(dm>0?'anim-l':dm<0?'anim-r':''));
+  renderDay();
+}
+function goDay(n){
+  const d=ymdOf(n); const dm=(d.y-view.y)*12+(d.m-view.m);
+  sel=n;
+  if(dm!==0){ view={y:d.y,m:d.m}; renderGrid(dm>0?'anim-l':'anim-r'); } else renderGrid();
+  renderDay();
+}
+
+/* ---------- 고른 날 일정 ---------- */
+function permCard(){
+  if(perm.read&&perm.write) return '';
+  if(perm.state==='blocked') return `<div class="warn"><b>달력 허락이 꺼져 있어요</b><p>휴대폰 설정 › 애플리케이션 › 뉴니버스 달력 › 권한 › 캘린더에서 「허용」을 눌러 주세요. 그동안에도 날짜·음력·공휴일은 볼 수 있어요.</p><button type="button" data-act="settings">설정 열기</button></div>`;
+  return `<div class="warn"><b>휴대폰 달력을 쓰려면 허락이 필요해요</b><p>문자·메모 앱이 넣은 일정과 삼성 캘린더 일정을 여기서 함께 보고 고쳐요. 허락하지 않아도 날짜·음력·공휴일은 볼 수 있어요.</p><button type="button" data-act="ask">허락하기</button></div>`;
+}
+function timeCol(e,n){
+  if(e.allDay) return `<div class="tm ad"><b>하루 종일</b></div>`;
+  const a=localN(e.begin), b=localN(Math.max(e.begin,e.end-1));
+  const s=a===n?hm(minOf(e.begin)):'계속', t=b===n?hm(minOf(e.end)):'다음 날';
+  return `<div class="tm"><b>${s}</b><i>${t}</i></div>`;
+}
+function evMeta(e){
+  const p=[];
+  if(e.loc) p.push(e.loc);
+  const a=nOfIso(e.sDay), b=nOfIso(e.eDay);
+  if(b>a) p.push(fmtDay(a,{noWd:true})+'~'+fmtDay(b,{noWd:true}));
+  p.push(e.calName||'달력');
+  return p.join(' · ');
+}
+function renderDay(){
+  const n=sel, L=lunarOf(n), H=CAL?CAL.holiday(n):null;
+  const ev=eventsFor(view.y,view.m);
+  const es=ev.byDay[n]||[];
+  let sub=[];
+  if(L) sub.push('음력 '+(L.leap?'윤':'')+L.m+'월 '+L.d+'일');
+  let h=`<div id="dh"><b>${esc(fmtDay(n))}</b><span>${esc(sub.join(' · '))}</span>${H?`<span class="hr">${esc(H.name)}</span>`:''}</div>`;
+  h+=permCard();
+  if(es.length){
+    h+=es.map(e=>`<button type="button" class="ev glass${e.nv?' nv':''}" data-id="${e.id}" data-b="${e.begin}">${timeCol(e,n)}<div class="bd"><div class="tt">${esc(e.title||'(제목 없음)')}</div><div class="mt">${esc(evMeta(e))}</div></div></button>`).join('');
+  } else if(perm.read){
+    h+=`<div class="empty">이날은 일정이 없어요.<br>아래 <b>일정 넣기</b>로 넣어 보세요.</div>`;
+  }
+  if(!L&&CAL) h+=`<p class="note">이 해의 음력·공휴일 표는 아직 없어요(2026~2030년만 있어요).</p>`;
+  const el=$('#day'); el.innerHTML=h;
+}
+
+/* ---------- 일정 보기 ---------- */
+function remTxt(min,allDay){
+  if(min==null||min<0) return '알림 없음';
+  if(allDay){ const r=REM_AD.find(x=>x.v===min); if(r) return r.t; }
+  if(min===0) return '시작할 때';
+  if(min%1440===0) return (min/1440)+'일 전';
+  if(min%60===0) return (min/60)+'시간 전';
+  return min+'분 전';
+}
+function whenTxt(e){
+  const a=nOfIso(e.sDay), b=nOfIso(e.eDay);
+  if(e.allDay) return b>a?fmtDay(a)+' ~ '+fmtDay(b)+' · 하루 종일':fmtDay(a)+' · 하루 종일';
+  const sa=localN(e.begin), sb=localN(Math.max(e.begin,e.end-1));
+  if(sa===sb) return fmtDay(sa)+' · '+ampm(minOf(e.begin))+' ~ '+ampm(minOf(e.end));
+  return fmtDay(sa)+' '+ampm(minOf(e.begin))+' ~ '+fmtDay(sb)+' '+ampm(minOf(e.end));
+}
+function srcOf(desc){
+  const d=String(desc||'');
+  if(/뉴니버스 문자/.test(d)) return '문자에서 넣은 일정';
+  if(/뉴니버스 빠른 메모/.test(d)) return '메모에서 넣은 일정';
+  return '';
+}
+function openOv(kind){ ov=kind; $('#overlay').hidden=false; document.body.classList.add('ovon'); $('#sheet').scrollTop=0; }
+function closeOv(){ $('#overlay').hidden=true; document.body.classList.remove('ovon'); ov=null; edit=null; }
+
+function openDetail(id,hintBegin){
+  let e=J(call('event',String(id)),null);
+  if(!e||!e.ok){ toast('일정을 찾지 못했어요'); dropCache(); renderGrid(); renderDay(); return; }
+  // 반복 일정은 고른 날의 시각으로 보여 줘요
+  if(e.repeat&&hintBegin){ const dur=e.end-e.begin; e=Object.assign({},e,{begin:+hintBegin,end:+hintBegin+dur}); const a=e.allDay?utcN(e.begin):localN(e.begin), b=e.allDay?utcN(e.end-1):localN(Math.max(e.begin,e.end-1)); e.sDay=isoOf(a); e.eDay=isoOf(b); }
+  const src=srcOf(e.desc);
+  let memo=String(e.desc||'');
+  if(src) memo=memo.replace(/^(문자에서 넣었어요|메모에서 넣었어요) · 뉴니버스 (문자|빠른 메모)( · )?/,'').trim();
+  const rows=[];
+  if(e.loc) rows.push(`<div class="drow">${ic('pin',22)}<div><small>장소</small>${esc(e.loc)}</div></div>`);
+  rows.push(`<div class="drow">${ic('bell',22)}<div><small>알림</small>${esc(remTxt(e.remind,e.allDay))}</div></div>`);
+  rows.push(`<div class="drow">${ic('cal',22)}<div><small>달력</small>${esc(e.calName||'달력')}${src?' · '+esc(src):''}</div></div>`);
+  if(memo) rows.push(`<div class="drow">${ic('note',22)}<div><small>메모</small>${esc(memo)}</div></div>`);
+  let note='';
+  if(e.repeat) note=`<p class="note">반복 일정이에요. 반복 일정은 아직 이 앱에서 고치거나 지울 수 없어요. 삼성 캘린더에서 고쳐 주세요.</p>`;
+  else if(!e.canEdit) note=`<p class="note">이 일정은 「${esc(e.calName||'다른 달력')}」 것이라 여기서 고칠 수 없어요.</p>`;
+  const can=e.canEdit&&!e.repeat;
+  $('#sheet').innerHTML=`<div class="grab"></div><h2>${esc(e.title||'(제목 없음)')}</h2><div class="dtime">${esc(whenTxt(e))}</div>${rows.join('')}${note}
+    <div class="acts">${can?'<button type="button" class="danger" id="ddel">지우기</button>':''}<button type="button" class="ghost" id="dclose">닫기</button>${can?'<button type="button" class="pri" id="dedit">고치기</button>':''}</div>`;
+  openOv('detail');
+  $('#dclose').onclick=closeOv;
+  if(can){
+    $('#dedit').onclick=()=>openEdit(e);
+    const del=$('#ddel');
+    del.onclick=()=>{
+      if(!del.classList.contains('arm')){ del.classList.add('arm'); del.textContent='한 번 더'; call('vibrate',12); clearTimeout(del._t); del._t=setTimeout(()=>{ del.classList.remove('arm'); del.textContent='지우기'; },3000); return; }
+      const r=J(call('del',String(e.id)),{});
+      if(r&&r.ok){ closeOv(); dropCache(); renderGrid(); renderDay(); toast('일정을 지웠어요'); }
+      else toast(errTxt(r&&r.err,'지우지 못했어요'));
+    };
+  }
+}
+function errTxt(err,def){
+  if(err==='perm') return '달력 허락이 필요해요';
+  if(err==='repeat') return '반복 일정은 삼성 캘린더에서 고쳐 주세요';
+  if(err==='readonly') return '이 달력은 고칠 수 없어요';
+  return def;
+}
+
+/* ---------- 넣기·고치기 ---------- */
+const REM_T=[{v:-1,t:'없음'},{v:0,t:'시작할 때'},{v:10,t:'10분 전'},{v:30,t:'30분 전'},{v:60,t:'1시간 전'},{v:1440,t:'하루 전'}];
+const REM_AD=[{v:-1,t:'없음'},{v:900,t:'전날 오전 9시'},{v:2340,t:'이틀 전 오전 9시'},{v:9540,t:'일주일 전 오전 9시'}];
+function writableCals(){ return cals.filter(c=>c.writable&&(c.visible||c.nv)) }
+function defCal(){
+  const d=+lsGet('nvcal.def',0);
+  if(d>0&&writableCals().some(c=>c.id===d)) return d;
+  const nv=cals.find(c=>c.nv); return nv?nv.id:0;
+}
+function newDraft(n,o){
+  o=o||{};
+  let sMin=540;
+  if(n===tN){ const now=new Date(); sMin=Math.min(23*60,(now.getHours()+1)*60); }
+  return {id:0,cal:defCal(),title:'',loc:'',desc:'',allDay:false,sDay:isoOf(n),eDay:isoOf(n),sMin,eMin:Math.min(1439,sMin+60),remind:30,...o};
+}
+function draftFromEvent(e){
+  if(e.allDay){ const a=utcN(e.begin), b=Math.max(a,utcN(e.end-1)); return {id:e.id,cal:e.cal,title:e.title||'',loc:e.loc||'',desc:e.desc||'',allDay:true,sDay:isoOf(a),eDay:isoOf(b),sMin:540,eMin:600,remind:e.remind==null?-1:e.remind}; }
+  const a=localN(e.begin), b=localN(Math.max(e.begin,e.end-1));
+  return {id:e.id,cal:e.cal,title:e.title||'',loc:e.loc||'',desc:e.desc||'',allDay:false,sDay:isoOf(a),eDay:isoOf(e.end>e.begin?localN(e.end):a),sMin:minOf(e.begin),eMin:minOf(e.end),remind:e.remind==null?-1:e.remind};
+}
+function openEdit(e,draft){
+  if(!(perm.read&&perm.write)){ askPermNow(); toast('먼저 달력 허락을 눌러 주세요'); return; }
+  edit=draft||(e?draftFromEvent(e):newDraft(sel));
+  if(edit.allDay&&!REM_AD.some(r=>r.v===edit.remind)) REM_AD.push({v:edit.remind,t:remTxt(edit.remind,false)});
+  if(!edit.allDay&&!REM_T.some(r=>r.v===edit.remind)) REM_T.push({v:edit.remind,t:remTxt(edit.remind,false)});
+  const wc=writableCals();
+  const calSel=edit.id?'':`<label class="lab" for="fcal">넣을 달력</label><select class="field" id="fcal">${
+    (wc.some(c=>c.nv)?'':`<option value="0"${!edit.cal?' selected':''}>뉴니버스 (처음 넣을 때 만들어요)</option>`)+
+    wc.map(c=>`<option value="${c.id}"${c.id===edit.cal?' selected':''}>${esc(c.name)}${c.kind&&!c.nv?' · '+esc(c.kind):''}</option>`).join('')}</select>`;
+  $('#sheet').innerHTML=`<div class="grab"></div><h2>${edit.id?'일정 고치기':'새 일정'}</h2>
+    <label class="lab" for="ftitle">제목</label><input class="field" id="ftitle" maxlength="80" placeholder="예: 병원 예약" value="${esc(edit.title)}">
+    <label class="rowsw"><span>하루 종일</span><button type="button" class="toggle${edit.allDay?' on':''}" id="fad" aria-label="하루 종일"><i></i></button></label>
+    <span class="lab">시작</span>
+    <div class="two"><label class="field pk"><span id="lsd"></span><input type="date" id="fsd" value="${edit.sDay}" min="1900-01-01" max="2100-12-31" aria-label="시작 날짜"></label><label class="field pk t" id="wst"${edit.allDay?' hidden':''}><span id="lst"></span><input type="time" id="fst" value="${hm(edit.sMin)}" aria-label="시작 시각"></label></div>
+    <span class="lab">끝</span>
+    <div class="two"><label class="field pk"><span id="led"></span><input type="date" id="fed" value="${edit.eDay}" min="1900-01-01" max="2100-12-31" aria-label="끝 날짜"></label><label class="field pk t" id="wet"${edit.allDay?' hidden':''}><span id="let"></span><input type="time" id="fet" value="${hm(edit.eMin)}" aria-label="끝 시각"></label></div>
+    <label class="lab" for="floc">장소</label><input class="field" id="floc" maxlength="120" placeholder="예: 안동병원" value="${esc(edit.loc)}">
+    <label class="lab" for="fdesc">메모</label><textarea class="field" id="fdesc" maxlength="1000" placeholder="적을 것이 있으면 적어 주세요">${esc(edit.desc)}</textarea>
+    <span class="lab">알림</span><div class="chips" id="frem"></div>
+    ${calSel}
+    <p class="note">알림은 휴대폰 기본 달력(삼성 캘린더)이 띄워요.</p>
+    <div class="acts"><button type="button" class="ghost" id="fcancel">취소</button><button type="button" class="pri" id="fsave">저장</button></div>`;
+  openOv('edit');
+  const remRender=()=>{ const L=edit.allDay?REM_AD:REM_T; $('#frem').innerHTML=L.map(r=>`<button type="button" data-v="${r.v}" class="${r.v===edit.remind?'on':''}">${esc(r.t)}</button>`).join(''); };
+  remRender();
+  $('#frem').onclick=ev=>{ const b=ev.target.closest('[data-v]'); if(!b) return; edit.remind=+b.dataset.v; remRender(); };
+  $('#fad').onclick=()=>{
+    edit.allDay=!edit.allDay; $('#fad').classList.toggle('on',edit.allDay);
+    $('#wst').hidden=edit.allDay; $('#wet').hidden=edit.allDay;
+    edit.remind=edit.allDay?-1:30; remRender();
+  };
+  const sd=$('#fsd'), ed=$('#fed'), st=$('#fst'), et=$('#fet');
+  const toMin=v=>{ const m=/^(\d{1,2}):(\d{2})/.exec(v||''); return m?(+m[1])*60+(+m[2]):null };
+  const labels=()=>{
+    const a=nOfIso(sd.value), b=nOfIso(ed.value);
+    $('#lsd').textContent=isNaN(a)?'날짜 고르기':fmtDay(a); $('#led').textContent=isNaN(b)?'날짜 고르기':fmtDay(b);
+    const x=toMin(st.value), y=toMin(et.value);
+    $('#lst').textContent=x==null?'시각':ampm(x); $('#let').textContent=y==null?'시각':ampm(y);
+  };
+  ed.onchange=et.onchange=labels;
+  let lastS=nOfIso(sd.value)*1440+(toMin(st.value)||0);
+  sd.onchange=st.onchange=()=>{
+    // 시작을 옮기면 끝도 같은 길이만큼 따라 옮겨요
+    const ns=nOfIso(sd.value)*1440+(toMin(st.value)||0);
+    const ne=nOfIso(ed.value)*1440+(toMin(et.value)||0);
+    if(!isNaN(ns)&&!isNaN(ne)&&!isNaN(lastS)){
+      const len=Math.max(edit.allDay?0:15,ne-lastS);
+      const e2=ns+len; ed.value=isoOf(Math.floor(e2/1440)); et.value=hm(((e2%1440)+1440)%1440);
+    }
+    lastS=ns; labels();
+  };
+  labels();
+  $('#ftitle').oninput=()=>$('#ftitle').classList.remove('bad');
+  $('#fcancel').onclick=closeOv;
+  $('#fsave').onclick=()=>{
+    const title=$('#ftitle').value.trim();
+    if(!title){ $('#ftitle').classList.add('bad'); $('#ftitle').focus(); toast('제목을 적어 주세요'); return; }
+    let sDay=sd.value, eDay=ed.value||sd.value;
+    if(isNaN(nOfIso(sDay))){ toast('시작 날짜를 골라 주세요'); return; }
+    if(isNaN(nOfIso(eDay))||nOfIso(eDay)<nOfIso(sDay)) eDay=sDay;
+    let sMin=toMin(st.value), eMin=toMin(et.value);
+    if(sMin==null) sMin=540; if(eMin==null) eMin=sMin+60;
+    if(!edit.allDay&&nOfIso(eDay)*1440+eMin<=nOfIso(sDay)*1440+sMin){ toast('끝나는 때가 시작보다 늦어야 해요'); return; }
+    const out={id:edit.id||0,cal:edit.id?edit.cal:(+(($('#fcal')||{}).value||0)),title,loc:$('#floc').value.trim(),desc:$('#fdesc').value.trim(),allDay:edit.allDay,sDay,eDay,sMin,eMin:Math.min(1439,eMin),remind:edit.remind};
+    const r=J(call('save',JSON.stringify(out)),null);
+    if(r&&r.ok){
+      const wasNew=!edit.id;
+      closeOv(); dropCache(); loadCals();
+      goDay(nOfIso(sDay));
+      toast(wasNew?'일정을 넣었어요':'일정을 고쳤어요'); call('vibrate',10);
+    } else toast(errTxt(r&&r.err,'저장하지 못했어요'));
+  };
+}
+
+/* ---------- 설정 ---------- */
+function verLine(){ const o=J(call('appVer'),{}); return o&&o.label?o.label:''; }
+function openSet(){
+  loadPerm(); loadCals();
+  const hid=hidden();
+  let h=`<div class="grab"></div><h2>설정</h2>`;
+  if(perm.read&&perm.write) h+=`<div class="card glass"><b>휴대폰 달력과 이어져 있어요</b><p>문자·메모 앱이 「뉴니버스」 달력에 넣은 일정과, 삼성·구글 달력 일정을 함께 보여 줘요.</p></div>`;
+  else h+=permCard();
+  if(perm.read){
+    h+=`<div class="sec">보이는 달력</div>`;
+    if(!cals.length) h+=`<p class="note">아직 달력이 없어요. 일정을 하나 넣으면 「뉴니버스」 달력이 생겨요.</p>`;
+    h+=cals.map(c=>`<div class="calrow"><i class="sw${c.nv?' nv':''}"></i><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.nv?'문자·메모·이 앱이 같이 써요':(c.kind?c.kind+' · ':'')+(c.account||''))}${c.writable?'':' · 보기만'}</small></div><button type="button" class="toggle${hid.indexOf(c.id)<0?' on':''}" data-cal="${c.id}" aria-label="${esc(c.name)} 보이기"><i></i></button></div>`).join('');
+    const wc=writableCals();
+    if(wc.length>1){
+      const d=defCal();
+      h+=`<div class="sec">새 일정을 넣을 달력</div><select class="field" id="sdef" style="margin-top:6px">${wc.map(c=>`<option value="${c.id}"${c.id===d?' selected':''}>${esc(c.name)}${c.kind&&!c.nv?' · '+esc(c.kind):''}</option>`).join('')}</select>`;
+    }
+  }
+  h+=`<div class="sec">알아 두실 것</div>
+    <div class="card glass"><b>음력 · 공휴일</b><p>한국천문연구원 달력 자료를 폰 안에 넣어 두고 봐요. 인터넷은 쓰지 않아요. 2026·2027년은 확정된 날, 2028년은 발표 전 자료, 2029·2030년은 법에 따라 셈한 날이에요. 임시공휴일은 정해지면 새 버전에 넣을게요.</p></div>
+    <div class="card glass"><b>알림</b><p>일정 알림은 휴대폰 기본 달력 앱(삼성 캘린더)이 띄워요.</p></div>
+    <div class="card glass"><b>다른 앱에서 달력 열기</b><p>다른 앱이 달력을 열 때 고르는 창이 뜨면 「뉴니버스 달력」을 고르고 「항상」을 눌러 주세요.</p></div>
+    <div class="acts"><button type="button" class="ghost" id="sclose">닫기</button></div>
+    <div id="foot">${esc(verLine())}</div>`;
+  $('#sheet').innerHTML=h;
+  openOv('set');
+  $('#sclose').onclick=closeOv;
+  $('#sheet').onclick=ev=>{
+    const t=ev.target.closest('[data-cal]');
+    if(t){ const id=+t.dataset.cal; let hh=hidden(); const i=hh.indexOf(id); if(i<0) hh.push(id); else hh.splice(i,1); lsSet('nvcal.hidden',hh); t.classList.toggle('on',hh.indexOf(id)<0); dropCache(); renderGrid(); renderDay(); return; }
+    const a=ev.target.closest('[data-act]'); if(a) doAct(a.dataset.act);
+  };
+  const sdef=$('#sdef'); if(sdef) sdef.onchange=()=>lsSet('nvcal.def',+sdef.value);
+}
+
+function askPermNow(){ lsSet('nvcal.asked',true); call('askPerm'); }
+function doAct(a){ if(a==='ask') askPermNow(); if(a==='settings') call('openAppSettings'); }
+
+/* ---------- 이벤트 ---------- */
+$('#btnPrev').onclick=()=>goMonth(-1);
+$('#btnNext').onclick=()=>goMonth(1);
+$('#btnToday').onclick=()=>goDay(tN);
+$('#btnSet').onclick=openSet;
+$('#fab').onclick=()=>{ call('vibrate',8); openEdit(null); };
+$('#grid').onclick=e=>{ const b=e.target.closest('.c'); if(!b) return; const n=+b.dataset.n; if(n===sel&&!b.classList.contains('out')){ return; } goDay(n); };
+$('#day').onclick=e=>{
+  const a=e.target.closest('[data-act]'); if(a){ doAct(a.dataset.act); return; }
+  const r=e.target.closest('.ev'); if(r) openDetail(+r.dataset.id,+r.dataset.b);
+};
+$('#overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeOv(); });
+(function swipe(){
+  const g=$('#gridwrap'); let x0=null,y0=0,t0=0;
+  g.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); },{passive:true});
+  g.addEventListener('touchend',e=>{ if(x0==null) return; const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-t0<800){ goMonth(dx<0?1:-1); } },{passive:true});
+})();
+
+function applyPending(){
+  const p=J(call('pending'),{})||{};
+  if(p.date){ const n=nOfIso(p.date); if(!isNaN(n)) goDay(n); }
+  if(p.event){ openDetail(p.event); return; }
+  if(p.edit){ const e=J(call('event',String(p.edit)),null); if(e&&e.ok&&e.canEdit&&!e.repeat) openEdit(e); else if(e&&e.ok) openDetail(p.edit); return; }
+  if(p.insert){
+    const q=p.insert; let o={title:q.title||'',loc:q.loc||'',desc:q.desc||''};
+    if(q.begin){
+      if(q.allDay){ const a=utcN(q.begin), b=q.end?Math.max(a,utcN(q.end-1)):a; o.allDay=true; o.sDay=isoOf(a); o.eDay=isoOf(b); o.remind=-1; goDay(a); }
+      else { const a=localN(q.begin); const en=q.end&&q.end>q.begin?q.end:q.begin+36e5; o.sDay=isoOf(a); o.eDay=isoOf(localN(en)); o.sMin=minOf(q.begin); o.eMin=minOf(en); goDay(a); }
+    } else if(q.allDay){ o.allDay=true; o.remind=-1; }
+    openEdit(null,newDraft(sel,o));
+  }
+}
+function refresh(){ loadPerm(); loadCals(); dropCache(); renderGrid(); renderDay(); if(ov==='set') openSet(); }
+window.NV_resume=()=>{ if(ov==='edit'){ loadPerm(); return; } refresh(); };
+let chT=0;
+window.NV_changed=()=>{ clearTimeout(chT); chT=setTimeout(()=>{ dropCache(); loadCals(); renderGrid(); renderDay(); },400); };
+window.NV_perm=()=>{ refresh(); if(perm.read) toast('달력과 이어졌어요'); };
+window.NV_pending=()=>applyPending();
+window.NV_back=()=>{ if(!$('#overlay').hidden){ closeOv(); return true; } return false; };
+
+loadPerm(); loadCals();
+renderGrid(); renderDay();
+applyPending();
+if(perm.state==='ask'&&!perm.read&&!lsGet('nvcal.asked',false)) askPermNow();
+</script>
+</body>
+</html>

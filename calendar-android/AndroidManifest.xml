@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.newniverse.calendar">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+
+  <!-- 휴대폰 달력(CalendarContract) 읽기·쓰기. 문자 앱이 넣는 「뉴니버스」 달력 일정도 여기서 보여요. -->
+  <uses-permission android:name="android.permission.READ_CALENDAR"/>
+  <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- 인터넷 권한 없음. 음력·공휴일은 앱 안 표(한국천문연구원 달력자료)로만 계산해요. -->
+
+  <application android:label="뉴니버스 달력" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+      android:supportsRtl="true" android:usesCleartextTraffic="false" android:allowBackup="false" android:theme="@style/NV">
+
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.APP_CALENDAR"/>
+      </intent-filter>
+      <!-- 날짜 열기: content://com.android.calendar/time/<밀리초> -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content" android:host="com.android.calendar" android:mimeType="time/epoch"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content" android:host="com.android.calendar" android:pathPrefix="/time"/>
+      </intent-filter>
+      <!-- 일정 하나 보기: content://com.android.calendar/events/<id> -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="vnd.android.cursor.item/event"/>
+      </intent-filter>
+      <!-- 일정 넣기·고치기 (Intent.ACTION_INSERT / ACTION_EDIT, Events.CONTENT_URI) -->
+      <intent-filter>
+        <action android:name="android.intent.action.INSERT"/>
+        <action android:name="android.intent.action.EDIT"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="vnd.android.cursor.dir/event"/>
+        <data android:mimeType="vnd.android.cursor.item/event"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
