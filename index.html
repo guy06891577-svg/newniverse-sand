@@ -63,12 +63,12 @@
   #qp .qslider input{flex:1;accent-color:#b9a8ff;height:28px}
   #qp .qgrip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin:6px auto 2px}
   /* UI 스타일별 패널 */
-  #phone[data-ui=orbit] #qp{--bg:radial-gradient(120% 90% at 50% 0%,rgba(60,40,120,.85),rgba(12,10,32,.85));--on:radial-gradient(circle at 35% 30%,#ffe3a1,#e6a04a 60%,#9a5a20);--r:999px}
+  #phone[data-ui=orbit] #qp{--bg:radial-gradient(120% 90% at 50% 0%,rgba(60,40,120,.85),rgba(12,10,32,.85));--on:radial-gradient(circle at 35% 30%,#e8f4ff,#6fd3ff 60%,#5a3db8);--r:999px}
   #phone[data-ui=orbit] #qp .qgrid button{border-radius:50%;aspect-ratio:1;height:auto}
-  #phone[data-ui=dune] #qp{--bg:linear-gradient(180deg,rgba(90,58,34,.88),rgba(150,100,58,.85));--tile:rgba(255,230,190,.16);--on:linear-gradient(135deg,#f3c27a,#c9783a);--r:18px 30px 18px 30px;border-radius:0 0 50% 50%/0 0 28px 28px}
+  #phone[data-ui=dune] #qp{--bg:linear-gradient(180deg,rgba(42,32,72,.88),rgba(70,58,110,.85));--tile:rgba(200,210,255,.16);--on:linear-gradient(135deg,#9ae8ff,#8f6bff);--r:18px 30px 18px 30px;border-radius:0 0 50% 50%/0 0 28px 28px}
   #phone[data-ui=bojagi] #qp{--bg:rgba(240,230,210,.95);--tile:rgba(120,90,60,.12);--on:#b8433a;--fg:#2e2218;--sub:#6b5844;--r:8px;font-family:"Noto Serif KR","Nanum Myeongjo",serif;border:2px solid #b8433a;border-top:none}
   #phone[data-ui=bojagi] #qp .qgrid button.on,#phone[data-ui=bojagi] #qp .pill.on{color:#fff4ea}
-  #phone[data-ui=bojagi] #qp .qslider input{accent-color:#b8433a}#phone[data-ui=dune] #qp .qslider input{accent-color:#f3c27a}#phone[data-ui=orbit] #qp .qslider input{accent-color:#ffd27a}
+  #phone[data-ui=bojagi] #qp .qslider input{accent-color:#b8433a}#phone[data-ui=dune] #qp .qslider input{accent-color:#9ae8ff}#phone[data-ui=orbit] #qp .qslider input{accent-color:#c3b6ff}
   #phone[data-ui=bojagi] #qp .qgrip{background:#b8433a}
   #drawer{position:absolute;left:0;right:0;top:0;bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)));z-index:9;display:flex;flex-direction:column;background:rgba(10,8,26,.72);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);transform:translateY(100%);opacity:0;pointer-events:none}
   #drawer.open{pointer-events:auto}
@@ -80,7 +80,7 @@
   #drawer .dsearch{margin:6px 16px 12px;height:52px;border-radius:26px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid rgba(255,255,255,.2)}
   #drawer .dsearch input{flex:1;background:none;border:none;color:#fff;font-size:16px;outline:none}
   #drawer .dsearch input::placeholder{color:rgba(255,255,255,.6)}
-  #phone[data-ui=dune] #drawer{background:rgba(70,44,26,.72)}
+  #phone[data-ui=dune] #drawer{background:rgba(36,28,58,.72)}
   #phone[data-ui=bojagi] #drawer{background:rgba(240,230,210,.92);color:#2e2218}
   #phone[data-ui=bojagi] #drawer .da{color:#2e2218}#phone[data-ui=bojagi] #drawer .dsearch{background:rgba(120,90,60,.12);border-color:#b8433a}#phone[data-ui=bojagi] #drawer .dsearch input{color:#2e2218}#phone[data-ui=bojagi] #drawer .dsearch input::placeholder{color:#6b5844}
   #settings{--fs:1;position:absolute;left:0;right:0;top:0;bottom:var(--navh,calc(64px + env(safe-area-inset-bottom)));z-index:10;overflow:hidden;color:#fff;
@@ -125,9 +125,9 @@
   #settings .empty{text-align:center;opacity:.65;padding:40px 0}
   #phone[data-ui=orbit] #settings{background:radial-gradient(130% 80% at 50% -10%,rgba(110,70,200,.6),rgba(8,6,24,.94) 65%),rgba(8,6,24,.92)}
   #phone[data-ui=orbit] #settings .card{border-radius:34px}
-  #phone[data-ui=dune] #settings{background:linear-gradient(180deg,rgba(110,72,42,.92),rgba(60,38,22,.95))}
-  #phone[data-ui=dune] #settings .card{background:rgba(255,230,190,.1);border-color:rgba(255,225,180,.2);border-radius:22px 34px 22px 34px}
-  #phone[data-ui=dune] #settings .sw.on{background:linear-gradient(135deg,#f3c27a,#c9783a)}
+  #phone[data-ui=dune] #settings{background:linear-gradient(180deg,rgba(70,52,110,.92),rgba(28,22,48,.95))}
+  #phone[data-ui=dune] #settings .card{background:rgba(200,210,255,.1);border-color:rgba(180,190,255,.2);border-radius:22px 34px 22px 34px}
+  #phone[data-ui=dune] #settings .sw.on{background:linear-gradient(135deg,#9ae8ff,#8f6bff)}
   #phone[data-ui=bojagi] #settings{background:#efe6d2;color:#2e2218;font-family:"Noto Serif KR","Nanum Myeongjo",serif}
   #phone[data-ui=bojagi] #settings .card{background:rgba(255,252,244,.8);border:1.5px solid rgba(184,67,58,.35);border-radius:10px}
   #phone[data-ui=bojagi] #settings .ph button,#phone[data-ui=bojagi] #settings .btnrow button{background:rgba(120,90,60,.14)}
@@ -374,7 +374,7 @@
   #hint{color:rgba(255,255,255,.6);letter-spacing:.2px}
   /* 다른 UI 스타일은 각자의 색을 지킴 */
   #phone[data-ui=bojagi] .seg button.on{background:#b8433a;color:#fff4ea;border-color:transparent;box-shadow:none}
-  #phone[data-ui=dune] .seg button.on{background:linear-gradient(135deg,#f3c27a,#c9783a);color:#2a1606;border-color:transparent}
+  #phone[data-ui=dune] .seg button.on{background:linear-gradient(135deg,#9ae8ff,#8f6bff);color:#0a0820;border-color:transparent}
   /* v25 독 누름 반응 */
   #dkp{position:absolute;z-index:4;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.6);
     background:radial-gradient(circle,rgba(190,240,255,.42) 0%,rgba(150,140,255,.18) 45%,rgba(150,140,255,0) 70%);box-shadow:inset 0 0 0 1px rgba(200,240,255,.22);transition:opacity .35s ease,transform .35s ease}
@@ -528,8 +528,10 @@
   @keyframes nhPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   #nh.listen #nhBar{border-color:rgba(170,200,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(160,200,255,.22),0 0 36px rgba(120,160,255,.2)}
   /* v48 운전 모드: 홈을 건드리지 않는 큰 유리 화면(검색창만 있는 홈 위에 덮음). 하늘→보라, 선 아이콘만. */
-  #nhDrive{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;padding:28px 22px 24px;box-sizing:border-box;
-    background:linear-gradient(180deg,rgba(8,18,46,.58),rgba(24,10,48,.78));-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15)}
+  #nhDrive{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;padding:calc(28px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;
+    background:linear-gradient(180deg,rgba(8,18,46,.58),rgba(24,10,48,.78));-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);overflow:hidden}
+  #nhDrive .drv-busslot{flex:none;height:0;margin:0;pointer-events:none;visibility:hidden}
+  #nhDrive .drv-busslot.on{visibility:hidden;margin:8px 0 10px}
   #nhDrive.on{display:flex}
   #nh.drive #nhUI{opacity:0!important;pointer-events:none!important}
   #nhDrive .drv-hd{text-align:center;margin:6px 0 4px}
@@ -552,7 +554,7 @@
   #nhDrive .drv-acc button{flex:1;min-width:120px;min-height:44px;border-radius:14px;border:1px solid transparent;color:#fff;font:700 14.5px var(--nv-font,system-ui,sans-serif);
     background:linear-gradient(rgba(16,18,48,.62),rgba(16,18,48,.62)) padding-box,linear-gradient(135deg,#7fe7ff,#9b8cff) border-box}
   #nhDrive .drv-acc button.sub{background:rgba(255,255,255,.08);border-color:rgba(180,200,255,.3)}
-  #nhDrive .drv-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  #nhDrive .drv-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
   #nhDrive .drv-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:118px;padding:16px 8px;
     border-radius:22px;border:1px solid transparent;color:#eef4ff;font:700 17px/1.2 var(--nv-font,system-ui,sans-serif);
     background:linear-gradient(rgba(16,18,48,.62),rgba(16,18,48,.62)) padding-box,linear-gradient(135deg,#7fe7ff,#9b8cff) border-box}
@@ -561,7 +563,7 @@
   #nhDrive .drv-yesno{display:none;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
   #nhDrive.ask .drv-yesno{display:grid}
   #nhDrive.ask .drv-grid{display:none}
-  #nhDrive .drv-foot{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  #nhDrive .drv-foot{display:flex;flex-direction:column;gap:10px;margin-top:12px;flex:none}
   #nhDrive .drv-mic,#nhDrive .drv-off{height:54px;border-radius:27px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
     color:#e8efff;font:700 16px/1 var(--nv-font,system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:8px}
   #nhDrive .drv-mic .ni,#nhDrive .drv-off .ni{width:20px;height:20px}
@@ -1377,7 +1379,7 @@ UIM.orbit=(c,pi)=>{
   if(P.widget){txt(c,np.date,W/2,top-6,{size:15,w:600});
     const sy=top+20;c.save();rr(c,W*.18,sy,W*.64,40,20);c.fillStyle='rgba(255,255,255,.14)';c.fill();c.strokeStyle='rgba(255,255,255,.3)';c.stroke();c.restore();
     c.strokeStyle='rgba(255,255,255,.85)';glyph(c,'search',W/2-78,sy+20,17,1.8);txt(c,'무엇이든 물어보세요',W/2+10,sy+11,{size:15,color:'rgba(255,255,255,.9)'});hit(pi,W*.18,sy,W*.64,40,'통합 검색')}
-  else if(P.card){txt(c,'“아무도 시도하지 않은 길이 새로운 세계가 됩니다.”',W/2,top,{size:14,w:600,color:'#f5dfb0'})}
+  else if(P.card){txt(c,'“아무도 시도하지 않은 길이 새로운 세계가 됩니다.”',W/2,top,{size:14,w:600,color:'#dce8ff'})}
   else txt(c,'나의 앱 은하',W/2,top-4,{size:16,w:700});
   const y0=top+(P.widget?78:38),y1=essY-66,cx=W/2,cy=(y0+y1)/2;
   const items=fitItems(P.apps,12),n=items.length;
@@ -1385,11 +1387,11 @@ UIM.orbit=(c,pi)=>{
   const rxM=W/2-40,ryM=(y1-y0)/2-22;
   // 해
   const sunR=Math.min(54,rxM*.58-38);
-  const g=c.createRadialGradient(cx,cy,0,cx,cy,sunR*2.2);g.addColorStop(0,'rgba(255,225,160,.55)');g.addColorStop(.45,'rgba(255,170,90,.18)');g.addColorStop(1,'rgba(255,150,80,0)');
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,sunR*2.2);g.addColorStop(0,'rgba(160,230,255,.55)');g.addColorStop(.45,'rgba(143,107,255,.22)');g.addColorStop(1,'rgba(111,211,255,0)');
   c.fillStyle=g;c.beginPath();c.arc(cx,cy,sunR*2.2,0,7);c.fill();
-  c.save();c.beginPath();c.arc(cx,cy,sunR,0,7);const sg=c.createRadialGradient(cx-sunR*.3,cy-sunR*.3,2,cx,cy,sunR);sg.addColorStop(0,'rgba(255,240,205,.95)');sg.addColorStop(1,'rgba(230,150,70,.85)');c.fillStyle=sg;c.fill();c.restore();
-  if(P.widget){txt(c,np.hm,cx,cy-sunR*.32,{size:sunR*.62,w:300,color:'#3a1d05',shadow:false});txt(c,'지금',cx,cy+sunR*.3,{size:12,w:700,color:'#5a3410',shadow:false});hit(pi,cx-sunR,cy-sunR,sunR*2,sunR*2,'시계')}
-  else{c.strokeStyle='#5a3410';glyph(c,P.card?'planet':'sparkle',cx,cy,sunR*.9,2);hit(pi,cx-sunR,cy-sunR,sunR*2,sunR*2,'뉴니버스')}
+  c.save();c.beginPath();c.arc(cx,cy,sunR,0,7);const sg=c.createRadialGradient(cx-sunR*.3,cy-sunR*.3,2,cx,cy,sunR);sg.addColorStop(0,'rgba(232,244,255,.95)');sg.addColorStop(1,'rgba(111,211,255,.85)');c.fillStyle=sg;c.fill();c.restore();
+  if(P.widget){txt(c,np.hm,cx,cy-sunR*.32,{size:sunR*.62,w:300,color:'#1a1540',shadow:false});txt(c,'지금',cx,cy+sunR*.3,{size:12,w:700,color:'#2a2460',shadow:false});hit(pi,cx-sunR,cy-sunR,sunR*2,sunR*2,'시계')}
+  else{c.strokeStyle='#2a2460';glyph(c,P.card?'planet':'sparkle',cx,cy,sunR*.9,2);hit(pi,cx-sunR,cy-sunR,sunR*2,sunR*2,'뉴니버스')}
   const pos=[];
   rings.forEach((cnt,k)=>{
     const f=rings.length===1?.78:(k===0?.58:1),rx=rxM*f,ry=ryM*f;
@@ -1405,7 +1407,7 @@ UIM.orbit=(c,pi)=>{
   const dc=dockCtx(pi);
   // 초승달 필수 앱
   dc.save();dc.beginPath();dc.moveTo(10,essY+8);dc.quadraticCurveTo(W/2,essY-34,W-10,essY+8);dc.quadraticCurveTo(W/2,essY+40,10,essY+8);
-  dc.fillStyle='rgba(255,255,255,.07)';dc.fill();dc.strokeStyle='rgba(255,220,170,.25)';dc.stroke();dc.restore();
+  dc.fillStyle='rgba(255,255,255,.07)';dc.fill();dc.strokeStyle='rgba(180,210,255,.28)';dc.stroke();dc.restore();
   DOCK.forEach((a,i)=>{const t=(i+.5)/Math.max(1,DOCK.length),x=W*(.1+.8*t),y=essY+8-Math.sin(Math.PI*t)*22;planet(dc,a,x,y,29,true);addItemHit(pi,a,x-40,y-34,80,78)});
   return {dotsY:NY-14};
 };
@@ -1428,9 +1430,9 @@ UIM.dune=(c,pi)=>{
   const P=PAGES[pi],NY=navY(),essTop=NY-112,np=nowParts();let y=64;
   if(P.widget){txt(c,np.hm,22,y-4,{size:68,w:200,align:'left'});txt(c,np.date,24,y+76,{size:15,w:600,align:'left'});
     hit(pi,18,y,W-36,96,'시계');y+=108;
-    c.save();rr(c,18,y,W-36,42,21);c.fillStyle='rgba(245,222,180,.85)';c.fill();c.restore();
-    c.strokeStyle='#5a4026';glyph(c,'search',46,y+21,17,1.8);txt(c,'무엇이든 찾아보세요',62,y+12,{size:15,w:500,align:'left',color:'#5a4026',shadow:false});hit(pi,18,y,W-36,42,'통합 검색');y+=56}
-  else if(P.card){c.save();rr(c,18,y,W-36,84,22);const g=c.createLinearGradient(18,y,W-18,y+84);g.addColorStop(0,'rgba(230,184,92,.45)');g.addColorStop(1,'rgba(123,63,228,.35)');c.fillStyle=g;c.fill();c.restore();
+    c.save();rr(c,18,y,W-36,42,21);c.fillStyle='rgba(220,226,255,.85)';c.fill();c.restore();
+    c.strokeStyle='#2a2460';glyph(c,'search',46,y+21,17,1.8);txt(c,'무엇이든 찾아보세요',62,y+12,{size:15,w:500,align:'left',color:'#2a2460',shadow:false});hit(pi,18,y,W-36,42,'통합 검색');y+=56}
+  else if(P.card){c.save();rr(c,18,y,W-36,84,22);const g=c.createLinearGradient(18,y,W-18,y+84);g.addColorStop(0,'rgba(111,211,255,.45)');g.addColorStop(1,'rgba(123,63,228,.35)');c.fillStyle=g;c.fill();c.restore();
     txt(c,'아무도 시도하지 않은 길이',36,y+18,{size:18,w:700,align:'left'});txt(c,'새로운 세계가 됩니다.',36,y+46,{size:18,w:700,align:'left'});hit(pi,18,y,W-36,84,'오늘의 한마디');y+=100}
   else{txt(c,'모든 앱',24,y,{size:22,w:700,align:'left'});y+=40}
   const rowH=96,rows=Math.max(1,Math.floor((essTop-14-y)/rowH)),items=fitItems(P.apps,rows*4);
@@ -1439,13 +1441,13 @@ UIM.dune=(c,pi)=>{
     // 지층 띠
     c.save();c.beginPath();c.moveTo(0,by+8+Math.sin(ph)*6);for(let x=0;x<=W;x+=12)c.lineTo(x,by+8+Math.sin(x/W*Math.PI*2+ph)*7);
     c.lineTo(W,by+rowH+6);for(let x=W;x>=0;x-=12)c.lineTo(x,by+rowH+6+Math.sin(x/W*Math.PI*2+ph+1.3)*7);c.closePath();
-    const sg=c.createLinearGradient(0,by,0,by+rowH);sg.addColorStop(0,`rgba(240,200,140,${r%2?.10:.16})`);sg.addColorStop(1,'rgba(200,140,90,.03)');c.fillStyle=sg;c.fill();
-    c.strokeStyle='rgba(255,225,180,.28)';c.lineWidth=1.2;c.beginPath();for(let x=0;x<=W;x+=12){const yy=by+8+Math.sin(x/W*Math.PI*2+ph)*7;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();c.restore();
+    const sg=c.createLinearGradient(0,by,0,by+rowH);sg.addColorStop(0,`rgba(180,200,255,${r%2?.10:.16})`);sg.addColorStop(1,'rgba(120,100,180,.03)');c.fillStyle=sg;c.fill();
+    c.strokeStyle='rgba(180,210,255,.28)';c.lineWidth=1.2;c.beginPath();for(let x=0;x<=W;x+=12){const yy=by+8+Math.sin(x/W*Math.PI*2+ph)*7;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();c.restore();
     for(let k=0;k<4;k++){const a=items[r*4+k];if(!a)break;const cx=W*(.125+.25*k),cy=by+40+Math.sin(cx/W*Math.PI*2+ph)*7;pebble(c,a,cx,cy);addItemHit(pi,a,cx-42,cy-30,84,82)}}
   const dc=dockCtx(pi);
   // 언덕 필수 앱
   dc.save();dc.beginPath();dc.moveTo(0,essTop+30);dc.bezierCurveTo(W*.3,essTop-14,W*.7,essTop-14,W,essTop+30);dc.lineTo(W,NY-4);dc.lineTo(0,NY-4);dc.closePath();
-  const dg=dc.createLinearGradient(0,essTop,0,NY);dg.addColorStop(0,'rgba(236,196,140,.30)');dg.addColorStop(1,'rgba(150,95,60,.18)');dc.fillStyle=dg;dc.fill();dc.strokeStyle='rgba(255,225,180,.4)';dc.stroke();dc.restore();
+  const dg=dc.createLinearGradient(0,essTop,0,NY);dg.addColorStop(0,'rgba(180,190,255,.30)');dg.addColorStop(1,'rgba(90,70,140,.18)');dc.fillStyle=dg;dc.fill();dc.strokeStyle='rgba(180,210,255,.4)';dc.stroke();dc.restore();
   DOCK.forEach((a,i)=>{const cx=W*(i+.5)/Math.max(1,DOCK.length),cy=essTop+44;if(setIconAt(dc,a,cx,cy,58)){txt(dc,a.n,cx,cy+33,{size:14,w:800});addItemHit(pi,a,cx-44,cy-34,88,86);return}dc.save();dc.beginPath();dc.arc(cx,cy,27,0,7);const g=dc.createLinearGradient(cx-27,cy-27,cx+27,cy+27);g.addColorStop(0,a.c1);g.addColorStop(1,a.c2);dc.fillStyle=g;dc.shadowColor='rgba(60,30,10,.4)';dc.shadowBlur=10;dc.shadowOffsetY=4;dc.fill();dc.restore();
     emo(dc,a.e,cx,cy,26);txt(dc,a.n,cx,cy+33,{size:14,w:700});addItemHit(pi,a,cx-44,cy-34,88,86)});
   return {dotsY:essTop-16};
@@ -1454,7 +1456,7 @@ function pebble(c,a,cx,cy){
   if(setIconAt(c,a,cx,cy,58)){txt(c,a.n,cx,cy+31,{size:14,w:800});return}
   const w=60,h=52;c.save();c.shadowColor='rgba(40,20,5,.45)';c.shadowBlur=10;c.shadowOffsetY=5;
   c.beginPath();c.ellipse(cx,cy,w/2,h/2,-.08,0,7);
-  if(a.folder){c.fillStyle='rgba(245,222,180,.32)';c.fill();c.shadowColor='transparent';c.strokeStyle='rgba(255,235,200,.6)';c.stroke();
+  if(a.folder){c.fillStyle='rgba(200,210,255,.32)';c.fill();c.shadowColor='transparent';c.strokeStyle='rgba(200,220,255,.6)';c.stroke();
     a.items.slice(0,4).forEach((b,i)=>emo(c,b.e,cx-11+(i%2)*22,cy-10+((i/2)|0)*20,15,b.t))}
   else{const g=c.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);g.addColorStop(0,a.c1);g.addColorStop(1,a.c2);c.fillStyle=g;c.fill();c.shadowColor='transparent';
     const hl=c.createLinearGradient(0,cy-h/2,0,cy);hl.addColorStop(0,'rgba(255,255,255,.35)');hl.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hl;c.beginPath();c.ellipse(cx,cy-h*.12,w*.42,h*.3,-.08,0,7);c.fill();emo(c,a.e,cx,cy,26,a.t)}
@@ -3971,7 +3973,28 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function busGaps(){const lo=38,hi=dockTop()-2,iv=(hitRects[cur]||[]).filter(h=>h.src!=='dock'&&h.h<H*.6).map(h=>[h.y-2,h.y+h.h+2]).sort((a,b)=>a[0]-b[0]);
   const g=[];let y=lo;iv.forEach(([a,b])=>{if(a>y)g.push([y,Math.min(a,hi)]);y=Math.max(y,b)});if(hi>y)g.push([y,hi]);return g.filter(x=>x[1]>x[0])}
 function busFit(h){const g=busGaps().filter(x=>x[1]-x[0]>=h);return g.length?g[g.length-1][1]-h:null}
+function busDriveClear(){BEL.style.maxHeight='';BEL.style.overflowY='';BEL.classList.remove('drv');const sl=$('drvBusSlot');if(sl){sl.hidden=true;sl.classList.remove('on');sl.style.height='0px'}}
 function busPlace(){
+  busDriveClear();
+  if(typeof drvOn==='function'&&drvOn()&&BEL.style.display!=='none'){   // v55: 운전 화면에서 「운전 중」 제목·아래 단추와 겹치지 않게
+    const drv=$('nhDrive'), foot=drv&&drv.querySelector('.drv-foot'), pr=phone.getBoundingClientRect();
+    if(!BUS.cp&&!BUS.expand){BUS.cp=true;BUS.html='';busRender()}
+    BEL.classList.add('pin','top','drv');BEL.style.bottom='';
+    let top=80;
+    const bump=sel=>{const e=drv&&drv.querySelector(sel);if(!e)return;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return;const r=e.getBoundingClientRect();if(r.height>0)top=Math.max(top,Math.round(r.bottom-pr.top+12))};
+    bump('.drv-hd');bump('.drv-line');bump('.drv-diag');bump('.drv-acc.on');
+    const sl=$('drvBusSlot');
+    if(sl){
+      const cap=foot?Math.max(48,Math.round(foot.getBoundingClientRect().top-pr.top-top-12)):160;
+      const h=Math.min(Math.max(48,Math.round(BEL.offsetHeight||50)),cap);
+      sl.hidden=false;sl.classList.add('on');sl.style.height=h+'px';
+      const sr=sl.getBoundingClientRect();
+      top=Math.max(top,Math.round(sr.top-pr.top));
+      BEL.style.maxHeight=h+'px';BEL.style.overflowY='auto';
+    }
+    BEL.style.top=top+'px';
+    if(!sl&&foot){const fr=foot.getBoundingClientRect();const max=Math.max(48,Math.round(fr.top-pr.top-top-12));BEL.style.maxHeight=max+'px';BEL.style.overflowY='auto'}
+    return}
   if(nhOn()){BEL.classList.add('pin','top');if(!BUS.cp&&!BUS.expand){BUS.cp=true;BUS.html='';busRender()}BEL.style.bottom='';BEL.style.top=(BUS_TOPY+14)+'px';return}   // v38b 앱 없는 홈: 위쪽에 떠오름
   if(busPinOn()){BEL.classList.add('pin');BEL.classList.toggle('top',busPos()==='top');
     if(!BUS.cp){BUS.cp=true;BUS.html='';busRender()}
@@ -5883,6 +5906,7 @@ function drvEl(){let el=$('nhDrive');if(el)return el;
     <div class="drv-acc" id="drvAcc" role="note"><b>문자를 읽어 드리려면 알림 접근을 켜 주세요</b><p>설정에서 ‘뉴니버스 알림 배지’를 켜면 돼요. 내용은 이 폰에서만 읽고 저장하거나 보내지 않아요.</p>
       <p class="rs">켜는 단추가 흐리거나 ‘제한된 설정’이라고 나오면: 앱 정보 › 오른쪽 위 점 세 개 › ‘제한된 설정 허용’을 누른 뒤 다시 켜 주세요.</p>
       <div class="row"><button type="button" data-a="acc">알림 접근 열기</button><button type="button" class="sub" data-a="appinfo">앱 정보 열기</button></div></div>
+    <div class="drv-busslot" id="drvBusSlot" hidden></div>
     <div class="drv-yesno"><button type="button" class="drv-btn" data-a="yes">${ico('phone')}<span>확인</span></button><button type="button" class="drv-btn" data-a="no">${ico('xmark')}<span>취소</span></button></div>
     <div class="drv-grid">
       <button type="button" class="drv-btn" data-a="call">${ico('phone')}<span>전화</span></button>
@@ -5898,7 +5922,7 @@ function drvEl(){let el=$('nhDrive');if(el)return el;
   NHEL.appendChild(el);return el}
 function drvPaint(){const el=drvEl();el.classList.toggle('on',!!DRV.on);el.classList.toggle('ask',!!(DRV.on&&DRV.wait&&(DRV.wait.kind==='call'||DRV.wait.kind==='send')));NHEL.classList.toggle('drive',!!DRV.on);
   const line=$('drvLine');if(line)line.textContent=DRV.line||'말할 수 있어요';
-  const mic=el.querySelector('.drv-mic');if(mic)mic.classList.toggle('on',!!(NH.listen||NH.speechUi));drvDiagPaint()}
+  const mic=el.querySelector('.drv-mic');if(mic)mic.classList.toggle('on',!!(NH.listen||NH.speechUi));drvDiagPaint();try{if(typeof busPlace==='function')busPlace()}catch(_){}}
 // v50 진단 줄: 앱(알림 서비스)이 적어 둔 「마지막 문자 시각 · 결과」를 작게. 내용·보낸 사람은 안 보여 줌
 const DRV_WHY={ok:'읽음',off:'건너뜀 · 운전 모드 꺼짐',empty:'건너뜀 · 내용 없음',dup:'건너뜀 · 이미 읽은 알림',same:'건너뜀 · 2분 안 같은 내용',tts:'못 읽음 · 음성 엔진 오류',vol0:'읽음 · 미디어 소리 0',err:'못 읽음 · 오류'};
 function drvDiagText(st){st=st||{};const d=st.diag||{};
