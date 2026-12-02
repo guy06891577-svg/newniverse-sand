@@ -77,12 +77,13 @@ final class CalData {
     Cursor q=null;
     try{
       q=c.getContentResolver().query(Calendars.CONTENT_URI,new String[]{Calendars._ID,Calendars.CALENDAR_DISPLAY_NAME,Calendars.ACCOUNT_NAME,
-          Calendars.ACCOUNT_TYPE,Calendars.CALENDAR_ACCESS_LEVEL,Calendars.VISIBLE},null,null,Calendars._ID);
+          Calendars.ACCOUNT_TYPE,Calendars.CALENDAR_ACCESS_LEVEL,Calendars.VISIBLE,Calendars.CALENDAR_COLOR},null,null,Calendars._ID);
       while(q!=null&&q.moveToNext()){
         JSONObject o=new JSONObject();
         String acc=s(q,2), type=s(q,3);
         boolean nv=ACC.equals(acc)&&ACC_TYPE.equals(type);
-        o.put("id",q.getLong(0)); o.put("name",nv?"뉴니버스":s(q,1)); o.put("account",acc);
+        o.put("id",q.getLong(0)); o.put("name",nv?"뉴니버스":s(q,1)); o.put("account",acc); o.put("type",type);
+        try{ o.put("color",q.isNull(6)?0:q.getInt(6)); }catch(Exception e){ o.put("color",0); }
         o.put("nv",nv); o.put("writable",q.getInt(4)>=Calendars.CAL_ACCESS_CONTRIBUTOR); o.put("visible",q.getInt(5)!=0);
         o.put("kind",nv?"뉴니버스":ACC_TYPE.equals(type)?"이 폰":type.contains("google")?"구글":type.contains("samsung")||type.contains("osp")?"삼성":"");
         a.put(o);
