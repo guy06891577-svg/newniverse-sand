@@ -540,6 +540,27 @@
   #nhDrive .drv-hd small{display:block;margin-top:6px;color:rgba(220,230,255,.7);font:500 14px/1.4 var(--nv-font,system-ui,sans-serif)}
   #nhDrive .drv-line{min-height:44px;margin:8px 0 14px;padding:10px 14px;border-radius:16px;text-align:center;
     background:rgba(255,255,255,.06);border:1px solid rgba(180,200,255,.2);color:rgba(230,238,255,.9);font:500 15px/1.45 var(--nv-font,system-ui,sans-serif)}
+  /* v56 회의 모드: 켜져 있는 동안 위쪽에 차분한 유리 알약 「회의 중 · 남은 시간」. 하늘→보라 한 가지 강조색, 선 아이콘만. */
+  #nhMeet{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:7;display:none;align-items:center;gap:8px;min-height:40px;max-width:calc(100% - 40px);box-sizing:border-box;
+    padding:8px 15px 8px 11px;border-radius:999px;border:1px solid rgba(170,200,255,.4);color:#eef4ff;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    background:linear-gradient(135deg,rgba(127,231,255,.16),rgba(155,140,255,.2)),rgba(12,14,38,.58);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);
+    box-shadow:0 8px 24px rgba(0,0,0,.32);font:600 13.5px/1.2 var(--nv-font,system-ui,sans-serif);letter-spacing:-.15px;white-space:nowrap}
+  html:not(.native) #nhMeet{top:42px}
+  #nhMeet.on{display:flex}
+  #nhMeet .ni{width:18px;height:18px;stroke-width:1.8;color:#cfe8ff;flex:none}
+  #nhMeet .dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#7fe7ff,#9b8cff);box-shadow:0 0 8px rgba(127,231,255,.7);flex:none}
+  #nhMeet .t{overflow:hidden;text-overflow:ellipsis}
+  #nhMeetP{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:7;display:none;flex-direction:column;gap:10px;width:min(340px,calc(100% - 36px));box-sizing:border-box;padding:16px;border-radius:22px;
+    border:1px solid rgba(170,200,255,.4);color:#eef4ff;background:linear-gradient(160deg,rgba(127,231,255,.12),rgba(155,140,255,.16)),rgba(12,14,38,.82);-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);box-shadow:0 18px 44px rgba(0,0,0,.45);font-family:var(--nv-font,system-ui,sans-serif)}
+  html:not(.native) #nhMeetP{top:94px}
+  #nhMeetP.on{display:flex}
+  #nhMeetP b{display:block;font:800 18px/1.25 var(--nv-font,system-ui,sans-serif);letter-spacing:-.3px}
+  #nhMeetP small{display:block;margin-top:3px;color:rgba(220,230,255,.74);font:500 13px/1.45 var(--nv-font,system-ui,sans-serif)}
+  #nhMeetP .row{display:flex;gap:8px}
+  #nhMeetP button{flex:1;min-height:46px;border-radius:15px;border:1px solid rgba(180,200,255,.3);background:rgba(255,255,255,.08);color:#fff;font:700 14.5px var(--nv-font,system-ui,sans-serif);display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+  #nhMeetP button .ni{width:18px;height:18px;stroke-width:1.8}
+  #nhMeetP button.go{border-color:transparent;background:linear-gradient(135deg,rgba(127,231,255,.55),rgba(155,140,255,.6));color:#06091c}
+  #nhMeetP button:active{filter:brightness(1.12)}
   /* v50: 운전 모드 진단 줄 — 마지막 문자 시각 · 읽음/건너뜀 이유 */
   #nhDrive .drv-diag{margin:-8px 0 12px;text-align:center;color:rgba(205,218,255,.62);font:500 12px/1.35 var(--nv-font,system-ui,sans-serif);letter-spacing:-.1px;min-height:16px}
   #nhDrive .drv-diag.warn{color:rgba(190,170,255,.9)}
@@ -4405,7 +4426,7 @@ openRecents=function(){const el=$('recents'),L=RK.map(k=>{try{return byKey(k)}ca
   const pg=_bp(id);if(id==='home'){const sc=pg.querySelector('.scroll');const sw=swRow('검색에서 연락처도 찾기','이름·초성·번호로 찾고 바로 전화·문자'+(NATIVE?' · 켤 때 연락처 허락을 물어봐요':' · 웹은 예시'),!!S.conSearch,false,on=>conEnable(on));
     window.__conSync=()=>{const b=sw.querySelector('.sw');if(b)b.classList.toggle('on',!!S.conSearch)};const c=sCard(sw);const first=sc.querySelector('.card');if(first&&first.nextSibling)sc.insertBefore(c,first.nextSibling);else sc.appendChild(c);
     const dw=swRow('운전 중 문자 답장 초안','문자를 읽어 준 뒤 기본 답장 문구를 문자 앱 보내기 화면에만 열어 줘요. 기본은 꺼짐 · 런처가 문자를 보내지 않아요',!!S.driveDraft,false,on=>{S.driveDraft=!!on;saveS()});
-    sc.appendChild(sCard(dw))}
+    sc.appendChild(sCard(dw));try{mtgSettingsRows().forEach(x=>sc.appendChild(x))}catch(_){}}
   return pg}}
 SITEM.noti.sub='앱 아이콘 배지 · 알림 미리보기';SITEM.acct.sub='홈 배치 백업 · 복원';SITEM.acct.kw+=' 백업 복원 내보내기 가져오기 파일 배치';SITEM.noti.kw+=' 배지 숫자 미리보기';
 if(NATIVE)SITEM.conn.sub='Wi-Fi · 블루투스 · 모바일 데이터 (실제 상태)';
@@ -4638,6 +4659,7 @@ function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'
   try{const kg=nhCalGroup(q);if(kg)groups.push(kg)}catch(_){}
   try{const yg=nhMoneyGroup(q);if(yg)groups.push(yg)}catch(_){}
   try{const dg=nhDriveGroup(q);if(dg)groups.push(dg)}catch(_){}
+  try{const mg2=nhMeetGroup(q);if(mg2)groups.push(mg2)}catch(_){}
   try{const pg=nhPwrGroup(q);if(pg)groups.push(pg)}catch(_){}
   try{const cg=nhCtlGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const sg=nhWebGroup(q);if(sg)groups.push(sg)}catch(_){}
@@ -5878,6 +5900,7 @@ function nhDriveTiles(c){return [{k:'act',t:c.label,ic:'car',drv:c,fn:()=>nhDriv
 function nhDriveGroup(q){const c=nhDrive(q);if(!c)return null;return {sc:c.sc,I:{id:'drive',hd:'운전 모드',auto:true,none:''},tiles:nhDriveTiles(c),drive:true}}
 async function nhDriveDo(c){nhClear(false);if(!c||c.act==='off'){drvOff();return}await drvStart()}
 async function drvStart(){if(DRV.on){drvSay('이미 운전 모드예요',false);return}
+  if(typeof mtgGuardDrive==='function'&&mtgGuardDrive())return;   // v56: 회의 모드와 운전 모드는 동시에 켜지지 않음
   if(!S.driveOk){const ok=await ask('운전 모드','운전할 때 큰 단추만 있는 화면이 열려요.<br>· 말로 「운전 모드 켜」「운전 모드 꺼」하거나 단추를 누르면 돼요<br>· <b>뉴니버스 전화</b>가 있으면 그 앱의 운전 중 상황 모드도 함께 켜져요(방해 금지 · 못 받은 전화 답장은 전화 앱 설정을 따름)<br>· 문자를 소리 내 읽으려면 알림 접근이 필요해요. 내용은 이 폰에서만 읽고, 저장하거나 밖으로 보내지 않아요<br>· 런처는 문자를 몰래 보내지 않아요. 답장은 말한 뒤 확인을 거치고 문자 앱 보내기 화면을 엽니다',{ok:'켜기'});if(!ok)return;S.driveOk=1;saveS()}
   try{nhCardOff(false);nhWxOff(false);nhSmxOff(false);nhPwrOff(false);if(NH.stars)nhStarsClose()}catch(_){}
   DRV.on=true;DRV.wait=null;DRV.seen={};DRV.line='말할 수 있어요';drvPaint();drvNative(true);
@@ -6019,6 +6042,7 @@ function drvHeard(q,cands){if(!drvOn())return false;
   if(DRV.wait&&DRV.wait.kind==='compose'){drvComposeHeard(q);return true}
   let c=null;for(const s of list){const d=nhDrive(s);if(d){c=d;break}}
   if(c&&c.act==='off'){drvOff();return true}if(c&&c.act==='on'){drvSay('이미 운전 모드예요',true);return true}
+  {let mc=null;for(const s of list){const d=nhMeeting(s);if(d){mc=d;break}}if(mc){drvSay(mc.act==='on'?'운전 중에는 회의 모드를 켤 수 없어요. 운전 모드를 먼저 꺼 주세요':'회의 모드는 꺼져 있어요',true);return true}}   // v56
   {let bp=null;for(const s of list){bp=bqParse(s);if(bp)break}if(bp){drvLine(bqTitle(bp)+' 확인 중');bqAsk(bp,{voice:true,drive:true});return true}}   // v51: 운전 중 「111번 옥동 가는 방향 언제 와?」
   const s=nhNorm(q);
   if(/문자읽|메시지읽|카톡읽|문자좀읽|문자봐/.test(s)||s==='문자읽기'||s==='메시지'&&s.length<6){drvReadSms(true);return true}
@@ -6044,6 +6068,106 @@ function drvParseNav(raw){const s=nhNorm(raw);
   if(/^(내비|네비|내비게이션|네비게이션)(열어|켜|켜줘|실행|틀어)?$/.test(s)||/^(내비열어|네비열어|길안내|길안내열어)$/.test(s))return '';
   return null}
 
+
+// ---- v56 회의 모드: 켜기·끄기·시간 늘리기는 뉴니버스 전화의 상황 모드(ModeShortcutActivity)가 함. 런처는 부르고, 상태를 보여 주기만 함. ----
+// 말: 「회의 모드 켜」「회의 시작」 / 「회의 모드 꺼」「회의 끝」 · 단추: 검색 결과의 「회의 모드 켜기」(운전 모드와 같은 방식) + 설정의 「회의 모드」 줄
+Object.assign(GLY,{meet:'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3.5 19.5a5.5 5.5 0 0 1 11 0 M16.2 8.2a2.6 2.6 0 1 1 0 5.2 M17.6 19.5a4.8 4.8 0 0 0-2.7-4.3',plus30:'M12 5v14 M5 12h14',stop:'M7 7h10v10H7z'});
+const MTG={on:false,end:0,start:0,skew:0,busy:false,phone:'',api:false,drive:false,sent:0,open:false,at:0,demo:false};
+const MTG_DUR=[60,30,120,0];
+function mtgDef(){const v=S.meetMin;return v===0||v===30||v===60||v===120?v:60}
+function mtgDurTxt(m){return m===0?'직접 끌 때까지':m===60?'1시간':m===120?'2시간':m+'분'}
+function mtgOn(){return !!MTG.on}
+function mtgRead(){if(!NATIVE||!nat('meetState'))return null;try{return JSON.parse(NVNative.meetState()||'null')}catch(_){return null}}
+function mtgApply(st){if(!st)return;MTG.phone=st.phone||'';MTG.api=!!st.api;MTG.drive=st.id==='drive';MTG.sent=st.sent|0;
+  const on=!!st.api&&st.id==='meeting';MTG.skew=(st.now>0)?(st.now-Date.now()):0;MTG.at=Date.now();
+  if(on){MTG.on=true;MTG.end=+st.end||0;MTG.start=+st.start||0}else{MTG.on=false;MTG.end=0;MTG.start=0}}
+function mtgSync(){const st=mtgRead();if(st)mtgApply(st);mtgPaint();return st}
+function mtgNow(){return Date.now()+(MTG.skew||0)}
+function mtgLeft(){return MTG.end>0?MTG.end-mtgNow():-1}
+function mtgLeftTxt(){if(!MTG.end)return '직접 끌 때까지';const l=mtgLeft();if(l<=0)return '곧 끝나요';const m=Math.ceil(l/60000);if(m<60)return m+'분';const h=Math.floor(m/60),r=m%60;return r?h+'시간 '+r+'분':h+'시간'}
+function mtgHm(t){const d=new Date(t),h=d.getHours(),m=d.getMinutes();return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+String(m).padStart(2,'0')}
+function mtgEl(){let el=$('nhMeet');if(el)return el;
+  el=document.createElement('button');el.id='nhMeet';el.type='button';el.setAttribute('aria-label','회의 중 · 눌러서 끄기 또는 시간 늘리기');
+  el.innerHTML=`<span class="dot"></span>${ico('meet')}<span class="t" id="mtgT">회의 중</span>`;
+  el.addEventListener('click',e=>{e.stopPropagation();mtgPanel(!MTG.open)});el.addEventListener('pointerdown',e=>e.stopPropagation());
+  const p=document.createElement('div');p.id='nhMeetP';p.setAttribute('role','dialog');p.setAttribute('aria-label','회의 모드');
+  p.innerHTML=`<div><b id="mtgPt">회의 중</b><small id="mtgPs"></small></div>
+    <div class="row"><button type="button" data-a="x30">${ico('plus30')}<span>30분 늘리기</span></button><button type="button" data-a="x60">${ico('plus30')}<span>1시간 늘리기</span></button></div>
+    <div class="row"><button type="button" class="go" data-a="off">${ico('stop')}<span>회의 끝내기</span></button><button type="button" data-a="close"><span>닫기</span></button></div>`;
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-a]');e.stopPropagation();if(!b)return;const a=b.dataset.a;
+    if(a==='close'){mtgPanel(false);return}if(a==='off'){mtgPanel(false);mtgStop();return}if(a==='x30'||a==='x60'){mtgExtend(a==='x30'?30:60);return}});
+  p.addEventListener('pointerdown',e=>e.stopPropagation());
+  phone.appendChild(el);phone.appendChild(p);return el}
+function mtgPanel(on){MTG.open=!!on&&MTG.on;mtgEl();$('nhMeetP').classList.toggle('on',MTG.open);if(MTG.open)mtgPaint()}
+function mtgPaint(){const el=mtgEl(),show=!!(MTG.on&&!(typeof drvOn==='function'&&drvOn()));el.classList.toggle('on',show);
+  if(!show){MTG.open=false;$('nhMeetP').classList.remove('on');return}
+  $('mtgT').textContent=MTG.end?'회의 중 · 남은 '+mtgLeftTxt():'회의 중 · 직접 끌 때까지';
+  if(MTG.open){$('mtgPt').textContent='회의 중';
+    $('mtgPs').textContent=(MTG.end?mtgHm(MTG.end)+'에 자동으로 꺼져요 · 남은 '+mtgLeftTxt():'직접 끌 때까지 켜져 있어요')+' · 방해 금지와 못 받은 전화 답장은 전화 앱 설정을 따라요'}
+  try{mtgSettingsSync()}catch(_){}}
+setInterval(()=>{try{if(MTG.on&&!document.hidden){mtgPaint();if(Date.now()-MTG.at>20000)mtgSync()}}catch(_){}},15000);
+function mtgSay(m){try{toast(m)}catch(_){}}
+function mtgGuide(kind){const old=kind==='old';
+  ask(old?'전화 앱을 새로 받아 주세요':'뉴니버스 전화가 필요해요','회의 모드는 <b>뉴니버스 전화</b>의 「회의 중」 상황 모드로 움직여요.<br>· '+(old?'지금 깔린 전화 앱이 옛 버전이에요. <b>v11 이상</b>으로 바꿔 주세요':'전화 앱이 아직 없어요. 설치해 주세요')+'<br>· 같은 서명의 앱끼리만 이어져요<br>· 바꾼 뒤 다시 「회의 모드 켜」라고 말해 보세요',{ok:'받는 곳 열기',no:'닫기'}).then(ok=>{
+    if(ok){try{if(NATIVE&&NVNative.openUrl)NVNative.openUrl('https://guy06891577-svg.github.io/newniverse-sand/apk/phone.html')}catch(_){}}})}
+// 말 알아듣기: 켜기/끄기. 「회의록」「회의실」 같은 다른 말은 건드리지 않음.
+function nhMeeting(raw){const q=String(raw||'').trim(),s=nhNorm(q);if(!s)return null;
+  if(/회의록|회의실|회의자료|회의일정|회의예약|회의시간|회의몇|회의가몇|회의\d|회의장|회의비|회의감|회의적/.test(s))return null;
+  const off=/(회의모드|회의중)(를)?(꺼|끄|종료|그만|오프|끝)/.test(s)||/^(회의)(끝|끝났어|끝났어요|끝났다|끝내|끝내줘|끝낼게|끝낼게요|종료|종료해|종료해줘|그만|마칠게|마쳤어|마쳤어요)$/.test(s)||s==='회의모드꺼줘'||s==='회의모드끄기'||s==='회의모드종료';
+  const on=/(회의모드|회의중)(를)?(켜|시작|온)/.test(s)||/^(나)?회의(시작|시작해|시작해줘|시작할게|시작할게요|시작합니다|할게|할게요|한다|합니다|들어가|들어간다|들어갈게|들어갈게요|중이야|중이에요|중)$/.test(s)||s==='회의모드'||s==='회의시작하자';
+  if(off)return {act:'off',sc:210,label:'회의 끄기'};
+  if(on)return {act:'on',sc:210,label:'회의 켜기'};
+  return null}
+function mtgTileName(m){return m===0?'끌 때까지':m===60?'1시간 켜기':m===120?'2시간 켜기':mtgDurTxt(m)+'만 켜기'}   // 칸이 좁아 7글자 안쪽
+function nhMeetTiles(c){
+  if(c.act==='off')return [{k:'act',t:c.label,ic:'meet',mtg:c,fn:()=>nhMeetDo(c)}];
+  const d=mtgDef(),t=[{k:'act',t:'회의 켜기',ic:'meet',mtg:Object.assign({},c,{min:d}),fn:()=>nhMeetDo(Object.assign({},c,{min:d}))}];   // 첫 단추 = 기본 시간(설정에서 바꿈)
+  MTG_DUR.filter(m=>m!==d).forEach(m=>t.push({k:'act',t:mtgTileName(m),ic:'meet',mtg:Object.assign({},c,{min:m}),fn:()=>nhMeetDo(Object.assign({},c,{min:m}))}));
+  return t}
+function nhMeetGroup(q){const c=nhMeeting(q);if(!c)return null;return {sc:c.sc,I:{id:'meeting',hd:'회의 모드',auto:true,none:''},tiles:nhMeetTiles(c),meeting:true}}
+async function nhMeetDo(c){nhClear(false);if(!c||c.act==='off'){mtgStop();return}await mtgStart(c.min)}
+async function mtgStart(min){if(MTG.busy)return;if(min==null)min=mtgDef();
+  const st=mtgSync();
+  if(typeof drvOn==='function'&&drvOn()||MTG.drive){mtgSay('운전 모드가 켜져 있어요 · 운전 모드를 먼저 끄고 켜 주세요');return}
+  if(MTG.on){mtgSay('이미 회의 모드예요 · 위쪽 「회의 중」 표시를 누르면 끄거나 늘릴 수 있어요');return}
+  if(NATIVE&&(!nat('meetMode')||(st&&st.phone!=='ok'))){mtgGuide(st&&st.phone==='old'?'old':'none');return}
+  if(!S.meetOk){const ok=await ask('회의 모드','회의 중에는 전화가 울리지 않고, 못 받은 전화에는 자동으로 답장 문자가 가게 할 수 있어요.<br>· 실제 일은 <b>뉴니버스 전화</b>의 「회의 중」 상황 모드가 해요(방해 금지 · 자동 답장 · 끝난 뒤 요약)<br>· 자동 답장 문자는 통신사 문자 요금이 나올 수 있어요. 켜고 끄는 건 전화 앱 설정을 따라요<br>· 방해 금지 허용이 필요하면 전화 앱이 안내 화면을 열어요<br>· 말로 「회의 모드 켜」「회의 끝」 하거나 위쪽 표시를 눌러 끌 수 있어요',{ok:'켜기'});if(!ok)return;S.meetOk=1;saveS()}
+  MTG.busy=true;
+  if(!NATIVE){MTG.demo=true;MTG.on=true;MTG.start=Date.now();MTG.end=min>0?Date.now()+min*60000:0;MTG.skew=0;MTG.busy=false;mtgPaint();mtgSay('회의 모드를 켰어요 · '+(min>0?mtgDurTxt(min)+' 뒤에 꺼져요':'직접 끌 때까지 켜져 있어요'));return}
+  let r='fail';try{r=NVNative.meetMode('on',min)}catch(_){r='fail'}
+  if(r==='none'||r==='old'){MTG.busy=false;mtgGuide(r);return}
+  setTimeout(()=>{if(MTG.busy){MTG.busy=false;mtgSync()}},5000)}
+function mtgStop(){if(MTG.busy)return;
+  if(!NATIVE){if(!MTG.on){mtgSay('회의 모드는 꺼져 있어요');return}MTG.on=false;MTG.end=0;mtgPaint();mtgSay('회의 모드를 껐어요 · 전화 앱에서 요약을 볼 수 있어요');return}
+  const st=mtgSync();if(!MTG.on&&!(st&&st.phone!=='ok')){mtgSay('회의 모드는 꺼져 있어요');return}
+  if(st&&st.phone!=='ok'){mtgGuide(st.phone==='old'?'old':'none');return}
+  MTG.busy=true;let r='fail';try{r=NVNative.meetMode('off',0)}catch(_){r='fail'}
+  if(r==='none'||r==='old'){MTG.busy=false;mtgGuide(r);return}
+  setTimeout(()=>{if(MTG.busy){MTG.busy=false;mtgSync()}},5000)}
+function mtgExtend(min){if(MTG.busy||!MTG.on)return;
+  if(!NATIVE){MTG.end=Math.max(MTG.end,Date.now())+min*60000;mtgPaint();mtgSay(mtgHm(MTG.end)+'까지로 늘렸어요');return}
+  MTG.busy=true;let r='fail';try{r=NVNative.meetMode('extend',min)}catch(_){r='fail'}
+  if(r==='none'||r==='old'){MTG.busy=false;mtgGuide(r);return}
+  setTimeout(()=>{if(MTG.busy){MTG.busy=false;mtgSync()}},5000)}
+window.NV_onMeet=r=>{MTG.busy=false;try{r=r||{};
+  if(r.act==='on'){
+    if(r.ok&&r.got!==false){MTG.on=true;MTG.end=+r.end||0;MTG.start=Date.now();MTG.skew=0;mtgPaint();mtgSay('회의 모드를 켰어요 · '+(MTG.end?mtgHm(MTG.end)+'에 꺼져요':'직접 끌 때까지 켜져 있어요'))}
+    else if(r.need==='dnd'){mtgSay('방해 금지 허용이 필요해요 · 전화 앱 화면에서 허용해 주세요');}
+    else if(r.other==='drive'){mtgSay('운전 모드가 켜져 있어요 · 운전 모드를 먼저 끄고 켜 주세요')}
+    else mtgSay('회의 모드를 켜지 못했어요 · 전화 앱을 확인해 주세요')}
+  else if(r.act==='extend'){if(r.ok&&r.end>0){MTG.end=+r.end;mtgPaint();mtgSay(mtgHm(MTG.end)+'까지로 늘렸어요')}else mtgSay('시간을 늘리지 못했어요 · 회의 모드가 꺼졌을 수 있어요')}
+  else if(r.act==='off'){MTG.on=false;MTG.end=0;MTG.start=0;MTG.open=false;mtgPaint();mtgSay(r.was===false?'회의 모드는 꺼져 있어요':'회의 모드를 껐어요 · 전화 앱에서 요약을 볼 수 있어요')}
+  }catch(_){}
+  setTimeout(()=>{try{mtgSync()}catch(_){}},700)};
+// 설정 줄 (집 화면 설정 맨 아래, 「운전 중 문자 답장 초안」 줄 아래)
+function mtgSettingsRows(){const sw=swRow('회의 모드','전화 앱의 「회의 중」 상황 모드를 켜고 꺼요 · 말로 「회의 모드 켜」「회의 끝」도 돼요',!!MTG.on,false,on=>{if(on)mtgStart().then(()=>setTimeout(()=>mtgSettingsSync(),300));else mtgStop();setTimeout(()=>mtgSettingsSync(),600)});sw.id='mtgSw';
+  const du=infoRow('회의 모드 시간','켤 때 자동으로 꺼지는 시간 · '+mtgDurTxt(mtgDef())+' · 눌러서 바꾸기',()=>{const i=MTG_DUR.indexOf(mtgDef());S.meetMin=MTG_DUR[(i+1)%MTG_DUR.length];saveS();du.querySelector('small').textContent='켤 때 자동으로 꺼지는 시간 · '+mtgDurTxt(mtgDef())+' · 눌러서 바꾸기'});du.id='mtgDur';
+  return [sCard(sw),sCard(du)]}
+function mtgSettingsSync(){const b=document.querySelector('#mtgSw .sw');if(b)b.classList.toggle('on',!!MTG.on)}
+// 운전 모드와 겹치지 않게: 운전 모드를 켜기 전에 확인
+function mtgGuardDrive(){mtgSync();if(MTG.on){mtgSay('회의 모드가 켜져 있어요 · 위쪽 「회의 중」 표시를 눌러 먼저 끄고 켜 주세요');return true}return false}
+{const orzM=window.NV_onResume;window.NV_onResume=()=>{try{orzM&&orzM()}catch(_){}try{setTimeout(mtgSync,350)}catch(_){}}}
+setTimeout(()=>{try{mtgSync()}catch(_){}},1300);
 
 function nhReset(){clearTimeout(NH.aT);nhCardOff(false);nhWxOff(false);try{bqOff(false)}catch(_){}nhSmxOff(false);nhPwrOff(false);nhListenStop();if(NH.stars||NHST.classList.contains('on')){NH.stars=false;NHST.classList.remove('on');NHST.style.opacity=0;NHUI.style.opacity=1;NHUI.style.pointerEvents=''}NHQ.blur();if(NH.q||NHQ.value)nhSetQ('');if(nhOn())nhSug()}
 function nhBack(){if(typeof drvOn==='function'&&drvOn()){drvOff();return true}if(NHCARD){nhCardOff(true);return true}if(NHWX){nhWxOff(true);return true}if(NHSM){nhSmxOff(true);return true}if(NHPWR){nhPwrOff(true);return true}if(NH.stars){nhStarsClose();return true}if(NH.listen){nhListenStop();return true}if(NH.q||document.activeElement===NHQ){nhClear(true);return true}return false}
@@ -6073,6 +6197,7 @@ window.__nv.nh={on:nhOn,set:nhSet,q:v=>nhSetQ(v),tiles:()=>NH.tiles.map(x=>x.k==
   web:q=>{const c=nhWeb(q);return c?{engine:c.engine,q:c.q,auto:!!c.auto,label:c.label}:null},
   wxLine:wxLineS,wxDir:wxDir,
   busAsk:()=>nhBusAsk(),pwrDo:c=>nhPwrDo(c),
+  meet:{parse:q=>nhMeeting(q),on:()=>mtgOn(),start:m=>mtgStart(m),stop:mtgStop,extend:mtgExtend,sync:mtgSync,paint:mtgPaint,panel:mtgPanel,state:()=>({on:MTG.on,end:MTG.end,busy:MTG.busy,open:MTG.open,drive:MTG.drive,phone:MTG.phone,text:($('mtgT')||{}).textContent||'',shown:!!($('nhMeet')&&$('nhMeet').classList.contains('on')),ok:!!S.meetOk,min:mtgDef()}),setOk:v=>{S.meetOk=v;try{saveS()}catch(_){}},match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}},guardDrive:mtgGuardDrive},
   drive:{parse:q=>nhDrive(q),on:()=>drvOn(),start:()=>drvStart(),off:drvOff,heard:(q,c)=>drvHeard(q,c),heardAuto:c=>nhHeard(c,true),setOk:v=>{S.driveOk=v;try{saveS()}catch(_){}},setDraft:v=>{S.driveDraft=!!v;try{saveS()}catch(_){}},state:()=>({on:drvOn(),line:DRV.line||'',wait:DRV.wait?DRV.wait.kind:'',nav:DRV.wait,last:DRV.lastSms,draft:!!S.driveDraft,ok:!!S.driveOk}),el:()=>$('nhDrive'),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,drive:!!(r.top&&r.top.drive)}}},
   ctl:q=>{const c=nhCtl(q);return c?{id:c.id,mode:c.mode||'',val:c.val===undefined?null:c.val,arg:c.arg||'',auto:!!c.auto,panel:!!c.panel,n:c.opts?c.opts.length:0,label:c.label||''}:null},
   stem:nhStem,match:q=>{const r=nhMatch(q);return {hd:r.hd,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a.__base||x.a).pkg),sc:r.top?r.top.sc:0}},pick:c=>nhPickHeard(c),heard:c=>{nhHeard(c,false);return {q:NH.q,hd:NHRES.querySelector('.hd').textContent,tiles:window.__nv.nh.tiles()}}};

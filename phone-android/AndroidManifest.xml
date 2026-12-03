@@ -96,6 +96,8 @@
     <!-- v5 상황 모드: 화면 없이 켜고 끄는 문. 같은 뉴니버스 서명 앱(런처)이 부른 것만 따름 -->
     <activity android:name=".ModeShortcutActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
         android:excludeFromRecents="true" android:noHistory="true"/>
+    <!-- v11: 켜진 상황 모드를 같은 서명의 뉴니버스 런처에게만 알려 주는 읽기 전용 창구(서명이 다르면 빈 결과) -->
+    <provider android:name=".ModeStateProvider" android:authorities="kr.newniverse.phone.modestate" android:exported="true"/>
     <!-- 기본 전화 앱이면 시스템이 부재중 알림을 이 앱에 맡김 -->
     <receiver android:name=".MissedCallReceiver" android:exported="true">
       <intent-filter><action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION"/></intent-filter>

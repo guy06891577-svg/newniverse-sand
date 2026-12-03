@@ -34,7 +34,9 @@ final class ModeManager {
   /** 모드 켜기. timerMin: 회의 자동 끝내기(0 = 직접 끌 때까지). 반환 {ok,dnd,keep,sms,def} */
   static JSONObject start(Context c,String id,int timerMin){ return start(c,id,timerMin,0); }
   /** v6: endAt > 지금이면 그 시각에 자동으로 꺼짐 (일정 끝나는 시각에 회의 모드 끄기) */
-  static JSONObject start(Context c,String id,int timerMin,long endAt){
+  static JSONObject start(Context c,String id,int timerMin,long endAt){ return start(c,id,timerMin,endAt,endAt<=0); }
+  /** v11: saveTimer=false 이면 폰 설정에 적어 둔 「기본 자동 종료」는 건드리지 않음 (런처가 정한 시간·일정 끝나는 시각으로 켤 때) */
+  static JSONObject start(Context c,String id,int timerMin,long endAt,boolean saveTimer){
     JSONObject r=new JSONObject();
     synchronized(LOCK){
       try{
@@ -43,7 +45,7 @@ final class ModeManager {
         if(cur!=null){ if(id.equals(cur.optString("id"))){ r.put("ok",true); r.put("already",true); return r; } stopLocked(c,"switch",false); }
         JSONObject cfg=ModeStore.cfg(c,id);
         int tm=ModeDefs.timers(id)?ModeDefs.timer(timerMin):0;
-        if(ModeDefs.timers(id)&&tm!=cfg.optInt("timer")){ cfg.put("timer",tm); ModeStore.saveCfg(c,id,cfg); }
+        if(saveTimer&&ModeDefs.timers(id)&&tm!=cfg.optInt("timer")){ cfg.put("timer",tm); ModeStore.saveCfg(c,id,cfg); }
         JSONObject a=new JSONObject(); long t=now();
         a.put("id",id); a.put("start",t); a.put("end",endAt>t+60000L?endAt:(tm>0?t+tm*60000L:0)); a.put("sent",0);
         a.put("replied",new JSONArray()); a.put("log",new JSONArray()); a.put("skips",new JSONObject()); a.put("seen",new JSONObject());
@@ -56,6 +58,23 @@ final class ModeManager {
         r.put("ok",true); r.put("dnd",prev!=null); r.put("keep",a.optBoolean("keep"));
         r.put("sms",Nv.has(c,Manifest.permission.SEND_SMS)); r.put("def",Nv.isDefault(c));
       }catch(Exception e){ try{ r.put("ok",false); }catch(Exception x){} }
+    }
+    return r;
+  }
+
+  /** v11: 켜져 있는 시간 모드(회의)의 끝을 minutes분 늘림. 끝이 없던(직접 끌 때까지) 모드는 지금부터 minutes분 뒤로. 최대 남은 시간 12시간. 반환 {ok,end} 또는 {ok:false} */
+  static JSONObject extend(Context c,int minutes){
+    JSONObject r=new JSONObject();
+    synchronized(LOCK){
+      try{
+        tick(c);
+        JSONObject a=ModeStore.active(c);
+        if(a==null||!ModeDefs.timers(a.optString("id"))||minutes<=0){ r.put("ok",false); return r; }
+        long t=now(), e=a.optLong("end"), cap=t+12L*3600000L;
+        long ne=Math.min(cap,(e>t?e:t)+minutes*60000L);
+        a.put("end",ne); ModeStore.putActive(c,a); schedule(c,a); postOngoing(c,a);
+        r.put("ok",true); r.put("end",ne);
+      }catch(Exception x){ try{ r.put("ok",false); }catch(Exception y){} }
     }
     return r;
   }

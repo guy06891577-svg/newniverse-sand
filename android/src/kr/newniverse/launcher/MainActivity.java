@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
       if(Build.VERSION.SDK_INT>=33) registerReceiver(smsRx,f,SMS_PERM,null,Context.RECEIVER_EXPORTED); else registerReceiver(smsRx,f,SMS_PERM,null); }catch(Exception e){} }
   final Runnable notifPing=()->js("window.NV_onNotif&&NV_onNotif()");
   ValueCallback<Uri[]> fileCb;
-  @Override protected void onActivityResult(int req,int res,Intent data){ if(req==REQ_SPEECH){ speechResult(res,data); return; } if(widgetResult(req,res)) return; if(req==REQ_EXP||req==REQ_IMP){ bakResult(req,res,data); return; } if(req==REQ_DRIVE){ String a=pendDrive; pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',"+(res==RESULT_OK?1:0)+")"); return; } if(req==77&&fileCb!=null){ fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)); fileCb=null; } else super.onActivityResult(req,res,data); }
+  @Override protected void onActivityResult(int req,int res,Intent data){ if(req==REQ_SPEECH){ speechResult(res,data); return; } if(widgetResult(req,res)) return; if(req==REQ_EXP||req==REQ_IMP){ bakResult(req,res,data); return; } if(req==REQ_MEET){ String a=pendMeet; pendMeet=""; js("window.NV_onMeet&&NV_onMeet("+MeetingLink.result(a,res,data)+")"); return; } if(req==REQ_DRIVE){ String a=pendDrive; pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',"+(res==RESULT_OK?1:0)+")"); return; } if(req==77&&fileCb!=null){ fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)); fileCb=null; } else super.onActivityResult(req,res,data); }
 
   // v21: 앱 설치·삭제·업데이트를 바로 반영 (브로드캐스트 + LauncherApps 콜백, 같은 변화가 겹치면 JS 쪽에서 한 번만 처리)
   final BroadcastReceiver pkgRx=new BroadcastReceiver(){ @Override public void onReceive(Context c,Intent i){
@@ -178,6 +178,8 @@ public class MainActivity extends Activity {
   static final int REQ_NOTI=7047;
   static final int REQ_DRIVE=7048;
   volatile String pendDrive="";
+  static final int REQ_MEET=7049;   // v56 회의 모드
+  volatile String pendMeet="";
   String notifPermState(){ if(Build.VERSION.SDK_INT<33) return "na"; return checkSelfPermission("android.permission.POST_NOTIFICATIONS")==PackageManager.PERMISSION_GRANTED?"yes":"no"; }
   boolean askNotif(){ if(Build.VERSION.SDK_INT<33) return true; if(checkSelfPermission("android.permission.POST_NOTIFICATIONS")==PackageManager.PERMISSION_GRANTED) return true;
     try{ requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},REQ_NOTI); }catch(Exception e){ return false; } return false; }
@@ -847,6 +849,21 @@ public class MainActivity extends Activity {
           pendDrive=a;
           startActivityForResult(i,REQ_DRIVE);
         }catch(Exception e){ pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',0)"); }
+      });
+      return "wait";
+    }
+    // v56 회의 모드: 전화 앱의 상황 모드(회의)를 같은 서명으로 불러 켜고·끄고·늘림. 런처가 방해 금지·문자를 직접 다루지 않음.
+    // 전화 앱이 없거나 v11 보다 낮으면 「none」「old」를 돌려 주고 아무것도 켜지 않음 (화면이 쉬운 안내를 띄움)
+    @JavascriptInterface public String meetState(){ return MeetingLink.state(MainActivity.this); }
+    @JavascriptInterface public String meetMode(final String act,final int minutes){
+      final String a="on".equals(act)?"on":"extend".equals(act)?"extend":"off";
+      String ps=MeetingLink.phoneStatus(MainActivity.this);
+      if(!"ok".equals(ps)) return ps;
+      ui.post(()->{
+        try{
+          pendMeet=a;
+          startActivityForResult(MeetingLink.intent(a,minutes),REQ_MEET);
+        }catch(Exception e){ pendMeet=""; js("window.NV_onMeet&&NV_onMeet("+MeetingLink.result(a,RESULT_CANCELED,null)+")"); }
       });
       return "wait";
     }
