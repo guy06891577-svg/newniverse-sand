@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
 <title>뉴니버스 달력</title>
 <style>
-:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f5f3ff;--sub:#d4d0f0;--dim:#c4c0e0;--lu:#dce1f8;
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--a1:#6fd3ff;--a2:#8f6bff;--mark:#b59cff;--acc:linear-gradient(135deg,var(--a1),var(--a2));--fg:#f5f3ff;--sub:#d4d0f0;--dim:#c4c0e0;--lu:#dce1f8;
  --glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--red:#ff7a90;--sky:#7adbff;
  --toph:56px;--wkh:30px;--rowh:clamp(72px,9.2vh,84px);--fab:84px;--fabgap:14px;
  --font:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif}
@@ -41,8 +41,8 @@ svg{display:block}
 .c .lu{height:16px;line-height:16px;font-size:13px;font-weight:700;color:var(--lu);letter-spacing:-.15px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .c .lu.l1{color:#eef1ff;font-weight:800}
 .c .hn{height:15px;line-height:15px;font-size:12px;font-weight:800;color:var(--red);letter-spacing:-.2px;white-space:nowrap;max-width:100%;overflow:hidden;padding:0 1px}
-.c .dots{height:8px;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:auto;width:100%;padding:0 2px;flex:none}
-.c .dots i{display:block;width:5px;height:5px;border-radius:50%;flex:none;background:#c4b4ff}
+.c .mark{width:6px;height:6px;border-radius:50%;margin-top:auto;margin-bottom:2px;background:transparent;flex:none}
+.c.has .mark{background:var(--mark)}
 .c.sun .n,.c.hol .n{color:var(--red)}
 .c.sat:not(.hol) .n{color:var(--sky)}
 .c.out .n{color:#9896b0;font-weight:700}
@@ -51,7 +51,7 @@ svg{display:block}
 .c.out .lu{color:#9399b6;font-weight:600}
 .c.out .lu.l1{color:#9399b6;font-weight:600}
 .c.out .hn{color:#cc7486;font-weight:700}
-.c.out .dots{opacity:.55}
+.c.out.has .mark{opacity:.7}
 .c.sel:not(.today){background:rgba(143,107,255,.10);box-shadow:inset 0 0 0 2px #b59cff}
 .c.today .n{background:var(--acc);color:#0a0820!important;font-weight:800}
 .c:active{background:rgba(255,255,255,.08)}
@@ -93,9 +93,10 @@ svg{display:block}
 .ym h3{font-size:14px;font-weight:800;letter-spacing:-.3px;padding:0 4px 4px;color:var(--fg)}
 .ym.cur h3{color:#d4c6ff}
 .yd{display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px}
-.yc{display:flex;flex-direction:column;align-items:center;height:20px;min-width:0;color:var(--fg)}
+.yc{display:flex;flex-direction:column;align-items:center;height:22px;min-width:0;color:var(--fg)}
 .yc em{font-style:normal;width:15px;height:15px;line-height:15px;border-radius:50%;text-align:center;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.6px;white-space:nowrap}
-.yc u{display:block;width:10px;height:3px;border-radius:2px;margin-top:1px;background:#c4b4ff;text-decoration:none}
+.yc .mark{width:4px;height:4px;border-radius:50%;margin-top:2px;background:transparent;flex:none}
+.yc.has .mark{background:var(--mark)}
 .yc.sun em,.yc.hol em{color:var(--red)}
 .yc.sat:not(.hol) em{color:var(--sky)}
 .yc.today em{background:var(--acc);color:#0a0820!important}
@@ -106,8 +107,8 @@ svg{display:block}
 .ds{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px 0 6px;border-radius:16px;color:var(--fg)}
 .ds .w{font-size:12px;font-weight:800;line-height:16px;color:var(--sub)}
 .ds .d{width:32px;height:32px;line-height:32px;border-radius:50%;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-.ds .dot{width:5px;height:5px;border-radius:50%;margin-top:4px;background:transparent}
-.ds.has .dot{background:#c4b4ff}
+.ds .mark{width:6px;height:6px;border-radius:50%;margin-top:4px;background:transparent}
+.ds.has .mark{background:var(--mark)}
 .ds.sun .w,.ds.sun .d,.ds.hol .w,.ds.hol .d{color:var(--red)}
 .ds.sat:not(.hol) .w,.ds.sat:not(.hol) .d{color:var(--sky)}
 .ds.today .d{background:var(--acc);color:#0a0820!important}
@@ -403,10 +404,9 @@ function renderGrid(anim){
     let hn='';
     if(H){ const s=holShort(H); hn=`<span class="hn">${esc(s)}</span>`; }
     const es=ev.byDay[n]||[];
-    const show=es.slice(0,3);
-    const bars=es.length?`<span class="dots">${show.map(e=>`<i style="background:${colorOf(e)}"></i>`).join('')}</span>`:'<span class="dots"></span>';
+    if(es.length) cls.push('has');
     const al=`${d.m}월 ${d.d}일 ${WD[w]}요일${H?' '+H.name:''}${es.length?' 일정 '+es.length+'개':''}`;
-    h+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(al)}"><span class="n">${d.d}</span>${lu}${hn}${bars}</button>`;
+    h+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${esc(al)}"><span class="n">${d.d}</span>${lu}${hn}<i class="mark"></i></button>`;
   }
   const g=$('#grid'); g.innerHTML=h;
   g.classList.remove('anim-l','anim-r'); if(anim){ void g.offsetWidth; g.classList.add(anim); }
@@ -464,8 +464,8 @@ function renderYear(anim){
     for(let i=0;i<off;i++) h+='<span></span>';
     for(let n=first;n<nx;n++){
       const w=wdOf(n), es=r.byDay[n]||[], cls=['yc'];
-      if(w===0) cls.push('sun'); if(w===6) cls.push('sat'); if(holOf(n)) cls.push('hol'); if(n===tN) cls.push('today'); if(n===sel) cls.push('sel');
-      h+=`<span class="${cls.join(' ')}" data-n="${n}"><em>${n-first+1}</em>${es.length?`<u style="background:${colorOf(es[0])}"></u>`:''}</span>`;
+      if(w===0) cls.push('sun'); if(w===6) cls.push('sat'); if(holOf(n)) cls.push('hol'); if(n===tN) cls.push('today'); if(n===sel) cls.push('sel'); if(es.length) cls.push('has');
+      h+=`<span class="${cls.join(' ')}" data-n="${n}"><em>${n-first+1}</em><i class="mark"></i></span>`;
     }
     h+='</div></div>';
   }
@@ -484,8 +484,7 @@ function renderDayView(anim){
   for(let i=0;i<7;i++){
     const n=ws+i, d=ymdOf(n), H=holOf(n), es=r.byDay[n]||[], cls=['ds'];
     if(i===0) cls.push('sun'); if(i===6) cls.push('sat'); if(H) cls.push('hol'); if(n===tN) cls.push('today'); if(n===sel) cls.push('sel'); if(es.length) cls.push('has');
-    const col=es.length?colorOf(es[0]):'';
-    hd+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${d.m}월 ${d.d}일 ${WD[i]}요일${H?' '+esc(H.name):''}${es.length?' 일정 '+es.length+'개':''}"><span class="w">${WD[i]}</span><span class="d">${d.d}</span><i class="dot"${col?` style="background:${col}"`:''}></i></button>`;
+    hd+=`<button type="button" class="${cls.join(' ')}" data-n="${n}" aria-label="${d.m}월 ${d.d}일 ${WD[i]}요일${H?' '+esc(H.name):''}${es.length?' 일정 '+es.length+'개':''}"><span class="w">${WD[i]}</span><span class="d">${d.d}</span><i class="mark"></i></button>`;
   }
   $('#dstrip').innerHTML=hd;
   const n=sel, L=lunarOf(n), H=CAL?CAL.holiday(n):null, es=(r.byDay[n]||[]);
