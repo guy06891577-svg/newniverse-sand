@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.newniverse.gallery">
+  <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36"/>
+
+  <!-- 사진·동영상 보기만 (Android 13 이상 방식). 14의 「일부 사진만 허용」도 받아요. 저장소 전체 권한은 쓰지 않아요. -->
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+  <!-- 인터넷 권한 없음. 사진은 폰 밖으로 나가지 않아요. -->
+
+  <application android:label="뉴니버스 갤러리" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+      android:supportsRtl="true" android:usesCleartextTraffic="false" android:allowBackup="false"
+      android:enableOnBackInvokedCallback="true" android:theme="@style/NV">
+
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+      <!-- 「갤러리」 기본 앱 -->
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.APP_GALLERY"/>
+      </intent-filter>
+      <!-- 다른 앱에서 사진 열기 (내 파일, 카카오톡 등) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="image/*"/>
+      </intent-filter>
+    </activity>
+
+    <!-- 동영상 재생 (다른 앱에서 동영상 열기도 받아요) -->
+    <activity android:name=".VideoActivity" android:exported="true" android:launchMode="standard"
+        android:theme="@style/NV.Video"
+        android:screenOrientation="fullUser"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="video/*"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
