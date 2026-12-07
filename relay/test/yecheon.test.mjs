@@ -91,6 +91,13 @@ test('도착: 예천시외버스터미널(370000424)에는 예천 노선 5개가
   assert.deepEqual(r.buses.map(b => b.route).sort(), ['77', '88', '두천', '쌍호']);   // 같은 번호는 가장 빠른 차 1대(+다음 차)로 묶임
 });
 
+test('도착: TAGO가 주는 예천 도시코드(37400)로 물어도 안동 BIS로 받음', async () => {
+  store.clear(); calls = [];
+  const r = await get('/v1/bus/arrivals?city=37400&node=ADB370000025');
+  assert.equal(r.source, 'andong-bis'); assert.equal(r.live, true); assert.equal(r.buses[0].route, '쌍호');
+  assert.ok(!calls.some(u => u.includes('apis.data.go.kr')), 'TAGO 안 부름');
+});
+
 test('도착: 도청(안동 쪽) 정류장은 예천 노선 77 도 함께 나옴', async () => {
   store.clear();
   const r = await get('/v1/bus/arrivals?city=37040&node=ADB354000593');

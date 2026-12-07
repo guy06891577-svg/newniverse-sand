@@ -104,6 +104,8 @@ function errOut(e) {
 const BIS = 'https://bus.andong.go.kr/m01/s04.do';
 const BIS_ARR_TTL = 20, BIS_STOP_TTL = 86400;
 const ANDONG = '37040';
+// TAGO는 예천 정류장을 같은 ADB370… ID에 도시코드 37400(예천군)으로 줌(2026-12-07 확인). 예천은 안동~예천 광역 BIS라 도착은 안동 BIS에서 받음
+const BIS_CITY = new Set([ANDONG, '37400']);
 async function bisGet(qs) {
   try {
     const r = await fetch(`${BIS}?${qs}`, { headers: { Accept: 'application/json', 'User-Agent': 'newniverse-bus/1 (+https://guy06891577-svg.github.io/newniverse-sand/)' }, signal: AbortSignal.timeout(7000) });
@@ -184,7 +186,7 @@ async function arrivals(url, env, ctx) {
   if (!/^\d{1,6}$/.test(city)) return bad('bad_city', 'city는 숫자 도시코드예요 (예: 37040)');
   if (!/^[A-Za-z0-9]{3,30}$/.test(node)) return bad('bad_node', 'node는 정류소ID예요 (예: ADB354000407)');
   let c = null, source = 'tago', fallback = '';
-  if (city === ANDONG && /^ADB\d+$/i.test(node)) {
+  if (BIS_CITY.has(city) && /^ADB\d+$/i.test(node)) {
     const b = await bisArrivals(ctx, node.toUpperCase());
     if (!b.err) { c = b; source = 'andong-bis'; } else fallback = b.err;
   }
