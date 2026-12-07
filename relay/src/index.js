@@ -166,7 +166,7 @@ async function stops(url, env, ctx) {
     if (c.err) return errOut(c.err);
   }
   // 도청신도시·예천 근처면 예천 BIS 정류장을 더하고, TAGO의 같은 이름 정류장은 그쪽으로 바꿈 (TAGO는 예천 도착 시간이 비어 있음)
-  if (lat > 36.5 && lat < 36.75 && lng > 128.35 && lng < 128.6) c.data = mergeYecheon(c.data, SEED_STOPS);
+  if (lat > 36.4 && lat < 36.8 && lng > 128.2 && lng < 128.62) c.data = mergeYecheon(c.data, SEED_STOPS);
   const list = c.data.map(s => ({ ...s, d: Math.round(dist(lat, lng, s.lat, s.lng)) })).sort((a, b) => a.d - b.d);
   const near = list.filter(s => s.d <= r);
   return out({ ok: true, mode: 'bus', source: src, r, at: new Date(c.at).toISOString(), cached: c.cached, stale: c.stale,

@@ -1,7 +1,7 @@
 // 오프라인 시험 (실제 호출 없음): node --test relay/test  — 2026-12-07 11:50 KST 에 받은 안동 BIS 응답을 fixtures 에 저장해 씀
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { stopsFromRoute, mergeYecheon, SEED_STOPS } from '../src/yecheon.js';
 
 const fx = n => JSON.parse(readFileSync(new URL('./fixtures/' + n, import.meta.url)));
@@ -45,9 +45,16 @@ test('노선 응답에서 예천 정류장만 뽑음', () => {
   assert.deepEqual(stopsFromRoute(null), []);
 });
 
-test('씨앗 목록이 노선 응답·정류장 목록과 맞음', () => {
+const routeFiles = readdirSync(new URL('./fixtures/', import.meta.url)).filter(f => /^bis_route_\d+_tab4\.json$/.test(f));
+
+test('씨앗 목록이 예천 노선 8개 응답·정류장 목록과 맞음', () => {
+  assert.equal(routeFiles.length, 8);
   const ids = new Set(SEED_STOPS.map(s => s.id));
-  for (const s of stopsFromRoute(route)) assert.ok(ids.has(s.id), s.id);
+  assert.equal(ids.size, SEED_STOPS.length, 'ID 중복 없음');
+  const fromRoutes = new Set();
+  for (const f of routeFiles) for (const s of stopsFromRoute(fx(f))) { assert.ok(ids.has(s.id), s.id); fromRoutes.add(s.id); }
+  assert.ok(ids.size - fromRoutes.size <= 5, '노선에 없는 건 정류장 목록(tab=1) 5곳까지');
+  assert.ok(ids.size >= 250);
   for (const x of tab1.filter(x => String(x.stationId).startsWith('370'))) assert.ok(ids.has('ADB' + x.stationId));
 });
 
@@ -68,6 +75,20 @@ test('도착: 예천 정류장(ADB370000025)도 안동 BIS로 분 단위 도착�
   assert.equal(r.live, true);
   assert.equal(r.buses[0].route, '쌍호'); assert.equal(r.buses[0].state, 'live');
   assert.equal(r.buses[0].sec, 45 * 60); assert.equal(r.buses[0].dir, '아이파크아파트');
+});
+
+test('mergeYecheon: 길 건너 짝 정류장(같은 이름·40m 안, 둘 다 예천 BIS ID)이 서로 지우지 않음', () => {
+  const r = mergeYecheon([], SEED_STOPS);
+  const pair = r.filter(s => s.name === '용문정류소');
+  assert.ok(pair.length >= 2, '용문정류소 짝 정류장 둘 다 남음');
+  assert.equal(r.length, SEED_STOPS.length);
+});
+
+test('도착: 예천시외버스터미널(370000424)에는 예천 노선 5개가 나옴', async () => {
+  store.clear();
+  const r = await get('/v1/bus/arrivals?city=37040&node=ADB370000424');
+  assert.equal(r.source, 'andong-bis'); assert.equal(r.live, true);
+  assert.deepEqual(r.buses.map(b => b.route).sort(), ['77', '88', '두천', '쌍호']);   // 같은 번호는 가장 빠른 차 1대(+다음 차)로 묶임
 });
 
 test('도착: 도청(안동 쪽) 정류장은 예천 노선 77 도 함께 나옴', async () => {
@@ -95,8 +116,9 @@ test('정류장: TAGO가 성공해도 같은 이름 예천 정류장은 BIS ID�
   tagoStops = [{ nodeid: 'YCB777', nodenm: '우방아이유쉘2차', nodeno: '9', citycode: '37', gpslati: 36.57731, gpslong: 128.48865 }];
   const r = await get('/v1/bus/stops?lat=36.5773&lng=128.4886&r=150', { TAGO_KEY: 'FAKE-TEST-KEY' });
   assert.equal(r.source, 'tago');
-  const same = r.stops.filter(s => s.name === '우방아이유쉘2차');
-  assert.equal(same.length, 1); assert.equal(same[0].id, 'ADB370000025'); assert.ok(!r.stops.some(s => s.id === 'YCB777'));
+  assert.ok(r.stops.some(s => s.id === 'ADB370000025'));
+  assert.ok(!r.stops.some(s => s.id === 'YCB777'), 'TAGO의 같은 이름·가까운 정류장은 BIS ID로 바뀜');
+  assert.ok(r.stops.every(s => s.id.startsWith('ADB370')), '이 근처엔 BIS 예천 정류장만 남음');
   tagoStops = null;
 });
 

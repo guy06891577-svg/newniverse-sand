@@ -1,0 +1,32 @@
+[
+{
+"routeNum": "풍양",
+"routeNm": "지보,풍양,다인,점촌",
+"routeId": 370300069,
+"via": "예천시내버스터미널 -> 예천시내버스터미널",
+"predictTm": 20.0,
+"remainStation": 15,
+"stationOrd": 188,
+"govCd": "370"
+},
+{
+"routeNum": "풍양",
+"routeNm": "지보,풍양,다인,점촌",
+"routeId": 370300073,
+"via": "예천시내버스터미널 -> 예천시내버스터미널",
+"predictTm": 23.0,
+"remainStation": 15,
+"stationOrd": 133,
+"govCd": "370"
+},
+{
+"routeNum": "풍양",
+"routeNm": "지보,풍양,다인,점촌",
+"routeId": 370300074,
+"via": "예천시내버스터미널 -> 예천시내버스터미널",
+"predictTm": 145.0,
+"remainStation": 95,
+"stationOrd": 140,
+"govCd": "370"
+}
+]

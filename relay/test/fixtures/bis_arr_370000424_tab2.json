@@ -1,0 +1,52 @@
+[
+{
+"routeNum": "쌍호",
+"routeNm": "호명,오천",
+"routeId": 370300088,
+"via": "예천시내버스터미널 -> 아이파크아파트",
+"predictTm": 2.0,
+"remainStation": 4,
+"stationOrd": 9,
+"govCd": "370"
+},
+{
+"routeNum": "77",
+"routeNm": "77 (경북도청)",
+"routeId": 370300098,
+"via": "예천시내버스터미널 -> 경북도청",
+"predictTm": 3.0,
+"remainStation": 4,
+"stationOrd": 10,
+"govCd": "370"
+},
+{
+"routeNum": "두천",
+"routeNm": "용문",
+"routeId": 370300055,
+"via": "예천시외버스터미널 -> 예천시외버스터미널",
+"predictTm": 10.0,
+"remainStation": 11,
+"stationOrd": 1,
+"govCd": "370"
+},
+{
+"routeNum": "88",
+"routeNm": "88",
+"routeId": 370300004,
+"via": "예천시내버스터미널 -> 경북도청",
+"predictTm": 20.0,
+"remainStation": 12,
+"stationOrd": 58,
+"govCd": "370"
+},
+{
+"routeNum": "77",
+"routeNm": "77 (예천여객)",
+"routeId": 370300002,
+"via": "예천시내버스터미널 -> 경북도청",
+"predictTm": 25.0,
+"remainStation": 18,
+"stationOrd": 10,
+"govCd": "370"
+}
+]
