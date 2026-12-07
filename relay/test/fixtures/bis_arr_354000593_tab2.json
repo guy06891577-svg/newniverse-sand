@@ -1,0 +1,42 @@
+[
+{
+"routeNum": "77",
+"routeNm": "77 (예천여객)",
+"routeId": 370300002,
+"via": "예천시내버스터미널 -> 경북도청",
+"predictTm": 4.0,
+"remainStation": 3,
+"stationOrd": 30,
+"govCd": "370"
+},
+{
+"routeNum": "급행1",
+"routeNm": "급행1(국립경국대-도청)",
+"routeId": 354300145,
+"via": "국립경국대 -> 정부경북지방합동청사",
+"predictTm": 24.0,
+"remainStation": 6,
+"stationOrd": 13,
+"govCd": "354"
+},
+{
+"routeNum": "77",
+"routeNm": "77 (경북도청)",
+"routeId": 370300098,
+"via": "예천시내버스터미널 -> 경북도청",
+"predictTm": 8.0,
+"remainStation": 8,
+"stationOrd": 27,
+"govCd": "370"
+},
+{
+"routeNum": "212",
+"routeNm": "212(국립경국대-도청)",
+"routeId": 354300021,
+"via": "국립경국대 -> 정부경북지방합동청사",
+"predictTm": 19.0,
+"remainStation": 21,
+"stationOrd": 54,
+"govCd": "354"
+}
+]

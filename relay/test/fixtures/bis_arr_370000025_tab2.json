@@ -1,0 +1,12 @@
+[
+{
+"routeNum": "쌍호",
+"routeNm": "호명,오천",
+"routeId": 370300088,
+"via": "예천시내버스터미널 -> 아이파크아파트",
+"predictTm": 45.0,
+"remainStation": 35,
+"stationOrd": 37,
+"govCd": "370"
+}
+]

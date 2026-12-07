@@ -1,0 +1,83 @@
+[
+{
+"stationId": 354000593,
+"stationNm": "경북도청",
+"mobiNum": "540590",
+"gpsX": 128.508841,
+"gpsY": 36.573922,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000599,
+"stationNm": "경북도청",
+"mobiNum": "540596",
+"gpsX": 128.509073,
+"gpsY": 36.573808,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000646,
+"stationNm": "신도시정류장",
+"mobiNum": "540642",
+"gpsX": 128.499606,
+"gpsY": 36.570649,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 362000084,
+"stationNm": "청운1리.운방",
+"mobiNum": "620084",
+"gpsX": 128.487909,
+"gpsY": 36.489766,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 370002050,
+"stationNm": "우방아이유쉘5차",
+"mobiNum": "702050",
+"gpsX": 128.490904,
+"gpsY": 36.576818,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 370002051,
+"stationNm": "정부경북지방합동청사",
+"mobiNum": "702051",
+"gpsX": 128.46626,
+"gpsY": 36.577559,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 370002052,
+"stationNm": "정부경북지방합동청사",
+"mobiNum": "702052",
+"gpsX": 128.46613,
+"gpsY": 36.577629,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 370100001,
+"stationNm": "갈구2리",
+"mobiNum": "701001",
+"gpsX": 128.479082,
+"gpsY": 36.697622,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 370100002,
+"stationNm": "갈구리노인복지회관",
+"mobiNum": "701002",
+"gpsX": 128.471477,
+"gpsY": 36.684876,
+"useYn": "Y",
+"govCd": "354"
+}
+]
