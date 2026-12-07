@@ -2,6 +2,7 @@
 // - 국토교통부 TAGO(공공데이터포털) 키는 서버 비밀 값(TAGO_KEY)에만 있음. 응답·로그에 절대 내보내지 않음.
 // - 두 가지 조회만 중계: 가까운 정류장 / 정류장 도착 정보. 다른 주소는 부를 수 없음.
 // - Cache API로 같은 질문을 묶어 하루 호출 한도(개발 계정 API당 약 1만 회)를 아낌.
+import { SEED_STOPS, mergeYecheon } from './yecheon.js';
 const UP = 'https://apis.data.go.kr/1613000/';
 const STOP_TTL = 86400, STOP_KEEP = 7 * 86400;   // 정류장: 하루 신선, 일주일까지 비상용
 const ARR_TTL = 25, ARR_KEEP = 180;              // 도착: 25초 신선, 3분까지 비상용(stale 표시)
@@ -117,7 +118,8 @@ async function bisStops(ctx) {
     const u = await bisGet('tab=1'); if (u.err) return u;
     const L = u.list.filter(x => x && x.stationId && x.useYn !== 'N' && isFinite(+x.gpsX) && isFinite(+x.gpsY) && +x.gpsY > 30)
       .map(x => ({ id: 'ADB' + x.stationId, name: String(x.stationNm || ''), no: x.mobiNum == null ? null : String(x.mobiNum), city: ANDONG, lat: +x.gpsY, lng: +x.gpsX }));
-    return L.length ? { data: L } : { err: 'bis_empty' };
+    // 예천 정류장은 안동 BIS 정류장 목록(tab=1)에 5곳뿐이라, 도착은 나오는 예천 정류장을 따로 더함 (src/yecheon.js)
+    return L.length ? { data: mergeYecheon(L) } : { err: 'bis_empty' };
   }, true);
 }
 // 방면: BIS의 via = '기점 -> 종점' (그 차가 이번에 달리는 방향). 종점을 '○○ 방면'으로 씀.
@@ -163,6 +165,8 @@ async function stops(url, env, ctx) {
     if (lat > 36.3 && lat < 36.9 && lng > 128.4 && lng < 129.2) { const b = await bisStops(ctx); if (!b.err) { c.data = b.data; c.at = b.at; c.cached = b.cached; c.stale = b.stale; delete c.err; src = 'andong-bis'; } }
     if (c.err) return errOut(c.err);
   }
+  // 도청신도시·예천 근처면 예천 BIS 정류장을 더하고, TAGO의 같은 이름 정류장은 그쪽으로 바꿈 (TAGO는 예천 도착 시간이 비어 있음)
+  if (lat > 36.5 && lat < 36.75 && lng > 128.35 && lng < 128.6) c.data = mergeYecheon(c.data, SEED_STOPS);
   const list = c.data.map(s => ({ ...s, d: Math.round(dist(lat, lng, s.lat, s.lng)) })).sort((a, b) => a.d - b.d);
   const near = list.filter(s => s.d <= r);
   return out({ ok: true, mode: 'bus', source: src, r, at: new Date(c.at).toISOString(), cached: c.cached, stale: c.stale,
