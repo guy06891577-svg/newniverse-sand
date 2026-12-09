@@ -90,9 +90,9 @@ async def main():
             # 범위·판별
             ok('범위: 도청신도시(우방아이유쉘2차)는 예천 범위', await ev("window.__nv.bus.yc.area(36.5773,128.4886)"))
             ok('범위: 예천읍 터미널도 예천 범위', await ev("window.__nv.bus.yc.area(36.6636,128.4612)"))
-            ok('범위: 안동시청은 예천 범위 밖', not await ev("window.__nv.bus.yc.area(36.5684,128.7294)"))
+            ok('범위(v58에서 넓어짐): 안동시청도 중계 먼저 범위, 서울은 밖', await ev("window.__nv.bus.yc.area(36.5684,128.7294)") and not await ev("window.__nv.bus.yc.area(37.5665,126.978)"))
             ok('판별: 37400 + ADB370… = 예천 정류장', await ev("window.__nv.bus.yc.stop('37400','ADB370000025')"))
-            ok('판별: 안동(37040) 정류장은 예천 아님', not await ev("window.__nv.bus.yc.stop('37040','ADB354000593')"))
+            ok('판별(v58): 안동(37040) ADB 정류장도 중계 먼저 대상, 그 밖(영주 등)은 아님', await ev("window.__nv.bus.yc.stop('37040','ADB354000593')") and not await ev("window.__nv.bus.yc.stop('37010','ADB354000593')"))
             ok('판별: 안동 BIS 도시는 37040·37400', await ev("window.__nv.bus.yc.city('37040')&&window.__nv.bus.yc.city(37400)&&!window.__nv.bus.yc.city('37010')"))
 
             # 1) 키 없음(중계) — 예전과 같이 중계
@@ -116,7 +116,7 @@ async def main():
             # 3) 내 키 + 안동 시내 → 예전처럼 TAGO만
             reset(); await ev("window.__m.calls=[]")
             r=await ev("window.__nv.bus._near(36.5684,128.7294)")
-            ok('내 키 + 안동 시내: 예전처럼 TAGO만(중계 안 부름)', r.get('list') and len(relay)==0 and any(c[0]=='near' for c in await ev("window.__m.calls")), [r,relay])
+            ok('내 키 + 안동 시내(v58): 중계 먼저', r.get('list') and len(relay)==1 and not any(c[0]=='near' for c in await ev("window.__m.calls")), [r,relay])
             # 4) 내 키 + 예천 정류장 도착 → 중계 먼저
             reset(); await ev("window.__m.calls=[]")
             a=await ev("window.__nv.bus._arr('37400','ADB370000025')")
@@ -130,7 +130,7 @@ async def main():
             # 5) 내 키 + 안동 정류장 도착 → 예전처럼 TAGO
             reset(); await ev("window.__m.calls=[]")
             a=await ev("window.__nv.bus._arr('37040','ADB354000407')")
-            ok('내 키 + 안동 정류장 도착: 예전처럼 TAGO(중계 안 부름)', len(relay)==0 and any(c[0]=='arr' for c in await ev("window.__m.calls")), [a,relay])
+            ok('내 키 + 안동 정류장 도착(v58): 중계(안동 BIS) 먼저', len(relay)==1 and not any(c[0]=='arr' for c in await ev("window.__m.calls")), [a,relay])
             # 6) 말로 묻는 버스의 정류장 도착: 예천도 네이티브 안동 BIS
             reset(); await ev("window.__m.key='';window.__m.calls=[]")
             await ev("()=>window.__nv.bq.ask('212번 언제 와',{}).catch(()=>null)")

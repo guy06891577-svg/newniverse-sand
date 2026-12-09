@@ -3797,12 +3797,12 @@ window.__nv.wg={open:openPicker,close:closePicker,add:(t,k)=>addWidget(k==='mock
 window.__nv.sand=()=>({cell,counts:counts.slice(),cap:CAP,lvl:qLvl(),DPR,GW,GH,size:S.size,glow:S.glow,pairs:Object.keys(pairCounts),sorted:SORTED.filter(Boolean).length});
 window.__nv.settings={open:openSettings,push:settingsPush,back:settingsBack,depth:()=>sStack.length};
 // ===================== v28 가까운 정류장 버스 도착 =====================
-// 정류장 200m 안에 들어가면 홈 아래쪽에 도착 예정 버스 카드가 모래가 모이듯 떠오르고, 멀어지면 흩어져요.
+// 정류장 500m 안에 들어가면 홈 아래쪽에 도착 예정 버스 카드가 모래가 모이듯 떠오르고, 멀어지면 흩어져요.
 // v30 실제 데이터: 뉴니버스 중계 서버(Cloudflare) → 국토교통부 TAGO. 사용자는 키를 넣지 않음.
 // (시험용: APK에 직접 키를 넣으면 그 키로 바로 조회 · '예시 데이터' 스위치는 시험용)
 // 배터리: 런처 화면이 보일 때만 조회(정류장 근처 30초, 그 밖 60초). 다른 앱을 쓰는 동안엔 위치를 읽지 않음.
 Object.assign(GLY,{refresh:'M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.8 4.2v4.3h-4.3',bus:'M6.5 4h11A2 2 0 0 1 19.5 6v11h-15V6a2 2 0 0 1 2-2z M4.5 11.5h15 M4.5 7.5h15 M8 14.5h.01 M16 14.5h.01 M7.5 17v2.5 M16.5 17v2.5'});
-const BUS_R=200;
+const BUS_R=500;   // v58: 카드 반경 200→500m(중계 서버 r=500과 같게)
 const BUS={all:false,noted:{},mode:'demo',st:'off',stop:null,arr:[],at:0,shown:false,dismiss:null,expand:false,loc:null,cache:null,err:'',perm:'',paused:false,tm:0,tick:0,t0:Date.now(),busy:false,
   fail:0,gen:0,lastTry:0,busyAt:0,want:false,last:null,old:false,code:'',locErr:'',reask:false,reaskAt:0,net:''};
 const busOn=()=>S.bus===true;
@@ -3817,7 +3817,7 @@ function busOffline(){try{if(NATIVE&&window.NVNative&&NVNative.busNet){const n=N
 function busBack(code){BUS.fail=(BUS.fail||0)+1;const L=[20,40,60,120,300];let s=L[Math.min(BUS.fail,L.length)-1];if(code==='rate')s=Math.max(s,120);return s*1000}
 function busAgeTxt(ms){const s=Math.max(0,Math.round(ms/1000));return s<5?'방금':s<60?s+'초 전':Math.round(s/60)+'분 전'}
 function busKick(){if(!busOn()||BUS.paused)return;busCycle(true)}
-// 마지막으로 받은 도착 정보를 다시 보여 줌 (같은 정류장이거나, 정류장을 모를 땐 지금 위치에서 200m 안일 때만)
+// 마지막으로 받은 도착 정보를 다시 보여 줌 (같은 정류장이거나, 정류장을 모를 땐 지금 위치에서 카드 반경 안일 때만)
 function busUseLast(msg,L,s){const o=BUS.last;if(!o||!o.stop||!Array.isArray(o.list)||Date.now()-o.at>BUS_KEEP)return false;
   if(s&&o.stop.nodeid!==s.nodeid)return false;
   if(!s&&L&&isFinite(+o.stop.gpslati)&&isFinite(+o.stop.gpslong)&&busDist(L.lat,L.lng,+o.stop.gpslati,+o.stop.gpslong)>BUS_R)return false;
@@ -3829,10 +3829,10 @@ function busKey(){try{return NATIVE&&window.NVNative&&NVNative.busKeyInfo?(NVNat
 const RELAY='https://newniverse-bus.guy0689.workers.dev';
 const busReal=()=>S.busDemo!==true;
 const busSrc=()=>busKey()?'key':'relay';
-// v57: 안동~예천 광역 BIS — 예천(TAGO 도시코드 37400) 정류장도 ID가 ADB370…이고 도착은 안동 BIS가 줌. TAGO 직접 조회는 예천 도착이 비어 있음(2026-12-07 확인)
+// v57·v58: 안동~예천 광역 BIS — 예천(TAGO 도시코드 37400) 정류장도 ID가 ADB370…이고 도착은 안동 BIS가 줌. TAGO 직접 조회는 예천 도착이 비어 있음(2026-12-07 확인)
 const busBisCity=c=>{c=String(c==null?'':c);return c==='37040'||c==='37400'};
-const busYcArea=(lat,lng)=>lat>36.4&&lat<36.8&&lng>128.2&&lng<128.62;   // 도청신도시·예천(중계 서버와 같은 범위)
-const busYcStop=(city,node)=>String(city)==='37400'&&/^ADB370\d{6}$/i.test(String(node));
+const busYcArea=(lat,lng)=>lat>36.3&&lat<36.9&&lng>128.2&&lng<129.2;   // v58: 안동 전체 + 예천(중계 서버의 안동 BIS 범위와 같게). v57에서는 도청신도시·예천만
+const busYcStop=(city,node)=>busBisCity(city)&&/^ADB\d{6,12}$/i.test(String(node));   // v58: 안동(37040)·예천(37400) ADB 정류장
 // ---- 자주 타는 버스 (숫자 113 / 글자 순환1·급행3 모두) ----
 const busNorm=v=>String(v==null?'':v).normalize('NFKC').replace(/[\s·.\-_]/g,'').replace(/번$/,'').toUpperCase();
 function busFavs(){return Array.isArray(S.busFav)?S.busFav.filter(Boolean):[]}
@@ -3855,6 +3855,7 @@ function busIdleTap(){   // v34·v49: 고정 카드의 빈 상태를 누르면 �
   if(BUS.st==='perm'){if(NATIVE&&window.NVNative&&NVNative.busAskPerm){BUS.reask=true;BUS.reaskAt=Date.now();try{NVNative.busAskPerm()}catch(_){BUS.reask=false}}
     else{try{window.__nv.settings.open();setTimeout(()=>window.__nv.settings.push('loc'),60)}catch(_){}}return}
   if(BUS.st==='loc'&&BUS.locErr==='off'&&NATIVE&&window.NVNative&&NVNative.openSettings){toast('위치(GPS)를 켜고 돌아오면 바로 다시 찾아요');try{NVNative.openSettings('loc')}catch(_){}return}
+  if(BUS.st==='far'&&BUS.near&&BUS.near.nodeid){BUS.farOk=BUS.near.nodeid;toast('가장 가까운 정류장의 도착 정보를 확인하고 있어요');clearTimeout(BUS.tm);BUS.tm=0;if(BUS.busy){BUS.gen++;BUS.busy=false}BUS.lastTry=0;busKick();return}   // 조회 중이어도 누른 것이 사라지지 않게   // v58
   if(!BUS.stop)BUS.cache=null;toast(BUS.stop?'다시 확인하고 있어요':'가까운 정류장을 다시 찾고 있어요');busKick()}
 function busDist(a1,o1,a2,o2){const R=6371000,r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r;const h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 // ---- 예시 데이터 (실제 도착 정보 아님) ----
@@ -3960,10 +3961,11 @@ async function busCycle(force){clearTimeout(BUS.tm);BUS.tm=0;if(!busOn()||BUS.pa
       else{BUS.cache={lat:+L.lat.toFixed(4),lng:+L.lng.toFixed(4),t:Date.now(),list:r.list.filter(s=>s&&s.nodeid&&isFinite(+s.gpslati)&&isFinite(+s.gpslong)).slice(0,40)};busSaveC()}}
     const list=BUS.cache.list.map(s=>Object.assign({},s,{d:Math.round(busDist(L.lat,L.lng,+s.gpslati,+s.gpslong))})).sort((a,b)=>a.d-b.d);
     let s=list[0];
-    if(!s||s.d>BUS_R){BUS.st=list.length?'far':'none';BUS.near=s||null;BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(null);again(60000);return}
+    if(!s||(s.d>BUS_R&&BUS.farOk!==s.nodeid)){BUS.farOk='';BUS.st=list.length?'far':'none';BUS.near=s||null;BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(null);again(60000);return}
+    if(s.d>BUS_R){s=Object.assign({},s,{far:true})}   // v58: 멀지만 눌러서 고른 가장 가까운 정류장
     let a=await busGetArr(s.citycode,s.nodeid);if(dead())return;
-    // 가장 가까운 곳에 오는 버스가 없으면, 200m 안 다음 정류장(길 건너편 등) 한 곳만 더 봐요
-    const s2=list[1];if(!a.err&&!a.list.length&&s2&&s2.d<=BUS_R){const a2=await busGetArr(s2.citycode,s2.nodeid);if(dead())return;if(!a2.err&&a2.list.length){a=a2;s=s2}}
+    // 가장 가까운 곳에 오는 버스가 없으면, 반경 안 다음 정류장(길 건너편 등) 둘까지 더 봐요
+    if(!a.err&&!a.list.length&&!s.far){for(const s2 of list.slice(1,3)){if(s2.d>BUS_R)break;const a2=await busGetArr(s2.citycode,s2.nodeid);if(dead())return;if(!a2.err&&a2.list.length){a=a2;s=s2;break}}}   // v58: 다음 정류장 둘까지(카드 반경 안, 예: 길 건너편)
     if(a.err)return fail(a.err,a.code,L,s);
     BUS.arr=a.list.slice().sort((p,q)=>busSec(p,1)-busSec(q,1));BUS.stale=!!a.stale;BUS.at=Date.now();BUS.st='near';BUS.err='';BUS.code='';BUS.old=false;BUS.fail=0;busSetNear(s);BUS.html='';
     BUS.last={stop:{nodeid:s.nodeid,nodenm:s.nodenm,nodeno:s.nodeno,citycode:s.citycode,gpslati:s.gpslati,gpslong:s.gpslong,d:s.d},list:BUS.arr,at:BUS.at,dsrc:BUS.dsrc||'',stale:BUS.stale};busSaveC();
@@ -3978,7 +3980,8 @@ function busEta(x,short){if(x.nodata)return short?'정보 없음':'시간 정보
 function busTp(tp){tp=String(tp||'');return /마을/.test(tp)?'t1':/좌석|급행|광역/.test(tp)?'t2':/농어촌/.test(tp)?'t3':''}
 function busShown(){const A=(BUS.arr||[]).filter(x=>x&&(x.nodata||busSec(x)>-60)),F=busFavs();if(!F.length||BUS.all)return A;return A.filter(busIsFav)}
 function busFavBtn(){const F=busFavs();if(!F.length)return '';return `<button class="fv${BUS.all?' all':''}" aria-label="${BUS.all?'자주 타는 버스만 보기':'모든 노선 보기'}">${BUS.all?'전체':ico('star')+'자주'}</button>`}
-function busIdleHtml(){const t=!busOn()?'꺼져 있어요':busDis()?'이 정류장 알림을 닫았어요 · 누르면 다시 보여요':(BUS.st==='far'||BUS.st==='none')?'가까운 정류장이 없어요 · 누르면 다시 찾아요':
+const busFarM=d=>{d=Math.round(+d||0);return d>=100?Math.round(d/10)*10:d};   // v58: 「약 N m」(100m 넘으면 10m 단위)
+function busIdleHtml(){const t=!busOn()?'꺼져 있어요':busDis()?'이 정류장 알림을 닫았어요 · 누르면 다시 보여요':BUS.st==='far'&&BUS.near?'가장 가까운 정류장 '+(BUS.near.nodenm||'정류장')+' · 약 '+busFarM(BUS.near.d)+'m · 눌러 보기':(BUS.st==='far'||BUS.st==='none')?'가까운 정류장이 없어요 · 누르면 다시 찾아요':
     BUS.st==='perm'&&NATIVE?'위치 허락이 필요해요 · 누르면 다시 물어봐요':BUS.st==='loc'&&BUS.locErr==='off'?'폰의 위치(GPS)가 꺼져 있어요 · 누르면 위치 설정을 열어요':(BUS.st==='loc'||BUS.st==='err')&&BUS.err?BUS.err+' · 누르면 다시 확인해요':busStatus();
   return `<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>버스</b><small class="idl">${esc(t)}</small></div></div>`}
 function busRender(){const s=BUS.stop,idle=busPinOn()&&(BUS.kind==='idle'||!s);BEL.classList.toggle('idle',idle);
@@ -3989,7 +3992,7 @@ function busRender(){const s=BUS.stop,idle=busPinOn()&&(BUS.kind==='idle'||!s);B
   const favMiss=F.length&&!BUS.all&&(BUS.arr||[]).length&&!SH.length?`자주 타는 버스(${esc(F.join(', '))})는 지금 이 정류장 정보에 없어요 · ‘자주’를 눌러 전체 보기`:'';
   BEL.classList.toggle('cp',!!BUS.cp&&!BUS.expand);
   if(BUS.cp&&!BUS.expand){const L=SH.slice().sort((p,q)=>busSec(p)-busSec(q)).slice(0,2);
-    const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 데이터':old?'지난 정보 · '+busAgeTxt(ageMs):allND?'노선만':'실시간'} · ${s.d}m</small></div><div class="cr">${L.length?L.map(x=>`<span${x.dir?' class="d"':''}>${esc(x.routeno)} ${busEta(x,1)}${x.dir?`<i>${esc(x.dir)} 방면</i>`:''}</span>`).join(''):BUS.err?'<span>다시 확인 중</span>':'<span>정보 없음</span>'}</div>${old&&!demo?rt:busFavBtn()}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>`;
+    const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 데이터':old?'지난 정보 · '+busAgeTxt(ageMs):allND?'노선만':'실시간'} · ${s.far?'약 '+busFarM(s.d)+'m':s.d+'m'}</small></div><div class="cr">${L.length?L.map(x=>`<span${x.dir?' class="d"':''}>${esc(x.routeno)} ${busEta(x,1)}${x.dir?`<i>${esc(x.dir)} 방면</i>`:''}</span>`).join(''):BUS.err?'<span>다시 확인 중</span>':'<span>정보 없음</span>'}</div>${old&&!demo?rt:busFavBtn()}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>`;
     if(html!==BUS.html){BUS.html=html;BEL.innerHTML=html}return}
   const L=SH.slice().sort((p,q)=>busSec(p)-busSec(q)),fn=x=>busIsFav(x)&&!x.nodata&&(busSec(x)<=300||(x.arrprevstationcnt>0&&x.arrprevstationcnt<=3))?' fn':'',
     stn=x=>x.nodata?'운행 노선 · 도착 시간 미제공':(x.arrprevstationcnt?x.arrprevstationcnt+'정류장 전':'')+(x.vehicletp&&/저상/.test(x.vehicletp)?' · 저상':'');
@@ -3998,7 +4001,7 @@ function busRender(){const s=BUS.stop,idle=busPinOn()&&(BUS.kind==='idle'||!s);B
   const body=(rows?(BUS.expand?`<div class="rows">${rows}</div>`:`<div class="chips">${rows}</div>`):BUS.err&&!demo?`<div class="er"><span>${esc(BUS.err)}</span>${rt}</div>`:`<div class="msg">${favMiss||'지금은 도착 예정인 버스 정보가 없어요'}</div>`)
     +(rows&&BUS.err&&!demo?`<div class="er"><span>${esc(BUS.err)} · ${busAgeTxt(ageMs)} 정보예요</span>${rt}</div>`:'')+(rows&&allND?`<div class="nd2">이 지역은 실시간 도착 시간을 아직 주지 않아서, 이 정류장에 다니는 노선만 보여요</div>`:'');
   const more=!BUS.expand&&SH.length>3?` · +${SH.length-3}`:'';
-  const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 · 실제 도착 정보 아님':'가까운 정류장'} · ${s.d}m${demo?'':' · '+busAgeTxt(ageMs)}${more}</small></div>${busFavBtn()||`<span class="tag ${demo?'demo':old?'old':'live'}">${demo?'예시 데이터':old?'지난 정보':allND?'노선만':'실시간'}</span>`}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>${body}
+  const html=`<div class="bh"><span class="bi">${ico('bus')}</span><div class="tt"><b>${esc(s.nodenm||'정류장')}</b><small>${demo?'예시 · 실제 도착 정보 아님':'가까운 정류장'} · ${s.far?'약 '+busFarM(s.d)+'m':s.d+'m'}${demo?'':' · '+busAgeTxt(ageMs)}${more}</small></div>${busFavBtn()||`<span class="tag ${demo?'demo':old?'old':'live'}">${demo?'예시 데이터':old?'지난 정보':allND?'노선만':'실시간'}</span>`}${busPinOn()?'':'<button class="x" aria-label="이 정류장 알림 닫기">'+ico('x')+'</button>'}</div>${body}
 ${BUS.expand?`<div class="ft"><span>${demo?'예시 데이터 · 실제 도착 정보가 아니에요':(BUS.dsrc==='andong-bis'?'정보: 안동시 버스정보시스템':'정보: 국토교통부 TAGO')+(busSrc()==='relay'||BUS.dsrc==='andong-bis'?' · 뉴니버스 중계':' · 내 키')+(BUS.stale?' · 잠시 전 정보':'')+(BUS.perm==='coarse'?' · 대략 위치':'')}</span><span>눌러서 접기</span></div>`:''}`;if(html!==BUS.html){BUS.html=html;BEL.innerHTML=html}}
 function busSec(x,raw){if(x.nodata)return 1e9;return x.arrtime-(raw?0:(Date.now()-BUS.at)/1000)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}
@@ -4223,7 +4226,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&airOn())s
 if(airOn())setTimeout(()=>airCycle(false),2200);else setTimeout(airAuto,2600);
 function busStatus(){if(!busOn())return '꺼져 있어요';
   if(BUS.mode==='demo')return BUS.stop?'예시 데이터 · 정류장 근처라고 가정했어요':'예시 데이터 · 정류장에서 멀어졌다고 가정했어요';
-  return ({perm:NATIVE?'위치 허락이 필요해요':'브라우저 위치 허락이 필요해요',loc:BUS.err,err:BUS.err,far:'200m 안에 정류장이 없어요'+(BUS.near?` · 가장 가까운 곳 ${BUS.near.nodenm} ${BUS.near.d}m`:''),none:'근처(약 500m)에서 정류장을 못 찾았어요 · 이 지역이 TAGO에 없을 수도 있어요',near:BUS.stop?`${BUS.stop.nodenm} · ${BUS.stop.d}m · 도착 버스 ${BUS.arr.length}개`:'',off:'확인 중…'})[BUS.st]||'확인 중…'}
+  return ({perm:NATIVE?'위치 허락이 필요해요':'브라우저 위치 허락이 필요해요',loc:BUS.err,err:BUS.err,far:'500m 안에 정류장이 없어요'+(BUS.near?` · 가장 가까운 곳 ${BUS.near.nodenm} ${BUS.near.d}m`:''),none:'근처(약 500m)에서 정류장을 못 찾았어요 · 이 지역이 TAGO에 없을 수도 있어요',near:BUS.stop?`${BUS.stop.nodenm} · ${BUS.stop.d}m · 도착 버스 ${BUS.arr.length}개`:'',off:'확인 중…'})[BUS.st]||'확인 중…'}
 let busUIfn=null;function busSetUI(){try{busUIfn&&busUIfn()}catch(_){}}
 function buildBusPage(add){
   {const ast=infoRow('지금 상태',airStatus());const sw=swRow('홈 시계에 날씨·미세먼지','기온·하늘 상태와 미세먼지·초미세먼지(좋음·보통·나쁨·매우나쁨)를 보여줘요',airOn(),false,on=>airEnable(on));
@@ -4231,7 +4234,7 @@ function buildBusPage(add){
    airUIfn=()=>{if(!ast.isConnected)return;ast.querySelector('small').textContent=airStatus();if(asw)asw.classList.toggle('on',airOn())};
    add(mk('div','note','정보 출처: 날씨는 기상청 초단기실황, 미세먼지는 에어코리아(한국환경공단) 실시간 측정값 · 확정 전 자료라 나중에 바뀔 수 있어요. 등급은 환경부 기준 (미세먼지 30·80·150, 초미세먼지 15·35·75 ㎍/㎥).'))}
   const st=infoRow('지금 상태',busStatus());
-  add(sCard(swRow('가까운 정류장 버스 알림','정류장 200m 안에 가면 몇 번 버스가 언제 오는지 홈에 떠올라요',busOn(),false,on=>busEnable(on)),st));
+  add(sCard(swRow('가까운 정류장 버스 알림','정류장 500m 안에 가면 몇 번 버스가 언제 오는지 홈에 떠올라요',busOn(),false,on=>busEnable(on)),st));
   const sw=st.previousSibling&&st.previousSibling.querySelector('.sw');
   // 버스 카드 위치 (하단 기본 / 상단)
   {const r=mk('div','row','<label>버스 카드 위치</label>');const g=mk('div','seg');[['bottom','하단 · 독 바로 위'],['top','상단 · 맨 위']].forEach(([k,tx])=>{const b=mk('button',null,tx);b.dataset.v=k;g.appendChild(b)});

@@ -6,6 +6,7 @@ import { SEED_STOPS, mergeYecheon } from './yecheon.js';
 const UP = 'https://apis.data.go.kr/1613000/';
 const STOP_TTL = 86400, STOP_KEEP = 7 * 86400;   // 정류장: 하루 신선, 일주일까지 비상용
 const ARR_TTL = 25, ARR_KEEP = 180;              // 도착: 25초 신선, 3분까지 비상용(stale 표시)
+const NEAR_MIN = 500;                           // 요청 위치에서 이 거리 안에 TAGO 정류장이 없으면 안동 BIS 목록을 합침
 const GRID = 0.002;                              // 정류장 캐시 격자 (약 220m × 180m)
 const VER = '2';
 
@@ -166,6 +167,11 @@ async function stops(url, env, ctx) {
   if (c.err) {   // TAGO 실패 + 안동 근처면 안동 BIS 정류장 목록으로 대신
     if (lat > 36.3 && lat < 36.9 && lng > 128.4 && lng < 129.2) { const b = await bisStops(ctx); if (!b.err) { c.data = b.data; c.at = b.at; c.cached = b.cached; c.stale = b.stale; delete c.err; src = 'andong-bis'; } }
     if (c.err) return errOut(c.err);
+  }
+  // v58: TAGO가 정상 응답이어도 목록이 비었거나 요청 위치에서 500m 안에 하나도 없으면(풍산 등), 안동 BIS 정류장 목록(키 없음)을 합침. 같은 ID는 한 번만.
+  if (src === 'tago' && lat > 36.3 && lat < 36.9 && lng > 128.2 && lng < 129.2 && !c.data.some(x => dist(lat, lng, x.lat, x.lng) <= NEAR_MIN)) {
+    const b = await bisStops(ctx);
+    if (!b.err) { const have = new Set(c.data.map(x => x.id)); c.data = c.data.concat(b.data.filter(x => !have.has(x.id))); src = 'tago+andong-bis'; }
   }
   // 도청신도시·예천 근처면 예천 BIS 정류장을 더하고, TAGO의 같은 이름 정류장은 그쪽으로 바꿈 (TAGO는 예천 도착 시간이 비어 있음)
   if (lat > 36.4 && lat < 36.8 && lng > 128.2 && lng < 128.62) c.data = mergeYecheon(c.data, SEED_STOPS);

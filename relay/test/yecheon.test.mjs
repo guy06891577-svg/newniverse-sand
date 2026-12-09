@@ -136,3 +136,42 @@ test('안동 시내 정류장 조회는 안 바뀜 (예천 범위 밖)', async (
   assert.deepEqual(r.stops.map(s => s.id), ['ADB354000407']);
   tagoStops = null;
 });
+
+// ---- v58: TAGO 정상인데 가까운 정류장이 없을 때 (풍산) ----
+const tagoItem = (id, nm, lat, lng) => ({ nodeid: id, nodenm: nm, nodeno: '1', citycode: '37040', gpslati: lat, gpslong: lng });
+const calledBisStops = () => calls.some(u => u.includes('bus.andong.go.kr') && u.includes('tab=1'));
+
+test('정류장: TAGO가 정상인데 빈 목록이면 안동 BIS 목록을 합침 (풍산)', async () => {
+  store.clear(); calls = []; tagoStops = [];
+  const r = await get('/v1/bus/stops?lat=36.5798&lng=128.5720&r=500', { TAGO_KEY: 'FAKE-TEST-KEY' });
+  assert.equal(r.ok, true); assert.equal(r.source, 'tago+andong-bis');
+  assert.equal(r.stops[0].id, 'ADB354000670'); assert.equal(r.stops[0].name, '풍산읍행정복지센터'); assert.ok(r.stops[0].d < 60);
+  assert.ok(calledBisStops());
+  tagoStops = null;
+});
+
+test('정류장: TAGO가 500m 밖 정류장만 주면 안동 BIS 목록을 합침, 같은 ID는 한 번만', async () => {
+  store.clear(); calls = [];
+  tagoStops = [tagoItem('ADB354000999', '먼정류장', 36.6100, 128.5720), tagoItem('ADB354000670', '풍산읍행정복지센터', 36.57979, 128.571754)];
+  // 요청 위치는 풍산읍 안이 아니라 두 곳 모두 500m 밖인 곳
+  const r = await get('/v1/bus/stops?lat=36.5690&lng=128.5400&r=500', { TAGO_KEY: 'FAKE-TEST-KEY' });
+  assert.equal(r.source, 'tago+andong-bis'); assert.ok(calledBisStops());
+  const all = r.stops.concat(r.nearest ? [r.nearest] : []);
+  assert.equal(new Set(all.map(s => s.id)).size, all.length, 'ID 중복 없음');
+  tagoStops = null;
+});
+
+test('정류장: TAGO가 500m 안 정류장을 주면 안동 BIS 목록은 안 부름(기존과 같음)', async () => {
+  store.clear(); calls = [];
+  tagoStops = [tagoItem('ADB354000670', '풍산읍행정복지센터', 36.57979, 128.571754)];
+  const r = await get('/v1/bus/stops?lat=36.5798&lng=128.5720&r=500', { TAGO_KEY: 'FAKE-TEST-KEY' });
+  assert.equal(r.source, 'tago'); assert.ok(!calledBisStops());
+  tagoStops = null;
+});
+
+test('정류장: 안동 밖(서울)은 TAGO가 비어도 안동 BIS를 안 부름', async () => {
+  store.clear(); calls = []; tagoStops = [];
+  const r = await get('/v1/bus/stops?lat=37.5665&lng=126.9780&r=500', { TAGO_KEY: 'FAKE-TEST-KEY' });
+  assert.equal(r.source, 'tago'); assert.ok(!calledBisStops());
+  tagoStops = null;
+});

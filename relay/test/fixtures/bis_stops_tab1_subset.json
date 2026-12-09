@@ -79,5 +79,59 @@
 "gpsY": 36.684876,
 "useYn": "Y",
 "govCd": "354"
+},
+{
+"stationId": 354000407,
+"stationNm": "안동시청앞",
+"mobiNum": "540404",
+"gpsX": 128.729762,
+"gpsY": 36.56745,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000558,
+"stationNm": "오미1리",
+"mobiNum": "540555",
+"gpsX": 128.523744,
+"gpsY": 36.591984,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000559,
+"stationNm": "갓뒤",
+"mobiNum": "540556",
+"gpsX": 128.535229,
+"gpsY": 36.591483,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000639,
+"stationNm": "풍산읍행정복지센터",
+"mobiNum": "540635",
+"gpsX": 128.572365,
+"gpsY": 36.579682,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000669,
+"stationNm": "풍산우체국",
+"mobiNum": "540665",
+"gpsX": 128.573349,
+"gpsY": 36.579183,
+"useYn": "Y",
+"govCd": "354"
+},
+{
+"stationId": 354000670,
+"stationNm": "풍산읍행정복지센터",
+"mobiNum": "540666",
+"gpsX": 128.571754,
+"gpsY": 36.57979,
+"useYn": "Y",
+"govCd": "354"
 }
 ]
