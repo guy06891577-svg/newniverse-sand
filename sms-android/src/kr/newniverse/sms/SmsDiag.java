@@ -109,6 +109,33 @@ final class SmsDiag {
   }
   static void mmsOutBytes(Context c,int n){ try{ p(c).edit().putInt("mo_bytes",n).apply(); }catch(Throwable x){} }
   static void mmsOutDone(Context c,boolean ok){ try{ p(c).edit().putLong("mo_done_at",System.currentTimeMillis()).putBoolean("mo_ok",ok).apply(); }catch(Throwable x){} }
+  /** v15: 실패한 장문 말풍선에 보여 줄 원인(‘코드 8 · 모바일 데이터 연결 없음 · HTTP 200’). 마지막 장문 보내기와 시각이 맞을 때만. 본문·번호 없음 */
+  static String outFailText(Context c,long msgDateMs){
+    try{ SharedPreferences p=p(c); long at=p.getLong("mo_at",0); if(at==0||Math.abs(msgDateMs-at)>120000L) return "";
+      if(p.getBoolean("mo_ok",false)) return "";
+      boolean done=p.getLong("mo_done_at",0)>0, err="error".equals(p.getString("mo_stage",""));
+      if(!done&&!err) return "";
+      int code=p.getInt("mo_code",0), http=p.getInt("mo_http",0), resp=p.getInt("mo_resp",0);
+      return MmsLogic.failText(code,http,resp); }catch(Throwable e){ return ""; }
+  }
+  /** v15: 받은 문자(SMS·장문) 알림 기록 — 런처 운전 모드는 이 알림을 보고 읽어 주므로, 알림이 떴는지가 곧 읽기 시작 조건. 본문·번호는 남기지 않음 */
+  static void notifyRec(Context c,String src,String why,int len){
+    try{ p(c).edit().putLong("mn_at",System.currentTimeMillis()).putString("mn_src",src==null?"":src).putString("mn_why",why==null?"":why).putInt("mn_len",len).putInt("mn_n",p(c).getInt("mn_n",0)+1).apply(); }catch(Throwable x){}
+  }
+  static String notifyWhyLabel(String w){
+    switch(w==null?"":w){
+      case "posted": return "알림을 띄움 (운전 모드면 읽어 줘요)";
+      case "viewing": return "건너뜀 · 그 사람과의 대화 화면을 보는 중";
+      case "dup": return "건너뜀 · 이미 알린 문자";
+      case "blocked": return "알림 막힘 · 이 앱 알림이 꺼져 있어요";
+      case "blocked-channel": return "알림 막힘 · ‘받은 문자’ 알림 종류가 꺼져 있어요";
+      case "notshown": return "보냈지만 떠 있지 않음";
+      case "nonm": return "알림 서비스 없음";
+      case "err": return "알림을 띄우다 오류";
+      case "": return "—";
+      default: return w;
+    }
+  }
   static void mmsAck(Context c,String st){ try{ p(c).edit().putString("mms_ack",st==null?"":st).apply(); }catch(Exception x){} }
 
   static JSONObject json(Context c){
@@ -162,6 +189,7 @@ final class SmsDiag {
       o.put("moStageAt",p.getLong("mo_stage_at",0)); o.put("moLen",p.getInt("mo_len",0)); o.put("moBytes",p.getInt("mo_bytes",0));
       int mc=p.getInt("mo_code",0), mr=p.getInt("mo_resp",0); o.put("moCode",mc); o.put("moCodeLabel",mc==0?"":MmsLogic.sendErrLabel(mc)); o.put("moHttp",p.getInt("mo_http",0));
       o.put("moResp",mr); o.put("moRespLabel",mr==0?"":MmsLogic.respLabel(mr)); o.put("moErr",p.getString("mo_err","")); o.put("moSaved",p.getBoolean("mo_saved",false));
+      o.put("mnAt",p.getLong("mn_at",0)); o.put("mnSrc",p.getString("mn_src","")); o.put("mnWhy",p.getString("mn_why","")); o.put("mnWhyLabel",notifyWhyLabel(p.getString("mn_why",""))); o.put("mnLen",p.getInt("mn_len",0)); o.put("mnN",p.getInt("mn_n",0));
       o.put("moDoneAt",p.getLong("mo_done_at",0)); o.put("moOk",p.getBoolean("mo_ok",false));
       o.put("mmsAck",p.getString("mms_ack","")); o.put("mmsParts",p.getString("mms_parts",""));
       o.put("mmsPending",MmsInbox.pendingCount(c));

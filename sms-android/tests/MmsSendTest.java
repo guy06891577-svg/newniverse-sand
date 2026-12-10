@@ -92,6 +92,12 @@ public class MmsSendTest{
     t("outbox values",v.get("msg_box").equals(4)&&v.get("m_type").equals(128)&&v.get("date").equals(date)&&v.get("thread_id").equals(7L)&&v.get("tr_id").equals("T19ab")&&v.get("m_size").equals(1234)&&v.get("read").equals(1));
     t("outbox values hold no body/number",!v.toString().contains("010")&&!v.toString().contains("안녕"));
     t("core columns ⊂ outbox values",v.keySet().containsAll(MmsLogic.OUT_CORE));
+    // v15: 실패 말풍선 원인 줄 (본문·번호 없음)
+    t("failText code 8",MmsLogic.failText(8,0,0).equals("코드 8 · 모바일 데이터 연결 없음"));
+    t("failText code 4 + http",MmsLogic.failText(4,500,0).equals("코드 4 · 통신사 서버 응답 오류(HTTP) · HTTP 500"));
+    t("failText 106 + carrier resp",MmsLogic.failText(106,200,0xE5).contains("코드 106")&&MmsLogic.failText(106,200,0xE5).contains("HTTP 200")&&MmsLogic.failText(106,200,0xE5).contains("받지 않음"));
+    t("failText 104/105",MmsLogic.failText(104,0,0).contains("보내기를 시작하지 못함")&&MmsLogic.failText(105,0,0).contains("파일"));
+    t("failText none",MmsLogic.failText(0,0,0).equals("원인 코드 없음"));
     System.out.println("MMS send java tests: "+ok+" passed, "+bad+" failed");
     if(bad>0) System.exit(1);
   }

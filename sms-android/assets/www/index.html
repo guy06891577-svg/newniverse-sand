@@ -375,7 +375,7 @@ function renderMsgs(scroll){const L=$('#cList'),all=MSGS.concat(PENDING);const a
   let body='';(m.imgs||[]).forEach(p=>{body+=`<img class="mimg" data-p="${esc(p)}" alt="사진">`});
   if(m.sub)body+=`<b class="msub">${esc(m.sub)}</b>`;
   if(m.body)body+=esc(m.body);else if(!(m.imgs||[]).length&&m.mms)body+='<span class="mbad">(멀티미디어 문자)</span>';
-  const meta=m.st==='fail'?`<span class="f">전송 실패</span>`:m.st==='sending'?'보내는 중':(last?hm(m.date):'');
+  const meta=m.st==='fail'?`<span class="f">전송 실패</span>${m.err?' · '+esc(m.err):''}`:m.st==='sending'?'보내는 중':(last?hm(m.date):'');
   h+=`<div class="mwrap ${m.dir}"><div class="m ${m.dir}${first?' g':''}${m.st!=='ok'?' '+m.st:''}" data-id="${esc(m.id)}"><div class="bb">${body}</div>${meta?`<div class="mt">${meta}</div>`:''}</div>${calCard(m)}</div>`});
  L.innerHTML=h;loadImgs();bindB(L);
  if(scroll||atBottom)L.scrollTop=L.scrollHeight}
@@ -551,6 +551,12 @@ function autoRows(d){
  const un=d.autoEnter&&d.autoEnter>(d.autoAt||0);
  return `<div class="srow2" style="display:block"><div class="grow">자동 처리 (받는 순간)<small>${esc(d.autoSrc||'—')} · ${esc(fmtWhen(d.autoAt||d.autoEnter))} · ${+d.autoLen}자 · 읽기 단계 ${esc(d.autoStage||'—')}<br>${un?'주의: 시작했지만 끝나지 않았어요 · 멈춘 곳: '+esc(d.autoPhase||'—'):esc(d.autoLabel||'')}<br>기본 문자 앱: ${ST.def?'예':'아니요'}${ndLab(d)}</small></div><span class="${d.autoGood?'ok':'no2'}">${d.autoGood?(d.autoSteps==='ask'?'알림 떴어요':'성공'):(d.autoSteps==='ask>blocked'?'알림 막힘':'아니요')}</span></div>`}
 // v9: 장문(LMS) 보내기 기록 — 시각 · 글자 수 · 단계 · 결과 코드 · HTTP · 통신사 응답 (본문·번호 없음)
+// v15: 받은 문자(SMS·장문) 알림 기록 — 런처 운전 모드는 ‘알림’을 보고 읽어 주므로, 알림이 떴는지가 곧 읽기 시작 조건
+function mnRows(d){
+ if(!d.mnAt)return '<div class="srow2"><div class="grow">마지막 받은 문자 알림<small>아직 알림을 띄운 적이 없어요 — 문자나 장문을 받으면 여기에 남아요</small></div><span class="no2">아직 없음</span></div>';
+ const ok=d.mnWhy==='posted';
+ return `<div class="srow2"><div class="grow">마지막 받은 문자 알림<small>${esc(fmtWhen(d.mnAt))} · ${esc(d.mnSrc==='MMS'?'장문':'문자')} · ${+d.mnLen}자 · ${+d.mnN||1}번째</small></div>${ok?'<span class="ok">띄움</span>':'<span class="no2">안 띄움</span>'}</div>
+  <div class="srow2"><div class="grow">결과<small>${esc(d.mnWhyLabel||d.mnWhy||'—')}</small></div><span>${esc(d.mnWhy||'—')}</span></div>`}
 function moRows(d){
  if(!d.moAt)return '<div class="srow2"><div class="grow">마지막 장문 보내기<small>아직 장문을 보낸 적이 없어요 — 70자가 넘는 글을 보내면 여기에 남아요</small></div><span class="no2">아직 없음</span></div>';
  const done=!!d.moDoneAt, wait=!done&&d.moStage==='handed', err=d.moStage==='error';
@@ -621,6 +627,7 @@ function renderSettings(){status();calStatus();const p=ST.perms||{};const yes=b=
   <div class="srow2"><div class="grow">통신사에 받았다고 알림<small>M-NotifyResp</small></div><span>${esc(mmsAckLab(dv.d.mmsAck))}</span></div>
   <div class="srow2"><div class="grow">못 받은 장문<small>${(+dv.d.mmsPending||0)>0?'다시 받기를 누르면 통신사에서 다시 내려받아요':'없어요'}</small></div>${(+dv.d.mmsPending||0)>0?'<span class="no2">'+(+dv.d.mmsPending)+'통</span><button class="sbtn pri" data-b="mmsretry">다시 받기</button>':'<span class="ok">0</span>'}</div>
  </div>
+ <div class="set glass" id="mnBox"><h3>받은 문자 알림 기록 (시험)</h3>${mnRows(dv.d)}</div>
  <div class="set glass" id="moBox"><h3>MMS 보내기 기록 (시험)</h3>${moRows(dv.d)}</div>
  <div class="set glass"><h3>알아 두기</h3>
   <div class="steps">문자 내용은 폰 밖으로 나가지 않아요 (인터넷 권한 없음).<br>사진·장문(LMS/MMS)은 기본 문자 앱일 때 받아서 저장해요. 긴 글(한 통 70자를 넘는 한글 등)은 장문(LMS) 한 통으로 보내요. 사진 보내기는 아직 안 돼요.<br>입금 요약·출금 예정은 이 폰 안의 문자만 읽어요(빠른 확인용).</div>

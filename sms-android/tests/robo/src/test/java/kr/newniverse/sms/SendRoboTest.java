@@ -160,6 +160,20 @@ public class SendRoboTest {
     assertFalse(j.toString().contains("SKT123"));
   }
 
+  @Test public void failedBubble_showsErrorCode_forLatestSend_only() throws Exception {
+    Nv.send(app, TO, longText());
+    ShadowSmsManager.SendMultimediaMessageParams p = mgr().getLastSentMultimediaMessageParams();
+    MmsOutbox.onSent(app, resultIntent(p, null, 0), 8 /* NO_DATA_NETWORK */);
+    long d = ((Number) outRow().get("date")).longValue() * 1000L;
+    assertEquals("코드 8 · 모바일 데이터 연결 없음", SmsDiag.outFailText(app, d));
+    assertEquals("다른 시각의 말풍선에는 안 붙음", "", SmsDiag.outFailText(app, d - 10 * 60_000L));
+    assertFalse(SmsDiag.outFailText(app, d).contains("010"));
+    // 성공하면 비어 있음
+    setUp(); Nv.send(app, TO, longText());
+    MmsOutbox.onSent(app, resultIntent(mgr().getLastSentMultimediaMessageParams(), conf(0x80, "OK1"), 200), Activity.RESULT_OK);
+    assertEquals("", SmsDiag.outFailText(app, ((Number) outRow().get("date")).longValue() * 1000L));
+  }
+
   @Test public void result_okWithoutConf_isSent() throws Exception {
     Nv.send(app, TO, longText());
     ShadowSmsManager.SendMultimediaMessageParams p = mgr().getLastSentMultimediaMessageParams();

@@ -177,6 +177,7 @@ class Bridge {
         if(!it.mms){ j.put("body",it.text); j.put("st",it.box==5?"fail":(it.box==4||it.box==6)?"sending":"ok"); }
         else {
           j.put("st",it.box==5?"fail":it.box==4?"sending":"ok"); j.put("mms",true);
+          if(it.box==5&&!it.in){ String fe=SmsDiag.outFailText(a,it.date); if(!fe.isEmpty()) j.put("err",fe); } // v15: 실패 원인 코드
           StringBuilder sb=new StringBuilder(); JSONArray imgs=new JSONArray();
           try(Cursor p=cr.query(PART,new String[]{"_id","ct","text"},"mid=?",new String[]{String.valueOf(it.id)},"seq ASC")){
             while(p!=null&&p.moveToNext()){ String ct=nz(p.getString(1)).toLowerCase();

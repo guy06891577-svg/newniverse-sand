@@ -184,6 +184,14 @@ final class MmsLogic {
       default: return code>=100?"오류 "+code:errLabel(code);
     }
   }
+  /** 실패한 장문 말풍선 밑줄: ‘코드 8 · 모바일 데이터 연결 없음 · HTTP 200 · 통신사 응답 …’ (본문·번호 없음) */
+  static String failText(int code,int http,int resp){
+    StringBuilder b=new StringBuilder();
+    if(code!=0&&code!=-1) b.append("코드 ").append(code).append(" · ").append(sendErrLabel(code)); else b.append("원인 코드 없음");
+    if(http>0) b.append(" · HTTP ").append(http);
+    if(resp!=0&&resp!=0x80) b.append(" · ").append(respLabel(resp));
+    return b.toString();
+  }
   /** 보내기 단계 이름(진단) */
   static String outStageLabel(String st){
     switch(st==null?"":st){

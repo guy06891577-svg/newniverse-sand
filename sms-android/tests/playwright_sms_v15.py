@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v13 UI: 자동으로 넣은 카드의 취소, 친구 카드, 설정 문구, 입금 카드 회귀."""
+"""v15 UI (v13 회귀 포함): 자동으로 넣은 카드의 취소, 친구 카드, 설정 문구, 입금 카드 회귀."""
 import asyncio, json, subprocess, time, os
 from playwright.async_api import async_playwright
 
@@ -7,7 +7,7 @@ PORT = 18469
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'assets'))
 U = f'http://localhost:{PORT}/www/index.html'
 res, errs = {}, []
-SHOTS = os.path.abspath(os.path.join(os.path.dirname(__file__), 'out', 'shots-sms-v13')); os.makedirs(SHOTS, exist_ok=True)
+SHOTS = os.path.abspath(os.path.join(os.path.dirname(__file__), 'out', 'shots-sms-v15')); os.makedirs(SHOTS, exist_ok=True)
 
 def ok(k, v):
     res[k] = bool(v)
@@ -21,8 +21,8 @@ const perms=Object.assign({read:true,send:true,recv:true,contacts:true,notif:tru
 const now=Date.now();
 const threads=cfg.threads||[];
 window.NVSms={
-  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'14-test',now}),
-  appVer:()=>JSON.stringify({vn:'14-test',vc:14,label:'버전 v14 (14)'}),
+  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'15-test',now}),
+  appVer:()=>JSON.stringify({vn:'15-test',vc:15,label:'버전 v15 (15)'}),
   calStatus:()=>JSON.stringify(Object.assign({on:true,perm:true,asked:true},cfg.cal||{})),
   diag:()=>JSON.stringify(cfg.diag||{at:0,insert:'',inbox:0,def:!!cfg.def,perms,feedAt:0,feedSeen:false,ver:'13-test'}),
   requestPerms:()=>__LOG.push('requestPerms'),requestRole:()=>__LOG.push('requestRole'),
@@ -128,7 +128,7 @@ async def main():
             stxt=await ev("document.querySelector('#setList')&&document.querySelector('#setList').innerText")
             ok('settings has auto-insert label', stxt is not None and '확실한 예약 문자는 자동으로 달력에 넣기' in stxt)
             vt=await ev("document.querySelector('#verline')&&document.querySelector('#verline').innerText")
-            ok('settings version line at bottom', (vt or '').strip()=='버전 v14 (14)')
+            ok('settings version line at bottom', (vt or '').strip()=='버전 v15 (15)')
             ok('settings no stale 시험판 footer', stxt is not None and '시험판' not in stxt)
             await ctx.close()
 
@@ -144,6 +144,44 @@ async def main():
             ok('money card still shows 오늘 입금 35만 원 · 3건', bar is not None and '오늘 입금 35만 원 · 3건' in bar)
             await ctx.close()
 
+
+            # v15: 받은 문자 알림 기록 패널 + 실패 장문 말풍선 원인 코드
+            base={'at':0,'insert':'','inbox':3,'def':True,'perms':{'read':True,'recv':True,'send':True},'feedAt':0,'feedSeen':False,'ver':'15-test'}
+            ctx,pg=await page(b,{'def':True,'threads':[],'diag':dict(base)})
+            ev=pg.evaluate
+            await ev("show('set');renderSettings()"); await pg.wait_for_timeout(250)
+            mb=await ev("document.querySelector('#mnBox')&&document.querySelector('#mnBox').innerText")
+            ok('mnBox empty state', mb is not None and '받은 문자 알림 기록' in mb and '아직 알림을 띄운 적이 없어요' in mb)
+            await ctx.close()
+            okd=dict(base); okd.update({'mnAt':1764223200000,'mnSrc':'MMS','mnWhy':'posted','mnWhyLabel':'알림을 띄움 (운전 모드면 읽어 줘요)','mnLen':342,'mnN':4})
+            ctx,pg=await page(b,{'def':True,'threads':[],'diag':okd})
+            ev=pg.evaluate
+            await ev("show('set');renderSettings()"); await pg.wait_for_timeout(250)
+            mb=await ev("document.querySelector('#mnBox').innerText")
+            ok('mnBox posted: 장문 342자 띄움', '장문' in mb and '342자' in mb and '띄움' in mb and '운전 모드면 읽어 줘요' in mb and '4번째' in mb)
+            await pg.evaluate("document.querySelector('#mnBox').scrollIntoView()"); await pg.wait_for_timeout(100)
+            await pg.screenshot(path=os.path.join(SHOTS,'v15-mnbox.png'))
+            await ctx.close()
+            bl=dict(base); bl.update({'mnAt':1764223200000,'mnSrc':'MMS','mnWhy':'blocked-channel','mnWhyLabel':'알림 막힘 · ‘받은 문자’ 알림 종류가 꺼져 있어요','mnLen':342,'mnN':1})
+            ctx,pg=await page(b,{'def':True,'threads':[],'diag':bl})
+            ev=pg.evaluate
+            await ev("show('set');renderSettings()"); await pg.wait_for_timeout(250)
+            mb=await ev("document.querySelector('#mnBox').innerText")
+            ok('mnBox blocked: 안 띄움 + 이유', '안 띄움' in mb and '알림 종류가 꺼져 있어요' in mb and '010' not in mb)
+            await ctx.close()
+            now=Date_now_plus()
+            th=[{'id':7,'addr':'01098765432','snip':'안녕','date':now,'out':True,'fail':True,'unread':0,'n':1,'lastIn':now}]
+            msgs=[{'id':'m2','body':'가'*320,'date':now-30000,'dir':'out','st':'fail','mms':True,'imgs':[],'err':'코드 8 · 모바일 데이터 연결 없음'},
+                  {'id':'m1','body':'옛 실패','date':now-9000000,'dir':'out','st':'fail','mms':True,'imgs':[]}]
+            ctx,pg=await page(b,{'def':True,'threads':th,'msgs':msgs})
+            ev=pg.evaluate
+            await pg.click('#lList .trow'); await pg.wait_for_timeout(400)
+            mt=await ev("[...document.querySelectorAll('#cList .m.fail .mt')].map(e=>e.innerText)")
+            ok('failed LMS bubble shows error code', any('전송 실패 · 코드 8 · 모바일 데이터 연결 없음' in x for x in mt))
+            ok('older failed bubble has no code', any(x.strip()=='전송 실패' for x in mt))
+            await pg.screenshot(path=os.path.join(SHOTS,'v15-fail-code.png'))
+            await ctx.close()
+
             # JS error check
             ok('no page errors', not errs)
             if errs:
@@ -151,7 +189,7 @@ async def main():
     finally:
         srv.kill()
     failed=[k for k,v in res.items() if not v]
-    print('playwright v13: %d passed, %d failed'%(sum(1 for v in res.values() if v), len(failed)))
+    print('playwright v15: %d passed, %d failed'%(sum(1 for v in res.values() if v), len(failed)))
     if failed:
         print('FAILED', failed)
         raise SystemExit(1)

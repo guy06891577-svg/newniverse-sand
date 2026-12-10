@@ -1,6 +1,7 @@
 package kr.newniverse.sms;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ContentValues;
@@ -90,21 +91,33 @@ final class SmsInbox {
     MainActivity.refresh();
   }
 
-  static void notify(Context c,String addr,String body,boolean saved){
-    if(saved&&MainActivity.resumed&&addr!=null&&Nv.digits(addr).equals(MainActivity.viewing)) return;
-    NotificationManager nm=c.getSystemService(NotificationManager.class); if(nm==null) return;
-    Nv.channels(c);
-    String who=saved?Nv.lookupName(c,addr):null; if(who==null&&saved) who=Nv.fmt(addr);
-    String title=InboxLogic.notifyWho(saved,who);
-    String text=saved?(body==null?"":body):InboxLogic.notifyFailText();
-    Intent open=new Intent(c,MainActivity.class).setAction(Nv.ACTION_OPEN).putExtra("addr",addr==null?"":addr).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    int id=saved?Nv.notifId(addr):1999;
-    PendingIntent pi=PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-    Notification pub=new Notification.Builder(c,Nv.CH_MSG).setSmallIcon(R.drawable.ic_msg).setColor(0xFF8F6BFF).setContentTitle(InboxLogic.notifyPublic(saved)).build();
-    Notification.Builder b=new Notification.Builder(c,Nv.CH_MSG).setSmallIcon(R.drawable.ic_msg).setColor(0xFF8F6BFF)
-      .setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
-      .setCategory(Notification.CATEGORY_MESSAGE).setContentIntent(pi).setAutoCancel(true)
-      .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub).setWhen(System.currentTimeMillis()).setShowWhen(true);
-    try{ nm.notify(id,b.build()); }catch(Exception e){}
+  static void notify(Context c,String addr,String body,boolean saved){ notify(c,addr,body,saved,"SMS"); }
+  /** 받은 문자 알림. 결과(why)를 SmsDiag.notifyRec 에 남김(posted/viewing/blocked/…). 런처 운전 모드는 이 알림을 읽어 줌 */
+  static String notify(Context c,String addr,String body,boolean saved,String src){
+    int len=body==null?0:body.length();
+    String why="posted";
+    try{
+      if(saved&&MainActivity.resumed&&addr!=null&&Nv.digits(addr).equals(MainActivity.viewing)){ why="viewing"; return why; }
+      NotificationManager nm=c.getSystemService(NotificationManager.class); if(nm==null){ why="nonm"; return why; }
+      Nv.channels(c);
+      String who=saved?Nv.lookupName(c,addr):null; if(who==null&&saved) who=Nv.fmt(addr);
+      String title=InboxLogic.notifyWho(saved,who);
+      String text=saved?(body==null?"":body):InboxLogic.notifyFailText();
+      Intent open=new Intent(c,MainActivity.class).setAction(Nv.ACTION_OPEN).putExtra("addr",addr==null?"":addr).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      int id=saved?Nv.notifId(addr):1999;
+      PendingIntent pi=PendingIntent.getActivity(c,id,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+      Notification pub=new Notification.Builder(c,Nv.CH_MSG).setSmallIcon(R.drawable.ic_msg).setColor(0xFF8F6BFF).setContentTitle(InboxLogic.notifyPublic(saved)).build();
+      Notification.Builder b=new Notification.Builder(c,Nv.CH_MSG).setSmallIcon(R.drawable.ic_msg).setColor(0xFF8F6BFF)
+        .setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
+        .setCategory(Notification.CATEGORY_MESSAGE).setContentIntent(pi).setAutoCancel(true)
+        .setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(pub).setWhen(System.currentTimeMillis()).setShowWhen(true);
+      boolean off=false;
+      try{ if(!nm.areNotificationsEnabled()){ why="blocked"; off=true; } }catch(Throwable e){}
+      if(!off){ try{ NotificationChannel ch=nm.getNotificationChannel(Nv.CH_MSG); if(ch!=null&&ch.getImportance()==NotificationManager.IMPORTANCE_NONE){ why="blocked-channel"; off=true; } }catch(Throwable e){} }
+      nm.notify(id,b.build());
+      if(!off&&!AutoCal.isShown(nm,id)) why="notshown";
+    }catch(Throwable e){ why="err"; }
+    finally{ SmsDiag.notifyRec(c,src,why,len); }
+    return why;
   }
 }

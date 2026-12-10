@@ -115,17 +115,35 @@ final class MmsInbox {
     SmsDiag.mms(c,0,dup?"dup":"ok",-1,http,true,"",null);
     SmsDiag.autoPhase(c,"MMS",dup?"mms:dup":"mms:persisted");
     String text=MmsLogic.feedText(d.subjectStr(),d.text());
+    // v15: 알림을 가장 먼저(런처 운전 모드가 이 알림을 보고 읽어 줌). 예전에는 ‘이미 저장돼 있음(dup)’이면 알림을 아예 안 띄워서 조용했음.
+    //      이제는 우리가 아직 알린 적 없는 장문이면 저장 여부와 상관없이 한 번 알림 → 같은 장문은 두 번 알리지 않음.
+    try{
+      String nk=d.messageId.isEmpty()?d.transactionId:d.messageId;
+      if(notifiedBefore(c,nk)) SmsDiag.notifyRec(c,"MMS","dup",MmsLogic.feedText(d.subjectStr(),d.text()).length());
+      else { String why=SmsInbox.notify(c,from,MmsLogic.preview(d.subjectStr(),d.text(),d.imageCount()),true,"MMS"); if(!"viewing".equals(why)) markNotified(c,nk); }
+    }catch(Throwable e){ try{ SmsDiag.notifyRec(c,"MMS","err",0); }catch(Throwable x){} }
     // v8: 아래 단계는 모두 따로 감싸서, 하나가 던져도(또는 dup 이어도) 달력 처리는 반드시 실행됨.
     // 같은 문자를 두 번 처리해도 CalLogic 이 같은 일정은 한 번만 넣음.
     try{ cancelFail(c); }catch(Throwable e){}
     try{ sendNotifyResp(c,o.optString("tr"),o.optLong("sub",-1)); }catch(Throwable e){}
-    if(!dup){
-      try{ SmsInbox.notify(c,from,MmsLogic.preview(d.subjectStr(),d.text(),d.imageCount()),true); }catch(Throwable e){}
-      try{ FeedProvider.ping(c); }catch(Throwable e){}
-    }
+    if(!dup){ try{ FeedProvider.ping(c); }catch(Throwable e){} }
     if(!text.isEmpty()){ try{ AutoCal.onSms(c,from,text,now,"MMS"); }catch(Throwable e){} }
     else { try{ SmsDiag.auto(c,"MMS",0,"empty","skip","emptytext"); }catch(Throwable e){} }
     MainActivity.refresh();
+  }
+
+  /** v15: 이 장문(m_id 또는 transaction id)을 이미 알림으로 알렸는지 (최근 60개만 기억) */
+  static boolean notifiedBefore(Context c,String k){
+    if(k==null||k.isEmpty()) return false;
+    try{ return c.getSharedPreferences("nv_mmsnotified",Context.MODE_PRIVATE).contains("k"+Integer.toHexString(k.hashCode())); }catch(Throwable e){ return false; }
+  }
+  static void markNotified(Context c,String k){
+    if(k==null||k.isEmpty()) return;
+    try{ SharedPreferences p=c.getSharedPreferences("nv_mmsnotified",Context.MODE_PRIVATE);
+      SharedPreferences.Editor e=p.edit();
+      java.util.Map<String,?> all=p.getAll();
+      if(all.size()>=60){ String old=null; long ot=Long.MAX_VALUE; for(java.util.Map.Entry<String,?> en:all.entrySet()){ long t=en.getValue() instanceof Long?(Long)en.getValue():0; if(t<ot){ ot=t; old=en.getKey(); } } if(old!=null) e.remove(old); }
+      e.putLong("k"+Integer.toHexString(k.hashCode()),System.currentTimeMillis()).apply(); }catch(Throwable e){}
   }
 
   static void failed(Context c,String key,int code,int http,String err){
