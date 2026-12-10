@@ -66,7 +66,7 @@ public class NotifService extends NotificationListenerService {
       for(int k=0;k<L.size()&&a.length()<8;k++){
         StatusBarNotification s=L.get(k);
         String[] w=DriveReader.extract(s.getNotification());   // v49: MessagingStyle 마지막 메시지까지
-        String who=cut(w[0],40), text=cut(w[1],140);
+        String who=cut(w[0],40), text=DriveReader.readText(w[1]);   // v59: 화면 쪽(웹) 읽기도 같은 규칙(400자·이하 생략)
         if(who.isEmpty()&&text.isEmpty()) continue;
         String key=s.getKey(); if(!seen.add(key)) continue;
         JSONObject o=new JSONObject();

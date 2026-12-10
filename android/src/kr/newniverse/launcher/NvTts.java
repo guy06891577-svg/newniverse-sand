@@ -145,8 +145,44 @@ final class NvTts {
     return "wait";
   }
 
+  // ---- v59: 긴 글 나눠 읽기 ----
+  final java.util.ArrayDeque<String> chunks=new java.util.ArrayDeque<>();
+  int seq; String curId="nv";
+  static int testMaxLen=0;   // 시험 전용
+  static int maxLen(){ if(testMaxLen>0) return testMaxLen; try{ int m=TextToSpeech.getMaxSpeechInputLength(); return m>200?m-50:3900; }catch(Throwable e){ return 3900; } }
+  /** 엔진 한도 이하로 나눔: 문장 끝 → 공백 순서로 끊고, 서로게이트 쌍(이모지) 중간은 피함 */
+  static java.util.List<String> splitForEngine(String t,int max){
+    java.util.List<String> out=new java.util.ArrayList<>();
+    String s=t==null?"":t;
+    while(s.length()>max){
+      int lim=max; if(lim>0&&lim<s.length()&&Character.isHighSurrogate(s.charAt(lim-1))&&Character.isLowSurrogate(s.charAt(lim))) lim--;
+      int cut=-1;
+      for(int i=0;i<lim;i++){ int e=DriveReader.sentenceEndAt(s,i); if(e>0&&e<=lim) cut=e; }
+      if(cut<=0) for(int i=lim-1;i>0;i--) if(Character.isWhitespace(s.charAt(i))){ cut=i; break; }
+      if(cut<=0) cut=lim;
+      out.add(s.substring(0,cut).trim());
+      s=s.substring(cut).trim();
+    }
+    if(!s.isEmpty()||out.isEmpty()) out.add(s);
+    return out;
+  }
+  /** 한 조각이 끝남: 남은 조각이 있으면 이어서 읽고 true */
+  boolean nextChunk(String id){
+    if(chunks.isEmpty()||eng==null||!ready) return false;
+    if(id!=null&&!id.equals(curId)) return !chunks.isEmpty();   // 예전 조각의 늦은 소식: 남은 조각이 있으면 끝으로 치지 않음
+    String n=chunks.poll();
+    try{
+      Bundle b=new Bundle(); final boolean nv=nav();
+      if(!nv) b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+      b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
+      seq++; curId="nv"+seq;
+      int r=eng.speak(n, TextToSpeech.QUEUE_ADD, b, curId);
+      return r==TextToSpeech.SUCCESS;
+    }catch(Exception e){ return false; }
+  }
+
   void stop(){
-    pend=null;
+    pend=null; chunks.clear();
     runMain(()->{
       ui.removeCallbacks(speakWatch);
       try{ if(eng!=null) eng.stop(); }catch(Exception e){}
@@ -213,8 +249,8 @@ final class NvTts {
       try{
         eng.setOnUtteranceProgressListener(new UtteranceProgressListener(){
           @Override public void onStart(String id){ ui.post(()->{ talking=true; ui.removeCallbacks(speakWatch); sink.onTts("start"); }); }
-          @Override public void onDone(String id){ ui.post(()->{ talking=false; dropFocus(); sink.onTts("done"); }); }
-          @Override public void onError(String id){ ui.post(()->{ talking=false; dropFocus(); sink.onTts("error"); }); }
+          @Override public void onDone(String id){ ui.post(()->{ if(nextChunk(id)) return; talking=false; dropFocus(); sink.onTts("done"); }); }
+          @Override public void onError(String id){ ui.post(()->{ chunks.clear(); talking=false; dropFocus(); sink.onTts("error"); }); }
         });
       }catch(Exception e){}
       ready=true; failed=false;
@@ -306,8 +342,13 @@ final class NvTts {
       Bundle b=new Bundle();
       if(!nv) b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);   // 내비일 때 스트림을 적으면 미디어로 되돌아갈 수 있어 뺌
       b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
-      int r=eng.speak(t, TextToSpeech.QUEUE_FLUSH, b, "nv");
-      if(r!=TextToSpeech.SUCCESS){ dropFocus(); sink.onTts("error"); return; }
+      // v59: 엔진이 한 번에 받는 길이(getMaxSpeechInputLength, 보통 4000자)를 넘으면 나눠서 이어 읽음
+      chunks.clear(); seq++;
+      java.util.List<String> parts=splitForEngine(t, maxLen());
+      String first=parts.get(0); for(int k=1;k<parts.size();k++) chunks.add(parts.get(k));
+      curId="nv"+seq;
+      int r=eng.speak(first, TextToSpeech.QUEUE_FLUSH, b, curId);
+      if(r!=TextToSpeech.SUCCESS){ chunks.clear(); dropFocus(); sink.onTts("error"); return; }
       ui.removeCallbacks(speakWatch);
       ui.postDelayed(speakWatch, SPEAK_WATCH_MS);
     }catch(Exception e){ dropFocus(); sink.onTts("error"); }

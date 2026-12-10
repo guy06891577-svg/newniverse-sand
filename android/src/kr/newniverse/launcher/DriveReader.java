@@ -39,6 +39,52 @@ final class DriveReader {
   static String str(CharSequence c){ return c==null?"":c.toString().replace('\n',' ').trim(); }
   static String cut(String s,int n){ return s.length()>n?s.substring(0,n):s; }
 
+  // ---- v59: 읽기 길이 규칙. 본문 400자까지는 끝까지 읽고, 넘으면 400자 안쪽의 마지막 문장 끝(없으면 마지막 공백)에서 끊고 「이하 생략, 나머지는 화면에서 보세요」 ----
+  static final int READ_MAX=400;
+  static final String OMIT="이하 생략, 나머지는 화면에서 보세요";
+  /** 줄바꿈(\r\n·\r)은 \n 으로 맞추고 앞뒤 공백만 지움 — 문장 끝 판단에 줄바꿈을 쓰려고 지우지 않음 */
+  static String rawText(CharSequence c){ return c==null?"":c.toString().replace("\r\n","\n").replace('\r','\n').trim(); }
+  static boolean isSurrogatePairAt(String s,int i){ return i>0&&i<s.length()&&Character.isHighSurrogate(s.charAt(i-1))&&Character.isLowSurrogate(s.charAt(i)); }
+  static boolean wordChar(char c){ return Character.isLetterOrDigit(c); }
+  static boolean isPunct(char c){ return c=='.'||c=='?'||c=='!'||c=='\u3002'||c=='\uFF1F'||c=='\uFF01'; }
+  static boolean closer(char c){ return c=='"'||c=='\''||c=='\u201D'||c=='\u2019'||c=='\u300D'||c=='\u300F'||c==')'||c==']'; }
+  /** i 위치에서 문장 끝이 끝나면 그 끝 위치(exclusive), 아니면 -1.
+   *  . ? ! 。 뒤가 공백·줄바꿈·끝·닫는 따옴표일 때. 숫자 사이(3.5)·영문 사이(example.com)의 점은 문장 끝이 아님. 「요」「다」 뒤 공백도 문장 끝. 줄바꿈도 문장 끝 */
+  static int sentenceEndAt(String s,int i){
+    char c=s.charAt(i);
+    if(c=='\n') return i>0?i:-1;
+    if((c=='요'||c=='다')&&i+1<s.length()&&Character.isWhitespace(s.charAt(i+1))) return i+1;
+    if(!isPunct(c)) return -1;
+    int j=i;
+    while(j+1<s.length()&&isPunct(s.charAt(j+1))) j++;          // ?! ... 묶음의 끝
+    char last=s.charAt(j);
+    if(last=='.'){
+      char p=i>0?s.charAt(i-1):' ', n=j+1<s.length()?s.charAt(j+1):' ';
+      if(Character.isDigit(p)&&Character.isDigit(n)) return -1;                   // 3.5
+      if(p<128&&n<128&&wordChar(p)&&wordChar(n)) return -1;                       // example.com
+    }
+    int k=j+1;
+    while(k<s.length()&&closer(s.charAt(k))) k++;
+    if(k==s.length()||Character.isWhitespace(s.charAt(k))) return k;
+    return -1;
+  }
+  /** 본문을 읽기용으로 다듬음. 400자 이하면 전부. 넘으면 400자 안쪽 마지막 문장 끝 → 없으면 마지막 공백(단어 중간에서 끊지 않음). 이모지(서로게이트 쌍) 중간은 피함 */
+  static String readText(String raw){
+    String s=raw==null?"":raw.trim();
+    if(s.length()<=READ_MAX) return squeeze(s);
+    int lim=READ_MAX; if(isSurrogatePairAt(s,lim)) lim--;
+    int cut=-1;
+    for(int i=0;i<lim;i++){ int e=sentenceEndAt(s,i); if(e>0&&e<=lim) cut=e; }
+    if(cut<=0){ for(int i=lim-1;i>0;i--) if(Character.isWhitespace(s.charAt(i))){ cut=i; break; } }
+    if(cut<=0) cut=lim;   // 공백도 없는 한 덩어리(아주 긴 URL 등)
+    String head=squeeze(s.substring(0,cut)).trim();
+    while(!head.isEmpty()&&(head.endsWith(",")||head.endsWith("·"))) head=head.substring(0,head.length()-1).trim();
+    String sep=head.isEmpty()||isPunct(head.charAt(head.length()-1))?" ":".";
+    return head+sep+" "+OMIT;
+  }
+  /** 줄바꿈·여러 공백을 한 칸으로 */
+  static String squeeze(String s){ return s.replaceAll("\\s+"," ").trim(); }
+
   /** {보낸 사람, 본문}. MessagingStyle(마지막 메시지) → 큰 글(EXTRA_BIG_TEXT) → 본문(EXTRA_TEXT) → 여러 줄(EXTRA_TEXT_LINES 마지막) 순서 */
   static String[] extract(Notification n){
     Bundle e=n==null?null:n.extras; if(e==null) return new String[]{"",""};
@@ -47,25 +93,25 @@ final class DriveReader {
       Parcelable[] ms=e.getParcelableArray(Notification.EXTRA_MESSAGES);
       if(ms!=null&&ms.length>0&&ms[ms.length-1] instanceof Bundle){
         Bundle m=(Bundle)ms[ms.length-1];
-        text=str(m.getCharSequence("text"));
+        text=rawText(m.getCharSequence("text"));
         CharSequence snd=m.getCharSequence("sender");
         if(snd==null&&android.os.Build.VERSION.SDK_INT>=28){ Object p=m.get("sender_person"); if(p instanceof android.app.Person) snd=((android.app.Person)p).getName(); }
         who=str(snd);
       }
     }catch(Exception ex){}
-    if(text.isEmpty()) text=str(e.getCharSequence(Notification.EXTRA_BIG_TEXT));
-    if(text.isEmpty()) text=str(e.getCharSequence(Notification.EXTRA_TEXT));
-    if(text.isEmpty()){ CharSequence[] L=e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES); if(L!=null&&L.length>0) text=str(L[L.length-1]); }
+    if(text.isEmpty()) text=rawText(e.getCharSequence(Notification.EXTRA_BIG_TEXT));
+    if(text.isEmpty()) text=rawText(e.getCharSequence(Notification.EXTRA_TEXT));
+    if(text.isEmpty()){ CharSequence[] L=e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES); if(L!=null&&L.length>0) text=rawText(L[L.length-1]); }
     if(who.isEmpty()) who=str(e.getCharSequence(Notification.EXTRA_TITLE));
     if(who.isEmpty()) who=str(e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE));
-    return new String[]{cut(who,40),cut(text,160)};
+    return new String[]{cut(who,40),text};   // v59: 본문은 자르지 않음(읽기 규칙은 readText)
   }
 
   static String sayFor(StatusBarNotification s){
     String[] w=extract(s.getNotification());
     if(w[1].isEmpty()) return null;
     String who=w[0].isEmpty()?"누군가":w[0];
-    return ("com.kakao.talk".equals(s.getPackageName())?"카카오톡. ":"")+who+"님 문자. "+w[1];
+    return ("com.kakao.talk".equals(s.getPackageName())?"카카오톡. ":"")+who+"님 문자. "+readText(w[1]);
   }
 
   // ---- v50 진단: 운전 화면에 「마지막 문자 몇 시 · 읽음/건너뜀 이유」를 작게 보여 줌. 내용·보낸 사람은 남기지 않음 ----
@@ -118,6 +164,8 @@ final class DriveReader {
   // 문자 여러 개가 한꺼번에 와도(또는 음성 엔진 준비 중에 와도) 하나도 빠뜨리지 않게 차례로 읽음 (QUEUE_FLUSH로 앞 문장을 끊지 않음)
   static final java.util.ArrayDeque<String> queue=new java.util.ArrayDeque<>();
   static boolean busy; static long busyAt;
+  /** v59: 400자 읽기는 1분 넘게 걸릴 수 있어 45초 → 3분 (다음 문자가 앞 읽기를 끊지 않게) */
+  static final long BUSY_MAX_MS=180_000L;
   static void speak(Context c,String t){
     if(tts==null){
       final Context app=c.getApplicationContext()!=null?c.getApplicationContext():c;
@@ -135,7 +183,7 @@ final class DriveReader {
     }
     if(queue.size()>=5) queue.pollFirst();
     queue.add(t);
-    if(busy&&System.currentTimeMillis()-busyAt>45_000L) busy=false;   // 끝 소식이 안 와도 멈추지 않게
+    if(busy&&System.currentTimeMillis()-busyAt>BUSY_MAX_MS) busy=false;   // 끝 소식이 안 와도 멈추지 않게
     if(!busy) next();
   }
   static void next(){

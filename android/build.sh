@@ -10,11 +10,11 @@ set -e
 cd "$(dirname "$0")"
 FLAVOR=${1:-basic}
 STORE=${2:-}
-VC=62; VN=58-test-$FLAVOR
+VC=63; VN=59-test-$FLAVOR
 export JAVA_HOME=${JAVA_HOME:-$HOME/jdk}; export PATH=$JAVA_HOME/bin:$PATH
 SDK=${ANDROID_HOME:-$HOME/android-sdk}; BT=$SDK/build-tools/34.0.0; JAR=$SDK/platforms/android-34/android.jar
 KEYDIR=${NV_KEYDIR:-$HOME/.nv-release}
-WEB=../sand-transition
+WEB=${NV_WEB:-..}
 B=build/$FLAVOR
 rm -rf $B && mkdir -p $B/gen/kr/newniverse/launcher $B/classes $B/dex $B/res
 # 1) 웹 자산 복사
