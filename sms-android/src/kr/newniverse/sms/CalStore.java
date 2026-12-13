@@ -49,7 +49,7 @@ final class CalStore implements CalLogic.Store {
       v.put(Events.DESCRIPTION,"문자에서 넣었어요 · 뉴니버스 문자"+(e.sender.isEmpty()?"":" · 보낸 곳 "+e.sender));
       if(e.location!=null&&!e.location.isEmpty()) v.put(Events.EVENT_LOCATION,e.location);
       if(e.allDay){ long s=utcMidnight(e.start); v.put(Events.DTSTART,s); v.put(Events.DTEND,s+24L*3600*1000); v.put(Events.ALL_DAY,1); v.put(Events.EVENT_TIMEZONE,"UTC"); }
-      else { v.put(Events.DTSTART,e.start); v.put(Events.DTEND,e.end>e.start?e.end:e.start+(e.location!=null&&!e.location.isEmpty()?60L:30L)*60*1000); v.put(Events.ALL_DAY,0); v.put(Events.EVENT_TIMEZONE,"Asia/Seoul"); v.put(Events.HAS_ALARM,1); }
+      else { v.put(Events.DTSTART,e.start); v.put(Events.DTEND,CalLogic.endOf(e)); v.put(Events.ALL_DAY,0); v.put(Events.EVENT_TIMEZONE,"Asia/Seoul"); v.put(Events.HAS_ALARM,1); }
       Uri u=c.getContentResolver().insert(Events.CONTENT_URI,v); if(u==null){ err="noevent"; return -1; } long id=ContentUris.parseId(u);
       if(!e.allDay){ try{ ContentValues r=new ContentValues(); r.put(Reminders.EVENT_ID,id); r.put(Reminders.MINUTES,60); r.put(Reminders.METHOD,Reminders.METHOD_ALERT); c.getContentResolver().insert(Reminders.CONTENT_URI,r); }catch(Exception x){} }
       return id;
@@ -58,7 +58,7 @@ final class CalStore implements CalLogic.Store {
   @Override public void update(CalLogic.Entry e){
     try{ ContentValues v=new ContentValues();
       if(e.allDay){ long s=utcMidnight(e.start); v.put(Events.DTSTART,s); v.put(Events.DTEND,s+24L*3600*1000); v.put(Events.ALL_DAY,1); v.put(Events.EVENT_TIMEZONE,"UTC"); }
-      else { v.put(Events.DTSTART,e.start); v.put(Events.DTEND,e.start+30L*60*1000); v.put(Events.ALL_DAY,0); v.put(Events.EVENT_TIMEZONE,"Asia/Seoul"); }
+      else { v.put(Events.DTSTART,e.start); v.put(Events.DTEND,CalLogic.endOf(e)); v.put(Events.ALL_DAY,0); v.put(Events.EVENT_TIMEZONE,"Asia/Seoul"); }
       c.getContentResolver().update(ContentUris.withAppendedId(Events.CONTENT_URI,e.id),v,null,null);
     }catch(Exception x){}
   }

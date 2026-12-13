@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v15 UI (v13 회귀 포함): 자동으로 넣은 카드의 취소, 친구 카드, 설정 문구, 입금 카드 회귀."""
+"""v16 UI (v13 회귀 포함): 자동으로 넣은 카드의 취소, 친구 카드, 설정 문구, 입금 카드 회귀."""
 import asyncio, json, subprocess, time, os
 from playwright.async_api import async_playwright
 
@@ -7,7 +7,7 @@ PORT = 18469
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'assets'))
 U = f'http://localhost:{PORT}/www/index.html'
 res, errs = {}, []
-SHOTS = os.path.abspath(os.path.join(os.path.dirname(__file__), 'out', 'shots-sms-v15')); os.makedirs(SHOTS, exist_ok=True)
+SHOTS = os.path.abspath(os.path.join(os.path.dirname(__file__), 'out', 'shots-sms-v16')); os.makedirs(SHOTS, exist_ok=True)
 
 def ok(k, v):
     res[k] = bool(v)
@@ -21,8 +21,8 @@ const perms=Object.assign({read:true,send:true,recv:true,contacts:true,notif:tru
 const now=Date.now();
 const threads=cfg.threads||[];
 window.NVSms={
-  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'15-test',now}),
-  appVer:()=>JSON.stringify({vn:'15-test',vc:15,label:'버전 v15 (15)'}),
+  status:()=>JSON.stringify({def:!!cfg.def,canRole:true,perms,sdk:36,ver:cfg.ver||'16-test',now}),
+  appVer:()=>JSON.stringify({vn:'16-test',vc:16,label:'버전 v16 (16)'}),
   calStatus:()=>JSON.stringify(Object.assign({on:true,perm:true,asked:true},cfg.cal||{})),
   diag:()=>JSON.stringify(cfg.diag||{at:0,insert:'',inbox:0,def:!!cfg.def,perms,feedAt:0,feedSeen:false,ver:'13-test'}),
   requestPerms:()=>__LOG.push('requestPerms'),requestRole:()=>__LOG.push('requestRole'),
@@ -128,7 +128,7 @@ async def main():
             stxt=await ev("document.querySelector('#setList')&&document.querySelector('#setList').innerText")
             ok('settings has auto-insert label', stxt is not None and '확실한 예약 문자는 자동으로 달력에 넣기' in stxt)
             vt=await ev("document.querySelector('#verline')&&document.querySelector('#verline').innerText")
-            ok('settings version line at bottom', (vt or '').strip()=='버전 v15 (15)')
+            ok('settings version line at bottom', (vt or '').strip()=='버전 v16 (16)')
             ok('settings no stale 시험판 footer', stxt is not None and '시험판' not in stxt)
             await ctx.close()
 
@@ -146,7 +146,7 @@ async def main():
 
 
             # v15: 받은 문자 알림 기록 패널 + 실패 장문 말풍선 원인 코드
-            base={'at':0,'insert':'','inbox':3,'def':True,'perms':{'read':True,'recv':True,'send':True},'feedAt':0,'feedSeen':False,'ver':'15-test'}
+            base={'at':0,'insert':'','inbox':3,'def':True,'perms':{'read':True,'recv':True,'send':True},'feedAt':0,'feedSeen':False,'ver':'16-test'}
             ctx,pg=await page(b,{'def':True,'threads':[],'diag':dict(base)})
             ev=pg.evaluate
             await ev("show('set');renderSettings()"); await pg.wait_for_timeout(250)
@@ -160,7 +160,7 @@ async def main():
             mb=await ev("document.querySelector('#mnBox').innerText")
             ok('mnBox posted: 장문 342자 띄움', '장문' in mb and '342자' in mb and '띄움' in mb and '운전 모드면 읽어 줘요' in mb and '4번째' in mb)
             await pg.evaluate("document.querySelector('#mnBox').scrollIntoView()"); await pg.wait_for_timeout(100)
-            await pg.screenshot(path=os.path.join(SHOTS,'v15-mnbox.png'))
+            await pg.screenshot(path=os.path.join(SHOTS,'v16-mnbox.png'))
             await ctx.close()
             bl=dict(base); bl.update({'mnAt':1764223200000,'mnSrc':'MMS','mnWhy':'blocked-channel','mnWhyLabel':'알림 막힘 · ‘받은 문자’ 알림 종류가 꺼져 있어요','mnLen':342,'mnN':1})
             ctx,pg=await page(b,{'def':True,'threads':[],'diag':bl})
@@ -179,7 +179,7 @@ async def main():
             mt=await ev("[...document.querySelectorAll('#cList .m.fail .mt')].map(e=>e.innerText)")
             ok('failed LMS bubble shows error code', any('전송 실패 · 코드 8 · 모바일 데이터 연결 없음' in x for x in mt))
             ok('older failed bubble has no code', any(x.strip()=='전송 실패' for x in mt))
-            await pg.screenshot(path=os.path.join(SHOTS,'v15-fail-code.png'))
+            await pg.screenshot(path=os.path.join(SHOTS,'v16-fail-code.png'))
             await ctx.close()
 
             # JS error check
@@ -189,7 +189,7 @@ async def main():
     finally:
         srv.kill()
     failed=[k for k,v in res.items() if not v]
-    print('playwright v15: %d passed, %d failed'%(sum(1 for v in res.values() if v), len(failed)))
+    print('playwright v16: %d passed, %d failed'%(sum(1 for v in res.values() if v), len(failed)))
     if failed:
         print('FAILED', failed)
         raise SystemExit(1)

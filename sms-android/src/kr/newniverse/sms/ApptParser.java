@@ -11,7 +11,7 @@ final class ApptParser {
   static final int NEW=1, CHANGE=2, CANCEL=3, PARCEL=4;
   static final TimeZone TZ=TimeZone.getTimeZone("Asia/Seoul");
   static final class R { int kind; String org="", who="", title="", src="", location=""; long when, oldWhen, endMs; boolean hasTime, oldHasTime, trusted, ask; }
-  static final class DT { long ms; boolean hasTime; String line=""; }
+  static final class DT { long ms, endMs; boolean hasTime; String line=""; int mEnd; }
 
   static final String HOSP="병원|의원|치과|한의원|의료원|클리닉|내과|외과|안과|피부과|이비인후과|정형외과|소아과|산부인과|비뇨기과|검진센터|의학과|신경과|신경외과|성형외과|메디컬|요양원";
   static final String AGEN="보건소|주민센터|행정복지센터|시청|구청|군청|도청|건강보험공단|공단|세무서|법원|등기소|면허시험장|교육청|경찰서|출입국[가-힣]*사무소";
@@ -65,9 +65,32 @@ final class ApptParser {
         if(h>23||mi>59){ ht=false; h=0; mi=0; } }
       Calendar c=Calendar.getInstance(TZ); c.clear(); c.set(y,mo-1,d,h,mi,0);
       if(noYear&&c.getTimeInMillis()<at-45L*24*3600*1000) c.set(Calendar.YEAR,y+1);
-      DT t=new DT(); t.ms=c.getTimeInMillis(); t.hasTime=ht; out.add(t);
+      DT t=new DT(); t.ms=c.getTimeInMillis(); t.hasTime=ht; t.mEnd=m.end(); out.add(t);
     }
     return out;
+  }
+  /**
+   * v16: 시작 시각 바로 뒤의 ‘~ 끝’(또는 ‘- 끝’, ‘부터 ~ 끝’)을 읽어 끝 시각(ms)을 돌려줌. 없거나 이상하면 0.
+   * 끝: ‘18:00’ · ‘6시’ · ‘6시 30분’ · ‘6시 반’ · ‘오후 6시’. 오전/오후가 없으면 시작보다 늦고 12시간 안인 쪽(오후 2시 ~ 4시 → 16시, 오전 10시 ~ 12시 → 12시).
+   * s 는 시작을 읽은 글, from 은 시작 시각이 끝난 자리.
+   */
+  static final Pattern END_RX=Pattern.compile("^\\s*(?:부터\\s*)?[~\\-]\\s*(?:(오전|오후|저녁|낮|아침)\\s*)?(\\d{1,2})\\s*(?::\\s*(\\d{2})(?!\\d)|시(?!간)\\s*(?:(\\d{1,2})\\s*분|(반))?)");
+  static long endAfter(String s,int from,long startMs){
+    if(s==null||from<0||from>=s.length()) return 0;
+    Matcher m=END_RX.matcher(s.substring(from)); if(!m.find()) return 0;
+    int h=i(m.group(2)), mi=m.group(3)!=null?i(m.group(3)):m.group(4)!=null?i(m.group(4)):m.group(5)!=null?30:0; String ap=m.group(1);
+    if(h>24||mi>59) return 0;
+    int[] cand;
+    if("오후".equals(ap)||"저녁".equals(ap)) cand=new int[]{h<12?h+12:h};
+    else if("오전".equals(ap)||"아침".equals(ap)) cand=new int[]{h==12?0:h};
+    else if(h<12) cand=new int[]{h,h+12};
+    else if(h==12) cand=new int[]{12,24};
+    else cand=new int[]{h};
+    for(int x:cand){
+      Calendar c=cal(startMs); c.set(Calendar.HOUR_OF_DAY,x); c.set(Calendar.MINUTE,mi); c.set(Calendar.SECOND,0); c.set(Calendar.MILLISECOND,0);
+      long t=c.getTimeInMillis(); if(t>startMs&&t-startMs<12L*3600*1000) return t;
+    }
+    return 0;
   }
   static int i(String s){ try{ return Integer.parseInt(s.trim()); }catch(Exception e){ return 0; } }
 
@@ -172,8 +195,10 @@ final class ApptParser {
     List<DT> L=dts(v,at); if(L.isEmpty()) return null;
     DT t=L.get(0); t.line=v;
     if(!t.hasTime){ // 시각이 다른 줄(시간:)에 있을 수 있음. 없으면 하루 종일
-      int mi=timeOf(labelValue(ls,"(?:행사\\s*)?시\\s*간",false,false,at));
-      if(mi>=0){ Calendar c=cal(t.ms); c.set(Calendar.HOUR_OF_DAY,mi/60); c.set(Calendar.MINUTE,mi%60); t.ms=c.getTimeInMillis(); t.hasTime=true; }
+      String tv=labelValue(ls,"(?:행사\\s*)?시\\s*간",false,false,at);
+      int mi=timeOf(tv);
+      if(mi>=0){ Calendar c=cal(t.ms); c.set(Calendar.HOUR_OF_DAY,mi/60); c.set(Calendar.MINUTE,mi%60); t.ms=c.getTimeInMillis(); t.hasTime=true;
+        Matcher tm=TIME_ONLY.matcher(tv); if(tm.find()) t.endMs=endAfter(tv,tm.end(),t.ms); } // v16: ‘시간: 16:00 ~ 18:00’ 의 끝
     }
     return t;
   }
@@ -184,8 +209,8 @@ final class ApptParser {
     DT t=whenOf(ls,n,at); if(t==null) return null;
     String when=t.line;
     R r=new R(); r.kind=NEW; r.when=t.ms; r.hasTime=t.hasTime; r.src="event";
-    if(t.hasTime){ Matcher e=Pattern.compile("^\\s*[~\\-]\\s*(\\d{1,2})\\s*:\\s*(\\d{2})").matcher(when.substring(Math.min(when.length(),endOfFirst(when)))); // 끝 시각
-      if(e.find()){ Calendar c=cal(t.ms); c.set(Calendar.HOUR_OF_DAY,i(e.group(1))); c.set(Calendar.MINUTE,i(e.group(2))); if(c.getTimeInMillis()>t.ms&&c.getTimeInMillis()-t.ms<12L*3600*1000) r.endMs=c.getTimeInMillis(); } }
+    if(t.hasTime){ // v16: 끝 시각 — ‘시간:’ 줄에서 함께 읽었으면 그것, 아니면 일시 줄에서 시작 바로 뒤의 ‘~ 끝’ (18:00 · 6시 · 오후 6시)
+      r.endMs=t.endMs>0?t.endMs:endAfter(when,t.mEnd,t.ms); }
     if(r.when<at-3600L*1000) return null;
     r.location=clean(labelValue(ls,"(?:행사\\s*)?(?:장\\s*소|위\\s*치)",true,false,at));
     String tg=tag(n), topic=clean(labelValue(ls,"(?:주\\s*제|제\\s*목|행사명|프로그램|행사\\s*내용)",true,false,at));
@@ -292,8 +317,8 @@ final class ApptParser {
     else { r.org=""; r.src=""; r.trusted=false; }
     if("contact".equals(r.src)) r.ask=true;
     if(cancel){ r.kind=CANCEL; DT t=L.get(0); r.when=t.ms; r.hasTime=t.hasTime; }
-    else if(change){ r.kind=CHANGE; DT n=L.get(L.size()-1); r.when=n.ms; r.hasTime=n.hasTime; if(L.size()>=2){ DT o=L.get(0); r.oldWhen=o.ms; r.oldHasTime=o.hasTime; } }
-    else { r.kind=NEW; DT p=L.get(0); for(DT t:L) if(t.hasTime){ p=t; break; } r.when=p.ms; r.hasTime=p.hasTime; }
+    else if(change){ r.kind=CHANGE; DT n=L.get(L.size()-1); r.when=n.ms; r.hasTime=n.hasTime; if(n.hasTime) r.endMs=endAfter(b,n.mEnd,n.ms); if(L.size()>=2){ DT o=L.get(0); r.oldWhen=o.ms; r.oldHasTime=o.hasTime; } }
+    else { r.kind=NEW; DT p=L.get(0); for(DT t:L) if(t.hasTime){ p=t; break; } r.when=p.ms; r.hasTime=p.hasTime; if(p.hasTime) r.endMs=endAfter(b,p.mEnd,p.ms); } // v16: 병원·기관 예약도 ‘14:00~15:00’ 의 끝을 읽음
     if(r.kind!=CANCEL&&r.when<at-3600L*1000) return null;
     String base=r.org.isEmpty()?"예약":("contact".equals(r.src)?"예약 · "+r.org:r.org+" 예약");
     r.title=base+(r.who.isEmpty()||"contact".equals(r.src)?"":" · "+r.who);
