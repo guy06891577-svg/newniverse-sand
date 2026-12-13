@@ -175,7 +175,7 @@ async def run():
             pg=await newpage(b,W,H,dpr,inset=(sat,sab)); await settle(pg,700)
             await pg.click('#tabA'); await settle(pg,700)
             ok(f'{tag}.3 제목 앨범', await pg.inner_text('#title')=='앨범')
-            names=await pg.eval_on_selector_all('.al b','e=>e.map(x=>x.textContent)')
+            names=[x for x in await pg.eval_on_selector_all('.al b','e=>e.map(x=>x.textContent)') if x not in ('즐겨찾기','캡처·문서')]  # (v2) 맨 앞 모아 보기 2개는 빼고 비교
             ok(f'{tag}.3 앨범 순서 카메라→스크린샷→동영상→다운로드', names[:4]==['카메라','스크린샷','동영상','다운로드'], names)
             ok(f'{tag}.3 앨범 표지 그림', await pg.evaluate("[...document.querySelectorAll('.al .cv img')].filter(i=>i.classList.contains('on')).length")>=4)
             cw=await pg.evaluate("[...document.querySelectorAll('.al')].slice(0,2).map(e=>e.getBoundingClientRect().width)")
@@ -237,7 +237,8 @@ async def run():
             await T.down([(W/2,H/2)]); await T.up(); await settle(pg,500)
             ok(f'{tag}.4 다시 톡 하면 나타남', not await pg.evaluate("document.querySelector('#viewer').classList.contains('nochrome')"))
             # 단추: 공유·편집·삭제
-            await pg.click('#vShare'); await pg.click('#vEdit'); await pg.click('#vDel'); await pg.wait_for_timeout(100)
+            # (v2) 「편집」은 빠른 편집을 열고, 그 안의 「다른 앱」이 v1처럼 ACTION_EDIT로 넘겨요
+            await pg.click('#vShare'); await pg.click('#vEdit'); await pg.click('#eOther'); await pg.click('#vDel'); await pg.wait_for_timeout(100)
             calls=await pg.evaluate("window.__m.calls")
             ok(f'{tag}.4 공유 호출', any(c[0]=='share' and c[1].startswith('1:') for c in calls), calls)
             ok(f'{tag}.4 편집 호출(ACTION_EDIT로 넘김)', any(c[0]=='edit' and c[1]==1 and c[3]=='image/*' for c in calls), calls)

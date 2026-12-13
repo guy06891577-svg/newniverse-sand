@@ -52,19 +52,23 @@ final class MediaData {
       case "dcim": return "DCIM";
       case "kakaotalk": return "카카오톡";
       case "documents": return "문서";
+      case "newniverse": return "뉴니버스 편집";
       default: return k;
     }
   }
 
-  /** {"n":개수,"b":[[폴더번호,"이름"],…],"i":[[id,종류(1사진·3영상),초(찍은 때),폴더칸,길이(초)],…]} 최신순 */
+  /** {"n":개수,"b":[[폴더번호,"이름"],…],"i":[[id,종류(1사진·3영상),초(찍은 때),폴더칸,길이(초),분류(0일반·1캡처·2문서),"파일 이름"],…]} 최신순 */
   String list(){
     ArrayList<long[]> rows=new ArrayList<>(4096);
+    ArrayList<String> names=new ArrayList<>(4096);
+    ArrayList<String> rawB=new ArrayList<>();
     ArrayList<String> bnames=new ArrayList<>(); ArrayList<Long> bids=new ArrayList<>();
     HashMap<Long,Integer> bidx=new HashMap<>();
     ContentResolver cr=c.getContentResolver();
     Uri q=MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL);
     String[] proj={MediaStore.Files.FileColumns._ID,MediaStore.Files.FileColumns.MEDIA_TYPE,MediaStore.MediaColumns.DATE_TAKEN,MediaStore.MediaColumns.DATE_MODIFIED,
-      MediaStore.MediaColumns.BUCKET_ID,MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,MediaStore.MediaColumns.DURATION,MediaStore.MediaColumns.SIZE};
+      MediaStore.MediaColumns.BUCKET_ID,MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,MediaStore.MediaColumns.DURATION,MediaStore.MediaColumns.SIZE,
+      MediaStore.MediaColumns.DISPLAY_NAME,MediaStore.MediaColumns.RELATIVE_PATH,MediaStore.MediaColumns.WIDTH,MediaStore.MediaColumns.HEIGHT,MediaStore.MediaColumns.MIME_TYPE,MediaStore.MediaColumns.ORIENTATION};
     Bundle args=new Bundle();
     args.putString(ContentResolver.QUERY_ARG_SQL_SELECTION,MediaStore.Files.FileColumns.MEDIA_TYPE+" IN ("+IMG+","+VID+")");
     try(Cursor cu=cr.query(q,proj,args,null)){
@@ -75,9 +79,15 @@ final class MediaData {
         long ts=taken>0?taken/1000:mod; // 찍은 날이 없으면(다운로드 등) 파일이 바뀐 날
         long bid=cu.isNull(4)?0:cu.getLong(4);
         Integer bi=bidx.get(bid);
-        if(bi==null){ bi=bnames.size(); bidx.put(bid,bi); bids.add(bid); bnames.add(niceBucket(cu.isNull(5)?null:cu.getString(5))); }
+        String braw=cu.isNull(5)?null:cu.getString(5);
+        if(bi==null){ bi=bnames.size(); bidx.put(bid,bi); bids.add(bid); bnames.add(niceBucket(braw)); rawB.add(braw); }
         long dur=kind==VID&&!cu.isNull(6)?Math.max(0,cu.getLong(6)/1000):0;
-        rows.add(new long[]{id,kind,ts,bi,dur});
+        String name=cu.isNull(8)?"":cu.getString(8);
+        int w=cu.isNull(10)?0:cu.getInt(10), h=cu.isNull(11)?0:cu.getInt(11), ori=cu.isNull(13)?0:cu.getInt(13);
+        if(ori==90||ori==270){ int t=w; w=h; h=t; }
+        int cls=DocClassifier.classify(braw,cu.isNull(9)?"":cu.getString(9),name,cu.isNull(12)?"":cu.getString(12),w,h,kind==VID);
+        rows.add(new long[]{id,kind,ts,bi,dur,cls,names.size()});
+        names.add(name);
       }
     }
     Collections.sort(rows,(a,b)->a[2]!=b[2]?Long.compare(b[2],a[2]):Long.compare(b[0],a[0]));
@@ -88,7 +98,7 @@ final class MediaData {
     boolean first=true;
     for(long[] r:rows){
       if(!first) sb.append(','); first=false;
-      sb.append('[').append(r[0]).append(',').append(r[1]).append(',').append(r[2]).append(',').append(r[3]).append(',').append(r[4]).append(']');
+      sb.append('[').append(r[0]).append(',').append(r[1]).append(',').append(r[2]).append(',').append(r[3]).append(',').append(r[4]).append(',').append(r[5]).append(',').append(JSONObject.quote(names.get((int)r[6]))).append(']');
     }
     return sb.append("]}").toString();
   }

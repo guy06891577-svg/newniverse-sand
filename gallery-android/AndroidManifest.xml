@@ -8,7 +8,7 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <!-- 인터넷 권한 없음. 사진은 폰 밖으로 나가지 않아요. -->
 
-  <application android:label="뉴니버스 갤러리" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+  <application android:largeHeap="true" android:label="뉴니버스 갤러리" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
       android:supportsRtl="true" android:usesCleartextTraffic="false" android:allowBackup="false"
       android:enableOnBackInvokedCallback="true" android:theme="@style/NV">
 

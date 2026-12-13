@@ -27,6 +27,23 @@ public class MainActivity extends Activity {
   ContentObserver obs;
   boolean fromView=false; // 다른 앱이 사진 열기로 처음 띄웠으면, 닫을 때 앱도 같이 닫아요
   MediaServer srv;
+  NoteStore notes;
+  final java.util.concurrent.ExecutorService work=java.util.concurrent.Executors.newSingleThreadExecutor();
+  volatile boolean saving=false;
+  synchronized NoteStore notes(){ if(notes==null) notes=new NoteStore(new java.io.File(getFilesDir(),"notes.tsv")); return notes; }
+
+  /** 빠른 편집 사본 저장(원본은 그대로). 바탕 스레드에서 하고 NV_saved로 알려요 */
+  void saveCopy(Uri src,String specJson){
+    if(saving){ js("window.NV_saved&&NV_saved({ok:false,busy:true})"); return; }
+    saving=true;
+    work.execute(()->{
+      String r;
+      try{ long id=EditSaver.save(this,src,EditSaver.parse(specJson)); srv.clearCache(); r="{ok:true,id:"+id+"}"; }
+      catch(Throwable t){ r="{ok:false}"; }
+      saving=false;
+      js("window.NV_saved&&NV_saved("+r+")");
+    });
+  }
 
   @Override protected void onCreate(Bundle b){
     super.onCreate(b);
