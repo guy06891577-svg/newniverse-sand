@@ -10,7 +10,7 @@ set -e
 cd "$(dirname "$0")"
 FLAVOR=${1:-basic}
 STORE=${2:-}
-VC=63; VN=59-test-$FLAVOR
+VC=64; VN=60-test-$FLAVOR
 export JAVA_HOME=${JAVA_HOME:-$HOME/jdk}; export PATH=$JAVA_HOME/bin:$PATH
 SDK=${ANDROID_HOME:-$HOME/android-sdk}; BT=$SDK/build-tools/34.0.0; JAR=$SDK/platforms/android-34/android.jar
 KEYDIR=${NV_KEYDIR:-$HOME/.nv-release}
@@ -40,16 +40,49 @@ if [ "$POWER" = false ]; then
   python3 strip-power.py "$MAN"
 fi
 echo "package kr.newniverse.launcher; final class Flavor{ static final boolean BASIC=$BASIC; static final boolean POWER=$POWER; }" > $B/gen/kr/newniverse/launcher/Flavor.java
-# 3) 리소스 컴파일/링크
+if [ ! -f "$KEYDIR/release.jks" ] || [ ! -f "$KEYDIR/storepass" ]; then
+  echo "ERROR: release keystore missing at $KEYDIR (will not create a new one)" >&2
+  exit 1
+fi
+# v60: QR 읽기용 ML Kit 바코드(기기 안 번들 모델) 부품. deps/fetch-deps.sh 로 ~/.nv-deps/mlkit-barcode 에 미리 받아 둠
+#     NV_ABIS: 넣을 CPU 종류 (기본 arm64-v8a armeabi-v7a = 실제 폰. 에뮬레이터 시험은 x86_64 추가)
+DEPS=${NV_QR_DEPS:-$HOME/.nv-deps/mlkit-barcode}
+ABIS=${NV_ABIS:-"arm64-v8a armeabi-v7a"}
+ls $DEPS/barcode-scanning-17.3.0.aar >/dev/null 2>&1 || { echo "ML Kit 바코드 부품 없음: deps/fetch-deps.sh 먼저"; exit 1; }
+mkdir -p $B/aar $B/libres
+LIBJARS=""; PKGS=""; LIBRES=""; ASSETS="-A assets"
+for f in $DEPS/*.aar; do
+  n=$(basename $f .aar); dd=$B/aar/$n; mkdir -p $dd; (cd $dd && unzip -oq $f)
+  [ -f $dd/classes.jar ] && LIBJARS="$LIBJARS:$dd/classes.jar"
+  [ -d $dd/libs ] && for jj in $dd/libs/*.jar; do LIBJARS="$LIBJARS:$jj"; done
+  p=$(python3 -c "import re;print(re.search(r'package=\"([^\"]+)\"',open('$dd/AndroidManifest.xml').read()).group(1))")
+  if [ -d $dd/res ] && [ -n "$(ls -A $dd/res)" ]; then $BT/aapt2 compile --dir $dd/res -o $B/libres/$n.zip; LIBRES="$LIBRES $B/libres/$n.zip"; PKGS="$PKGS:$p"; fi
+  [ -d $dd/assets ] && ASSETS="$ASSETS -A $dd/assets"
+done
+for f in $DEPS/*.jar; do LIBJARS="$LIBJARS:$f"; done
+LIBJARS=${LIBJARS#:}; PKGS=${PKGS#:}
+# 3) 리소스 컴파일/링크 (모델 파일은 압축하지 않음)
 $BT/aapt2 compile --dir $B/res -o $B/res.zip
-$BT/aapt2 link -o $B/base.apk -I $JAR --manifest $MAN -A assets --java $B/gen $B/res.zip --auto-add-overlay --min-sdk-version 26 --target-sdk-version 34 --version-code $VC --version-name $VN --replace-version
+$BT/aapt2 link -o $B/base.apk -I $JAR --manifest $MAN $ASSETS --java $B/gen $LIBRES $B/res.zip --auto-add-overlay --extra-packages "$PKGS" \
+  --no-compress-regex "(\.tflite|\.binarypb|\.bincfg|\.fb|\.pb|_model)$" --min-sdk-version 26 --target-sdk-version 34 --version-code $VC --version-name $VN --replace-version
 # 4) 자바 → dex
-javac -source 17 -target 17 -encoding UTF-8 -classpath $JAR -d $B/classes $SRC $(find $B/gen -name '*.java') >$B/javac.log 2>&1 || true
+javac -source 17 -target 17 -encoding UTF-8 -classpath $JAR:$LIBJARS -d $B/classes $SRC $(find $B/gen -name '*.java') >$B/javac.log 2>&1 || true
 if grep -E "error:" $B/javac.log >/dev/null; then grep -E "error:|^src/" $B/javac.log | head -40; exit 1; fi
-$BT/d8 --release --min-api 26 --lib $JAR --output $B/dex $(find $B/classes -name '*.class')
-# 5) dex 넣고 정렬·서명
+$BT/d8 --release --min-api 26 --lib $JAR --output $B/dex $(find $B/classes -name '*.class') ${LIBJARS//:/ } 2>&1 | grep -v "^Warning" || true
+ls $B/dex/classes.dex >/dev/null
+# 5) dex·네이티브 라이브러리 넣고 정렬·서명
 cp $B/base.apk $B/unsigned.apk
-python3 -c "import zipfile;z=zipfile.ZipFile('$B/unsigned.apk','a',zipfile.ZIP_DEFLATED);z.write('$B/dex/classes.dex','classes.dex');z.close()"
+python3 - "$B" "$ABIS" <<'PY2'
+import zipfile,os,sys,glob
+B,abis=sys.argv[1],sys.argv[2].split()
+z=zipfile.ZipFile(B+'/unsigned.apk','a',zipfile.ZIP_DEFLATED)
+for f in sorted(os.listdir(B+'/dex')):
+  if f.endswith('.dex'): z.write(B+'/dex/'+f,f)
+for so in glob.glob(B+'/aar/*/jni/*/*.so'):
+  abi=so.split('/')[-2]
+  if abi in abis: z.write(so,'lib/%s/%s'%(abi,os.path.basename(so)))
+z.close()
+PY2
 $BT/zipalign -f -p 4 $B/unsigned.apk $B/aligned.apk
 if [ "$POWER" = false ]; then OUT=build/newniverse-launcher-$FLAVOR-play.apk; else OUT=build/newniverse-launcher-$FLAVOR.apk; fi
 $BT/apksigner sign --ks $KEYDIR/release.jks --ks-key-alias newniverse --ks-pass file:$KEYDIR/storepass --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out $OUT $B/aligned.apk

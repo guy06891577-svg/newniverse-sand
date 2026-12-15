@@ -915,6 +915,11 @@ public class MainActivity extends Activity {
       }catch(Exception e){}
       return "none";
     }
+    /** v60 QR 읽기: 카메라 QR 화면을 열어요. 카메라 허락은 그 화면이 처음 열릴 때 물어봐요 */
+    @JavascriptInterface public boolean qrOpen(){
+      ui.post(()->{ try{ startActivity(new Intent(MainActivity.this,kr.newniverse.qr.QrScanActivity.class)); }catch(Exception e){ js("window.NV_toast&&NV_toast('QR 읽기를 열지 못했어요')"); } });
+      return true;
+    }
     @JavascriptInterface public boolean isDefaultHome(){ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME); ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY); return r!=null&&r.activityInfo!=null&&getPackageName().equals(r.activityInfo.packageName); }
   }
 }

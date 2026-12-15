@@ -177,4 +177,50 @@ public class MainActivity extends Activity {
     }catch(Exception e){}
     pending=o.toString();
   }
+
+  /* ---------- v3: 사진 속 QR 읽기 ---------- */
+  volatile boolean qrBusy=false;
+  /** 사진을 읽어 QR 내용을 찾고, 결과 화면(QrResultActivity)을 띄워요. 못 찾아도 결과 화면이 부드럽게 알려 줘요. */
+  void qrRead(Uri src){
+    if(qrBusy) return;
+    qrBusy=true;
+    js("window.NV_qrState&&NV_qrState(1)");
+    work.execute(()->{
+      java.util.List<String> got=null; String err=null;
+      android.graphics.Bitmap bm=null;
+      try{
+        bm=decodeForQr(src,2400);
+        if(bm==null) err="decode";
+        else {
+          got=kr.newniverse.qr.QrRead.fromBitmap(this,bm,20000);
+          // 작게 줄인 사진에서 못 찾으면 더 큰 사진으로 한 번 더 (작은 QR)
+          if(got.isEmpty()){ android.graphics.Bitmap big=decodeForQr(src,4096); if(big!=null&&(big.getWidth()!=bm.getWidth()||big.getHeight()!=bm.getHeight())){ bm.recycle(); bm=big; got=kr.newniverse.qr.QrRead.fromBitmap(this,bm,20000); } else if(big!=null&&big!=bm) big.recycle(); }
+        }
+      }catch(Throwable t){ err="read"; android.util.Log.w("NVGalQr","qr "+t); }
+      finally{ if(bm!=null) bm.recycle(); }
+      qrBusy=false;
+      final java.util.List<String> g=got; final String e=err;
+      runOnUiThread(()->{
+        js("window.NV_qrState&&NV_qrState(0)");
+        if(e!=null){ js("window.NV_qrFail&&NV_qrFail()"); return; }
+        try{
+          Intent i=new Intent(this,kr.newniverse.qr.QrResultActivity.class);
+          i.putExtra(kr.newniverse.qr.QrResultActivity.EXTRA_RAWS,kr.newniverse.qr.QrRead.jsonArray(g));
+          i.putExtra(kr.newniverse.qr.QrResultActivity.EXTRA_SRC,"photo");
+          startActivity(i);
+        }catch(Exception x){ js("window.NV_qrFail&&NV_qrFail()"); }
+      });
+    });
+  }
+
+  /** 긴 변이 max 안쪽이 되게 읽어요. ImageDecoder 가 EXIF 회전을 반영하고, 소프트웨어 비트맵이라 ML Kit 가 픽셀을 읽을 수 있어요. */
+  android.graphics.Bitmap decodeForQr(Uri u,int max) throws Exception {
+    android.graphics.ImageDecoder.Source s=android.graphics.ImageDecoder.createSource(getContentResolver(),u);
+    return android.graphics.ImageDecoder.decodeBitmap(s,(dec,info,src)->{
+      dec.setAllocator(android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE);
+      int w=info.getSize().getWidth(), h=info.getSize().getHeight();
+      float k=Math.min(1f,(float)max/Math.max(w,h));
+      if(k<1f) dec.setTargetSize(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+    });
+  }
 }

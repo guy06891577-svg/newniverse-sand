@@ -102,12 +102,13 @@ body.sel .ph .ck{display:flex}
 .pl{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,16,40,.78);border:2px solid rgba(255,255,255,.85);color:#fff}
 .vbar{position:absolute;left:0;right:0;z-index:2;transition:opacity .2s;display:flex;align-items:center}
 #vtop{top:0;padding:calc(var(--sat) + 6px) calc(var(--sar) + 10px) 22px calc(var(--sal) + 6px);background:linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.6) 62%,rgba(0,0,0,0))}
-#vbot{bottom:0;justify-content:center;gap:4px;padding:30px calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 38%,rgba(0,0,0,.9))}
+#vbot{bottom:0;justify-content:center;gap:4px;padding:30px calc(var(--sar) + 4px) calc(var(--sab) + 10px) calc(var(--sal) + 4px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 38%,rgba(0,0,0,.9))}
 #viewer.nochrome .vbar{opacity:0;pointer-events:none}
 #vtt{flex:1;min-width:0;padding:0 6px;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 #vtt b{display:block;font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vtt small{display:block;font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .vb{flex:1;max-width:110px;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13.5px;font-weight:800;color:var(--fg)}
+#vbot .vb{min-width:0;padding:0 2px}#vbot .vb span{white-space:nowrap;font-size:12.5px;letter-spacing:-.3px}#vbot{gap:2px}
 .vb:active{background:rgba(143,107,255,.28)}
 .vb.danger{color:#ffd0d8}
 /* 바닥 시트 */
@@ -256,6 +257,7 @@ body.sel .ph .ck{display:flex}
     <div class="vbar" id="vbot">
       <button type="button" class="vb" id="vShare"></button>
       <button type="button" class="vb" id="vEdit"></button>
+      <button type="button" class="vb" id="vQr"></button>
       <button type="button" class="vb" id="vFav" aria-pressed="false"></button>
       <button type="button" class="vb" id="vMemo"></button>
       <button type="button" class="vb danger" id="vDel"></button>
@@ -316,6 +318,7 @@ const IC={
  sun:'<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>',
  mask:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3"/><path d="M3.8 9.3h16.4M3.8 14.7h16.4M9.3 3.8v16.4M14.7 3.8v16.4"/>',
  undo:'<path d="M9 7.5L4.8 11.7 9 15.9"/><path d="M5.2 11.7h9.3a4.7 4.7 0 0 1 0 9.4H12"/>',
+ qr:'<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><rect x="7.5" y="7.5" width="3.6" height="3.6" rx=".8"/><rect x="12.9" y="7.5" width="3.6" height="3.6" rx=".8"/><rect x="7.5" y="12.9" width="3.6" height="3.6" rx=".8"/><path d="M13 13h1.6v1.6M16.5 13v3.5M13 16.5h1.6"/>',
  out:'<path d="M13.5 4.5H19.5V10.5M19.5 4.5l-8 8"/><path d="M17.5 13.5v4a2.5 2.5 0 0 1-2.5 2.5H7a2.5 2.5 0 0 1-2.5-2.5V9A2.5 2.5 0 0 1 7 6.5h4"/>',
  reset:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4v4h4"/><path d="M9.5 12h5"/>'
 };
@@ -651,6 +654,7 @@ function syncViewerBars(){
   else { b.textContent=fullWhen(it.ts); const bn=S.buckets[it.bk]; s.textContent=(bn?bn.name+' · ':'')+comma(V.pos+1)+' / '+comma(V.list.length); }
   $('#vDel').hidden=!!V.ext; $('#vInfo').hidden=!!V.ext;
   $('#vEdit').hidden=false; $('#vFav').hidden=!!V.ext; $('#vMemo').hidden=!!V.ext;
+  $('#vQr').hidden=it.kind===3;
   syncNoteBar();
 }
 function syncNoteBar(){
@@ -752,11 +756,16 @@ function onTap(e,tgt){
 function playCur(){ const it=V.ssl[1].item; if(it&&it.kind===3) call('play',String(it.id)); }
 $('#vBack').innerHTML=ico('back',26,2.2); $('#vBack').onclick=closeViewer;
 const vbtn=(id,ic,t)=>{ $(id).innerHTML=ico(ic,24)+'<span>'+t+'</span>'; };
-vbtn('#vShare','share','공유'); vbtn('#vEdit','edit','편집'); vbtn('#vMemo','memo','메모'); vbtn('#vDel','trash','삭제');
+vbtn('#vShare','share','공유'); vbtn('#vEdit','edit','편집'); vbtn('#vQr','qr','QR 읽기'); vbtn('#vMemo','memo','메모'); vbtn('#vDel','trash','삭제');
 $('#vInfo').innerHTML=ico('info',25);
 $('#vShare').onclick=()=>{ const it=V.ssl[1].item; if(!it) return; if(V.ext) call('shareExt',it.x); else call('share',it.kind+':'+it.id,it.kind===3?'video/*':'image/*'); };
 $('#vEdit').onclick=()=>{ const it=V.ssl[1].item; if(!it) return; if(!V.ext&&it.kind===3){ call('edit',it.kind,String(it.id),'video/*'); return; } openEditor(it); };
 function editOther(it){ if(!it) return; if(it.x) call('editExt',it.x); else call('edit',it.kind,String(it.id),it.kind===3?'video/*':'image/*'); }
+/* v3: 사진 속 QR 읽기 (결과는 따로 결과 화면. 아무것도 저절로 열지 않아요) */
+let qrBusy=false;
+$('#vQr').onclick=()=>{ const it=V.ssl[1].item; if(!it||it.kind===3||qrBusy) return; if(V.ext) call('qrReadExt',it.x); else call('qrRead',it.kind,String(it.id)); };
+window.NV_qrState=on=>{ qrBusy=!!on; $('#vQr').style.opacity=on?'.55':''; if(on) toast('사진 속 QR을 찾는 중…'); else { clearTimeout(toastT); $('#toast').classList.remove('on'); } };
+window.NV_qrFail=()=>{ qrBusy=false; $('#vQr').style.opacity=''; toast('QR을 읽지 못했어요. 잠시 뒤 다시 해 주세요'); };
 $('#vFav').onclick=()=>{ const it=V.ssl[1].item; if(!it||V.ext) return; const n=N[it.id], on=!(n&&n[0]); if(!setFavIds([it.kind+':'+it.id],on)) return; S.nDirty=true; syncNoteBar(); toast(on?'즐겨찾기에 넣었어요':'즐겨찾기에서 뺐어요'); };
 $('#vMemo').onclick=()=>{ const it=V.ssl[1].item; if(!it||V.ext) return; openMemo(it); };
 $('#vmemo').onclick=()=>{ const it=V.ssl[1].item; if(!it||V.ext) return; openMemo(it); };

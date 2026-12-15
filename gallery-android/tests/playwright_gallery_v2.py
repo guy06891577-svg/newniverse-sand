@@ -194,10 +194,10 @@ async def run():
         pos=await pg.evaluate("S.list.findIndex(k=>S.kinds[k]===1)")
         await open_pos(pg,pos); id0=await pg.evaluate("V.ssl[1].item.id")
         btns=await pg.eval_on_selector_all('#vbot .vb:not([hidden])','e=>e.map(x=>x.textContent)')
-        ok('B 아래 단추 공유·편집·즐겨찾기·메모·삭제', btns==['공유','편집','즐겨찾기','메모','삭제'], btns)
+        ok('B 아래 단추 공유·편집·QR 읽기·즐겨찾기·메모·삭제 (v3: QR 읽기 추가)', btns==['공유','편집','QR 읽기','즐겨찾기','메모','삭제'], btns)
         ok('B 위쪽에 정보 단추', await pg.evaluate("!document.querySelector('#vInfo').hidden && document.querySelector('#vtop').contains(document.querySelector('#vInfo'))"))
         lay=await pg.evaluate("""()=>{const bs=[...document.querySelectorAll('#vbot .vb:not([hidden])')].map(b=>b.getBoundingClientRect()); let ov=false; for(let i=1;i<bs.length;i++) if(bs[i].left<bs[i-1].right-0.5) ov=true; const sp=[...document.querySelectorAll('#vbot .vb span')].filter(s=>s.offsetParent).every(s=>s.scrollWidth<=s.clientWidth+1); return {ov,in:bs.every(r=>r.left>=0&&r.right<=innerWidth),sp,minw:Math.min(...bs.map(r=>r.width))}}""")
-        ok(f'B 360px에서 5개 단추 안 겹치고 글자 안 잘림 {lay}', not lay['ov'] and lay['in'] and lay['sp'] and lay['minw']>=56, lay)
+        ok(f'B 360px에서 6개 단추 안 겹치고 글자 안 잘림 {lay}', not lay['ov'] and lay['in'] and lay['sp'] and lay['minw']>=56, lay)
         await clear_calls(pg); await pg.click('#vFav'); await settle(pg,200)
         c=await calls(pg)
         ok('B 즐겨찾기 누르면 폰에 저장 호출', any(x[0]=='setFav' and x[1]==f'1:{id0}' and x[2] is True for x in c), c)
@@ -602,4 +602,4 @@ async def run():
     bad=[k for k,v in res.items() if not v]
     print('\n결과:',len(res)-len(bad),'/',len(res),'통과')
     if bad: print('실패:',bad); sys.exit(1)
-asyncio.run(run())
+if __name__=="__main__": asyncio.run(run())

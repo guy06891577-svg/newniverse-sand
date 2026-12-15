@@ -4674,6 +4674,7 @@ function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'
   try{const yg=nhMoneyGroup(q);if(yg)groups.push(yg)}catch(_){}
   try{const dg=nhDriveGroup(q);if(dg)groups.push(dg)}catch(_){}
   try{const mg2=nhMeetGroup(q);if(mg2)groups.push(mg2)}catch(_){}
+  try{const qg=nhQrGroup(q);if(qg)groups.push(qg)}catch(_){}
   try{const pg=nhPwrGroup(q);if(pg)groups.push(pg)}catch(_){}
   try{const cg=nhCtlGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const sg=nhWebGroup(q);if(sg)groups.push(sg)}catch(_){}
@@ -6197,6 +6198,17 @@ setTimeout(()=>{try{calSync()}catch(_){}},2500);
 window.NV_onNotiPerm=r=>{try{calSync()}catch(_){}if(r==='no')toast('알림이 꺼져 있어요 · 홈 카드로만 알려 드려요')};
 {const orz2=window.NV_onResume;window.NV_onResume=()=>{try{orz2&&orz2()}catch(_){}try{calSync()}catch(_){}}}
 setTimeout(()=>{nhPlace();nhSug();if(nhOn()&&!S.nhTip){S.nhTip=1;saveS();setTimeout(()=>toast('빈 곳을 두 번 톡톡하면 말로 찾기 · 위로 밀면 최근 앱 · 아래로 빠른 설정'),900)}},300);
+// ---- v60 QR 읽기: 홈 검색창에 「큐알」「QR」「큐알코드」「QR 읽기」를 쓰거나 말하면 카메라 QR 화면을 열어요. ----
+// 카메라와 읽기는 런처 안 QrScanActivity(앱 안 ML Kit 모델, 폰 안에서만). 결과는 결과 화면에서 먼저 보여 주고, 저절로 열지 않아요.
+Object.assign(GLY,{qr:'M4 8.5V6a2 2 0 0 1 2-2h2.5 M15.5 4H18a2 2 0 0 1 2 2v2.5 M20 15.5V18a2 2 0 0 1-2 2h-2.5 M8.5 20H6a2 2 0 0 1-2-2v-2.5 M7.5 7.5h3.6v3.6H7.5z M12.9 7.5h3.6v3.6h-3.6z M7.5 12.9h3.6v3.6H7.5z M13 13h1.6v1.6 M16.5 13v3.5 M13 16.5h1.6'});
+function nhQr(raw){const s=nhNorm(raw);if(!s)return null;
+  return /^(큐알|qr|큐알코드|qr코드|큐아르|큐알알|qr코드읽기|큐알코드읽기|qr읽기|큐알읽기|qr스캔|큐알스캔|qr코드스캔|큐알코드스캔|qr스캐너|큐알스캐너|qr리더|큐알리더)(를|을|좀|해|하기|해줘|해주세요|열어|열어줘|켜|켜줘|실행|읽기|읽어|읽어줘|읽어주세요|찍어|찍어줘|스캔|스캔해줘)?$/.test(s)?{sc:215}:null}
+function nhQrGroup(q){const c=nhQr(q);if(!c)return null;return {sc:c.sc,I:{id:'qr',hd:'QR 읽기',auto:true,none:''},tiles:[{k:'act',t:'QR 읽기',ic:'qr',fn:()=>nhQrDo()}],qr:true}}
+function nhQrDo(){nhClear(false);
+  if(NATIVE&&window.NVNative&&NVNative.qrOpen){try{NVNative.qrOpen();return}catch(_){}}
+  toast(NATIVE?'QR 읽기를 열지 못했어요 · 런처를 새로 받아 주세요':'시제품 · 폰에서는 카메라 QR 읽기가 열려요')}
+
+window.__nv.qr={parse:q=>nhQr(q),open:nhQrDo,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
 window.__nv.clock={parse:clkParse,num:clkNum,days:clkDays,go:clkGo,group:q=>nhClockGroup(q),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a&&(x.a.__base||x.a).pkg)),clock:r.top&&r.top.clock?r.top.clock:null}}};
 window.__nv.bq={parse:bqParse,koNum:bqKoNum,nameSide:bqNameSide,twin:bqTwin,lm:bqLmOf,seqRead:b=>bqSeqRead({code:200,body:b}),sideOf:(s,list,R)=>bqSideOf(s,list||[],R||''),sides:()=>BQ.res&&BQ.res.sides?BQ.res.sides.map(sd=>({node:sd.s.nodeid,name:sd.s.nodenm,near:sd.near,label:sd.lab.label,src:sd.lab.src,items:sd.items.map(x=>x.routeno)})):null,bis:b=>bqBisRead({code:200,body:b}),relay:bqRelayRead,ask:(q,o)=>{const p=typeof q==='string'?bqParse(q):q;return bqAsk(p,o||{})},retry:bqRetry,say:t=>nhSayKo(bqSay(t)),
   st:()=>({busy:BQ.busy,res:BQ.res&&{kind:BQ.res.kind,title:BQ.res.title||'',say:BQ.res.say||'',line:bqLine(BQ.p,BQ.res),old:!!BQ.res.old,loc:BQ.res.loc||'',stop:BQ.res.stop&&BQ.res.stop.nodenm||'',destUnk:!!BQ.res.destUnk,pick:BQ.res.pickId||'',sug:BQ.res.sug&&BQ.res.sug.nodenm||'',rows:(BQ.res.rows||[]).map(r=>r.x.routeno+'@'+r.s.nodenm)},card:BQ.el?{title:BQ.el.querySelector('.tx b').textContent,sub:BQ.el.querySelector('.tx small').textContent,html:BQ.el.innerHTML,line:BQ.el.dataset.line||'',kind:BQ.el.dataset.kind||''}:null,rateUntil:BQ.rateUntil,failN:BQ.failN}),

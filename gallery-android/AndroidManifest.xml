@@ -7,7 +7,20 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <!-- 인터넷 권한 없음. 사진은 폰 밖으로 나가지 않아요. -->
+  <!-- v3: QR 읽기의 ML Kit 기록 모듈이 연결 상태만 확인 (인터넷 권한이 없어서 아무것도 밖으로 못 보냄) -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
+  <!-- v3 QR 결과: 「열기」는 브라우저, 「전화 걸기」는 전화 앱, 「문자 보내기」는 문자 앱, 「공유」는 공유 창 (누를 때만) -->
+  <queries>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="http"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="geo"/></intent>
+    <intent><action android:name="android.intent.action.DIAL"/></intent>
+    <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent>
+    <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
+    <intent><action android:name="android.intent.action.SEND"/><data android:mimeType="text/plain"/></intent>
+    <intent><action android:name="android.settings.WIFI_ADD_NETWORKS"/></intent>
+  </queries>
   <application android:largeHeap="true" android:label="뉴니버스 갤러리" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
       android:supportsRtl="true" android:usesCleartextTraffic="false" android:allowBackup="false"
       android:enableOnBackInvokedCallback="true" android:theme="@style/NV">
@@ -47,5 +60,21 @@
         <data android:mimeType="video/*"/>
       </intent-filter>
     </activity>
+    <!-- v3 QR 읽기: ML Kit 부품 목록 (시작 프로바이더는 넣지 않고, QR을 읽을 때만 직접 켬). 인터넷 권한은 더하지 않음 -->
+    <service android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService" android:exported="false" android:directBootAware="true">
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.vision.barcode.internal.BarcodeRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+    </service>
+    <activity android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+    <!-- ML Kit 사용 기록 모듈: 보낼 곳을 등록하지 않아서 기록은 밖으로 안 나감 -->
+    <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" android:exported="false"/>
+    <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:exported="false"
+        android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" android:exported="false"/>
+    <!-- QR 결과 화면: 내용을 먼저 보여 주고, 단추를 눌러야 열기·연결 -->
+    <activity android:name="kr.newniverse.qr.QrResultActivity" android:exported="false" android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize"/>
   </application>
 </manifest>

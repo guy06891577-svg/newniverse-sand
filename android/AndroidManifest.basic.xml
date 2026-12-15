@@ -18,6 +18,9 @@
   <uses-permission android:name="android.permission.READ_CONTACTS"/>
   <!-- v39b: 마이크 → 폰 음성 인식 화면(RecognizerIntent). RECORD_AUDIO는 그 화면을 못 쓸 때만 앱 안 인식용 -->
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <!-- v60: QR 읽기 카메라 (QR 읽기를 처음 열 때만 물어봄) -->
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
   <!-- v43b: 뉴니버스 문자(같은 서명)가 넘겨 주는 택배·예약·카드·인증 문자만 읽음. 런처는 문자 권한(READ_SMS/RECEIVE_SMS)이 없음 -->
   <permission android:name="kr.newniverse.permission.SMS_FEED" android:protectionLevel="signature"/>
   <uses-permission android:name="kr.newniverse.permission.SMS_FEED"/>
@@ -42,6 +45,11 @@
     <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent>
     <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
+    <!-- v60: QR 결과의 「열기」는 http 주소도 사용자가 누를 때만 -->
+    <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="http"/></intent>
+    <intent><action android:name="android.intent.action.SEND"/><data android:mimeType="text/plain"/></intent>
+    <intent><action android:name="android.settings.WIFI_ADD_NETWORKS"/></intent>
+    <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="geo"/></intent>
     <package android:name="com.kakao.navi"/>
     <package android:name="net.daum.android.map"/>
@@ -81,5 +89,24 @@
     <receiver android:name=".CalAlarm" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>
+    <!-- v60: QR 읽기 카메라 화면 -->
+    <activity android:name="kr.newniverse.qr.QrScanActivity" android:exported="false" android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize"/>
+    <!-- v60 QR 읽기: ML Kit 부품 목록 (시작 프로바이더는 넣지 않고, QR을 읽을 때만 직접 켬). 인터넷 권한은 더하지 않음 -->
+    <service android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService" android:exported="false" android:directBootAware="true">
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.vision.barcode.internal.BarcodeRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+    </service>
+    <activity android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="false"/>
+    <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+    <!-- ML Kit 사용 기록 모듈: 보낼 곳을 등록하지 않아서 기록은 밖으로 안 나감 -->
+    <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" android:exported="false"/>
+    <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:exported="false"
+        android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" android:exported="false"/>
+    <!-- QR 결과 화면: 내용을 먼저 보여 주고, 단추를 눌러야 열기·연결 -->
+    <activity android:name="kr.newniverse.qr.QrResultActivity" android:exported="false" android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize"/>
   </application>
 </manifest>

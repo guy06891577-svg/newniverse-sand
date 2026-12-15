@@ -63,4 +63,13 @@ class Bridge {
   }
   @JavascriptInterface public boolean setDoc(String id,int v){ try{ return a.notes().setDoc(Long.parseLong(id),v); }catch(Exception e){ return false; } }
   @JavascriptInterface public String setMemo(String id,String memo){ try{ NoteStore ns=a.notes(); long k=Long.parseLong(id); ns.setMemo(k,memo); return ns.get(k).memo; }catch(Exception e){ return null; } }
+
+  /* ---------- v3: 사진 속 QR 읽기 (앱 안 ML Kit 모델, 폰 안에서만) ---------- */
+  /** 결과는 QR 결과 화면으로 보여 줌. 여기서는 아무것도 열지 않음 */
+  @JavascriptInterface public void qrRead(int kind,String id){
+    try{ if(kind!=MediaData.IMG) throw new IllegalArgumentException(); a.qrRead(MediaData.uri(kind,Long.parseLong(id))); }catch(Exception e){ a.js("window.NV_qrFail&&NV_qrFail()"); }
+  }
+  @JavascriptInterface public void qrReadExt(String token){
+    Uri u=a.srv.external(token); if(u==null){ a.js("window.NV_qrFail&&NV_qrFail()"); return; } a.qrRead(u);
+  }
 }
