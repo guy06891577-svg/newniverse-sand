@@ -30,6 +30,11 @@ final class Casual {
   static final int[] KVAL={12,11,10,9,8,7,6,5,4,3,2,1};
   static final Pattern TIME=Pattern.compile("(?:(오전|오후|아침|점심|저녁|밤|새벽|낮)\\s*)?(?:(?<!\\d)(\\d{1,2})\\s*:\\s*(\\d{2})|((?<!\\d)\\d{1,2}|(?:(?<=오전|오후|아침|점심|저녁|새벽|밤|낮)|(?<![가-힣]))(?:열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한))\\s*시(?![간청장작험계골])\\s*(?:(\\d{1,2})\\s*분|(반))?)");
   static final Pattern CUE=Pattern.compile("봐|보자|만나|약속|모임|미팅|예약|진료|검진|내원");
+  // v17: 메모 v9 와 같은 일정 말 여섯 개. 뜻이 달라지는 뒷말(교육비·수업료·강의실·출장비·행사장 …)과 이름 끝의 ‘행사’는 뺌.
+  // 새 말은 숫자로 쓴 날짜(‘12월 20일’·‘27.1.6’)가 있을 때만 약속 말로 봐요(‘내일 교육자료 보내줘’ 같은 부탁을 약속으로 보지 않게).
+  static final Pattern NEW_CUE=Pattern.compile("교육(?!비|청|청장|부|학|자|생|용|감|위원회|실습생)|수업(?!료)|강의(?!실|료|동|자)|연수(?!원|구|도)|출장(?!비|부|소|원)|(?<![가-힣])행사(?!장|비)");
+  // v17: ‘회의’ 도 숫자 날짜와 함께 있을 때만(요청 문장 ‘내년 12월 20일 오후 2시 회의’). 회의자료·회의록은 뺌
+  static final Pattern HOEUI=Pattern.compile("회의(?!자료|록|실)");
   // v13: ‘내일 치과 갈까?’ 처럼 제안하는 말도, 병원 이름이 있을 때만 약속으로 봄(시각 없어도 카드로 물음)
   static final Pattern Q_CUE=Pattern.compile("갈까|가볼까|볼까|만날까");
   // 병원·치과 이름(제일치과, 치과). 시각이 있으면 약속 말로 봄
@@ -72,7 +77,7 @@ final class Casual {
     if(day==null){ if(VAGUE.matcher(s).find()){ out.why="casual-vague"; return out; } return null; }
     if(s.length()>MAXLEN){ out.why="casual-long"; return out; }
     if(NEG.matcher(s).find()){ out.why="casual-negated"; return out; }
-    boolean cue=CUE.matcher(s).find(); boolean qcue=Q_CUE.matcher(s).find(); boolean hosp=!hospName(s).isEmpty();
+    boolean cue=CUE.matcher(s).find()||(numeric!=null&&(NEW_CUE.matcher(s).find()||HOEUI.matcher(s).find())); boolean qcue=Q_CUE.matcher(s).find(); boolean hosp=!hospName(s).isEmpty();
     if(!cue&&!(qcue&&hosp)&&!hosp){ out.why=TIME.matcher(s).find()?"casual-no-cue":"casual-no-day"; return out; } // 시각도 없으면 평범한 대화(‘오늘 뭐해?’)로 봄
     // 시각: 날짜 말 뒤에서 먼저, 없으면 앞에서
     int mins=-1; Matcher t=TIME.matcher(s);
@@ -89,6 +94,7 @@ final class Casual {
     }
     out.when=c.getTimeInMillis(); out.hasTime=ht;
     if(ht?out.when<=at:ApptParser.dayOf(out.when)<ApptParser.dayOf(at)){ out.why="casual-past"; return out; }
+    if(numeric!=null&&numeric.lastYear){ out.why="casual-past"; return out; } // v17: ‘작년 …’ 은 지난 일
     out.place=place(s);
     if(out.place.isEmpty()) out.place=hospName(s);
     return out;
@@ -128,7 +134,7 @@ final class Casual {
   /** 사람이 읽는 때: ‘12월 3일(목) 오후 2시’ · ‘12월 3일(목) 오후 2시 30분’ · ‘12월 3일(목)’ */
   static String label(long ms,boolean hasTime){
     Calendar c=ApptParser.cal(ms); String[] w={"일","월","화","수","목","금","토"};
-    String s=(c.get(Calendar.MONTH)+1)+"월 "+c.get(Calendar.DATE)+"일("+w[c.get(Calendar.DAY_OF_WEEK)-1]+")";
+    String s=(c.get(Calendar.YEAR)!=ApptParser.cal(System.currentTimeMillis()).get(Calendar.YEAR)?c.get(Calendar.YEAR)+"년 ":"")+(c.get(Calendar.MONTH)+1)+"월 "+c.get(Calendar.DATE)+"일("+w[c.get(Calendar.DAY_OF_WEEK)-1]+")"; // v17: 올해가 아니면 연도까지
     if(hasTime){ int h=c.get(Calendar.HOUR_OF_DAY), m=c.get(Calendar.MINUTE);
       s+=" "+(h<12?"오전 ":"오후 ")+(h%12==0?12:h%12)+"시"+(m==0?"":" "+m+"분"); }
     return s;

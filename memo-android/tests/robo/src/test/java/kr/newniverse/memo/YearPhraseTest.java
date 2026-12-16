@@ -44,8 +44,7 @@ public class YearPhraseTest {
     assertTrue(c,c.startsWith("2027년 1월 6일 (수) 오전 9:00 알림 맞춤 · 8일 (금)까지"));
     assertTrue(c,c.contains("알림은 첫날로 맞췄어요"));
     assertEquals("교육",TimePhrase.stripTime("내년 1월 6일 7일 8일 교육"));
-    // ‘교육’은 달력 일정 말이 아니라서 알림만 (전처럼)
-    assertNull(ApptPhrase.find("내년 1월 6일 7일 8일 교육",NOW));
+    // v8 에서는 ‘교육’이 일정 말이 아니었지만, v9 부터 일정 말이라 달력에도 들어가요 (EventCueV9Test)
   }
 
   @Test public void yearWords(){

@@ -11,7 +11,7 @@ final class ApptParser {
   static final int NEW=1, CHANGE=2, CANCEL=3, PARCEL=4;
   static final TimeZone TZ=TimeZone.getTimeZone("Asia/Seoul");
   static final class R { int kind; String org="", who="", title="", src="", location=""; long when, oldWhen, endMs; boolean hasTime, oldHasTime, trusted, ask; }
-  static final class DT { long ms, endMs; boolean hasTime; String line=""; int mEnd; }
+  static final class DT { long ms, endMs; boolean hasTime; String line=""; int mEnd; boolean lastYear; }
 
   static final String HOSP="병원|의원|치과|한의원|의료원|클리닉|내과|외과|안과|피부과|이비인후과|정형외과|소아과|산부인과|비뇨기과|검진센터|의학과|신경과|신경외과|성형외과|메디컬|요양원";
   static final String AGEN="보건소|주민센터|행정복지센터|시청|구청|군청|도청|건강보험공단|공단|세무서|법원|등기소|면허시험장|교육청|경찰서|출입국[가-힣]*사무소";
@@ -26,7 +26,7 @@ final class ApptParser {
   static final Pattern PARCEL_RX=Pattern.compile("택배|배송|배달|도착");
   static final Pattern DELIVERED=Pattern.compile("배송\\s*완료|배달\\s*완료|전달\\s*완료|수령\\s*완료|배송\\s*출발|배송\\s*중|오늘\\s*(?:\\([^)]*\\))?\\s*(?:도착|배송|배달)");
   // 날짜: [1..3] 2026.12.03  [4..5] 12/3 · 12월 5일  [6..8] 2026년 12월 5일  [9] 오늘·내일·모레
-  static final String DATE="(?<![\\d])(?:(\\d{4})[.\\-/]\\s?(\\d{1,2})[.\\-/]\\s?(\\d{1,2})|(\\d{4})\\s?년\\s?(\\d{1,2})\\s?월\\s?(\\d{1,2})\\s?일?|(\\d{1,2})\\s?[./월]\\s?(\\d{1,2})\\s?일?|(오늘|내일|모레|글피)(?:\\s*[\\(\\[]\\d{1,2}\\s*/\\s*\\d{1,2}[\\)\\]])?)(?!\\d)";
+  static final String DATE="(?<![\\d])(?:(?:(내년|다음\\s*해|담\\s*해|올해|금년|작년|지난\\s*해|(?<![\\d년])['’‘]?(\\d{4}|\\d{2})\\s*년)\\s*(?:에\\s*)?)?(?:(\\d{4})[.\\-/]\\s?(\\d{1,2})[.\\-/]\\s?(\\d{1,2})|(\\d{4})\\s?년\\s?(\\d{1,2})\\s?월\\s?(\\d{1,2})\\s?일?|(?<!\\d)(?<!\\d[./\\-])['’‘]?(\\d{2})\\s?([.\\-/])\\s?(\\d{1,2})\\s?\\10\\s?(\\d{1,2})(?![\\d])(?![.\\-/]\\s?\\d)|(\\d{1,2})\\s?[./월]\\s?(\\d{1,2})\\s?일?|(오늘|내일|모레|글피)(?:\\s*[\\(\\[]\\d{1,2}\\s*/\\s*\\d{1,2}[\\)\\]])?))(?!\\d)";
   static final String TIME="(?:[\\s,·]*(?:[\\(\\[][월화수목금토일][\\)\\]])?[\\s,·]*(?:(오전|오후|저녁|낮|아침)\\s*)?(\\d{1,2})\\s*(?::\\s*(\\d{2})|시\\s*(?:(\\d{1,2})\\s*분|(반))?))?";
   // v5: '2026. 11. 27.(금) 16:00' 처럼 날짜 끝 점(.) 뒤에 요일이 오는 모양도 읽음
   static final Pattern DT_RX=Pattern.compile(DATE+"\\.?\\s*(?:[\\(\\[][월화수목금토일][\\)\\]])?"+TIME);
@@ -49,23 +49,35 @@ final class ApptParser {
   static List<DT> dts(String b,long at){
     List<DT> out=new ArrayList<>(); Matcher m=DT_RX.matcher(b);
     while(m.find()){
-      int y,mo,d; Calendar now=cal(at); boolean noYear=false;
-      if(m.group(1)!=null){ y=i(m.group(1)); mo=i(m.group(2)); d=i(m.group(3)); }
-      else if(m.group(4)!=null){ y=i(m.group(4)); mo=i(m.group(5)); d=i(m.group(6)); }
-      else if(m.group(7)!=null){ y=now.get(Calendar.YEAR); mo=i(m.group(7)); d=i(m.group(8)); noYear=true; }
-      else { Calendar c=cal(at); String r=m.group(9); int add=r.equals("오늘")?0:r.equals("내일")?1:r.equals("모레")?2:3; c.add(Calendar.DATE,add); y=c.get(Calendar.YEAR); mo=c.get(Calendar.MONTH)+1; d=c.get(Calendar.DATE); }
-      if(mo<1||mo>12||d<1||d>31) continue;
+      int y,mo,d; Calendar now=cal(at); boolean noYear=false; int ny=now.get(Calendar.YEAR);
+      // v17: 날짜 바로 앞의 연도 말. 1=말(내년…), 2=숫자 연도(27년·2027년·'27년). -1 이면 작년/지난해(지난 때)
+      int pre=0; boolean lastYear=false;
+      if(m.group(1)!=null){
+        String k=m.group(1).replaceAll("\\s+","");
+        if(m.group(2)!=null){ int v=i(m.group(2)); pre=v<100?2000+v:v; }
+        else if(k.equals("내년")||k.equals("다음해")||k.equals("담해")) pre=ny+1;
+        else if(k.equals("올해")||k.equals("금년")) pre=ny;
+        else if(k.equals("작년")||k.equals("지난해")){ pre=ny-1; lastYear=true; }
+      }
+      if(m.group(3)!=null){ y=i(m.group(3)); mo=i(m.group(4)); d=i(m.group(5)); }
+      else if(m.group(6)!=null){ y=i(m.group(6)); mo=i(m.group(7)); d=i(m.group(8)); }
+      else if(m.group(9)!=null){ y=2000+i(m.group(9)); mo=i(m.group(11)); d=i(m.group(12)); } // v17: 27.1.6
+      else if(m.group(13)!=null){ y=ny; mo=i(m.group(13)); d=i(m.group(14)); noYear=true; }
+      else { Calendar c=cal(at); String r=m.group(15); if(r==null) continue; int add=r.equals("오늘")?0:r.equals("내일")?1:r.equals("모레")?2:3; c.add(Calendar.DATE,add); y=c.get(Calendar.YEAR); mo=c.get(Calendar.MONTH)+1; d=c.get(Calendar.DATE); }
+      if(pre>0&&(noYear||m.group(15)!=null)) y=pre; // 앞에 연도 말이 있으면 그 해
+      if(mo<1||mo>12||d<1||d>31||y<2000||y>2099) continue;
       if(AFTER_DEADLINE.matcher(b.substring(m.end())).find()) continue; // '11월 26일(목)까지' = 마감일
       { int ls=b.lastIndexOf('\n',m.start())+1; int le=b.indexOf('\n',m.end()); if(le<0) le=b.length();
         if(DEADLINE_LINE.matcher(b.substring(ls,le)).find()) continue; }
-      boolean ht=m.group(11)!=null; int h=0,mi=0;
-      if(ht){ h=i(m.group(11)); if(m.group(12)!=null) mi=i(m.group(12)); else if(m.group(13)!=null) mi=i(m.group(13)); else if(m.group(14)!=null) mi=30;
-        String ap=m.group(10);
+      boolean ht=m.group(17)!=null; int h=0,mi=0;
+      if(ht){ h=i(m.group(17)); if(m.group(18)!=null) mi=i(m.group(18)); else if(m.group(19)!=null) mi=i(m.group(19)); else if(m.group(20)!=null) mi=30;
+        String ap=m.group(16);
         if("오후".equals(ap)||"저녁".equals(ap)){ if(h<12) h+=12; } else if("오전".equals(ap)||"아침".equals(ap)){ if(h==12) h=0; } else if(h>=1&&h<=6) h+=12;
         if(h>23||mi>59){ ht=false; h=0; mi=0; } }
       Calendar c=Calendar.getInstance(TZ); c.clear(); c.set(y,mo-1,d,h,mi,0);
-      if(noYear&&c.getTimeInMillis()<at-45L*24*3600*1000) c.set(Calendar.YEAR,y+1);
-      DT t=new DT(); t.ms=c.getTimeInMillis(); t.hasTime=ht; t.mEnd=m.end(); out.add(t);
+      if(c.get(Calendar.MONTH)!=mo-1||c.get(Calendar.DATE)!=d) continue; // 없는 날(2월 30일 등)
+      if(noYear&&pre==0&&c.getTimeInMillis()<at-45L*24*3600*1000) c.add(Calendar.YEAR,1); // 메모 v8 과 같은 45일 규칙
+      DT t=new DT(); t.ms=c.getTimeInMillis(); t.hasTime=ht; t.mEnd=m.end(); t.lastYear=lastYear; out.add(t);
     }
     return out;
   }
@@ -228,7 +240,7 @@ final class ApptParser {
     return r;
   }
   static int endOfFirst(String when){ Matcher m=DT_RX.matcher(when); return m.find()?m.end():when.length(); }
-  static int rawDates(String b){ Matcher m=DT_RX.matcher(norm(b)); int c=0; while(m.find()) if(m.group(9)==null) c++; return c; }
+  static int rawDates(String b){ Matcher m=DT_RX.matcher(norm(b)); int c=0; while(m.find()) if(m.group(15)==null) c++; return c; }
   /** 숫자로 쓴 날짜가 있는지(오늘·내일 같은 말만 있는 건 제외) — 진단 기록을 일상 문자로 어지럽히지 않으려고 */
   static boolean hasDate(String b,long at){ return rawDates(b)>0; }
   /**
