@@ -45,13 +45,13 @@ final class Note {
     JSONObject o=toJson(); o.remove("audio");
     try{
       o.put("hasAudio",!audio.isEmpty());
-      if(remindAt>0) o.put("remindLabel",TimePhrase.confirmWhen(remindAt));
+      if(remindAt>0) o.put("remindLabel",TimePhrase.confirmWhenYear(remindAt));
       if(calEventId>0||calNeedPerm){
         o.put("calEventId",calEventId); o.put("calNeedPerm",calNeedPerm); o.put("calTitle",calTitle==null?"":calTitle);
         if(calStart>0){
           java.util.Calendar c=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Seoul")); c.setTimeInMillis(calStart);
           boolean dateOnly=c.get(java.util.Calendar.HOUR_OF_DAY)==0&&c.get(java.util.Calendar.MINUTE)==0;
-          String when=dateOnly?TimePhrase.confirmDate(calStart):TimePhrase.confirmWhen(calStart);
+          String when=dateOnly?TimePhrase.confirmDateYear(calStart):TimePhrase.confirmWhenYear(calStart);
           o.put("calLabel",(calTitle!=null&&!calTitle.isEmpty()?when+" "+calTitle:when));
         }
       }

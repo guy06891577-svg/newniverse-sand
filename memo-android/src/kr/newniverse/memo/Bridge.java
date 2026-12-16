@@ -66,7 +66,7 @@ class Bridge {
       TimePhrase.Hit h=n.text.isEmpty()?null:TimePhrase.find(n.text,n.createdAt);
       JSONObject r=MainActivity.j("ok",true,"note",o);
       if(h!=null&&!h.past&&n.remindAt==0) r.put("sug",MainActivity.j("line",h.confirmSet(),"label",TimePhrase.confirmWhen(h.when),"defaulted",h.defaulted,"rolled",h.rolled));
-      if(n.remindAt>0) r.put("remindLabel",TimePhrase.confirmWhen(n.remindAt));
+      if(n.remindAt>0) r.put("remindLabel",TimePhrase.confirmWhenYear(n.remindAt));
       return r.toString();
     }catch(Throwable e){ return err("get"); }
   }

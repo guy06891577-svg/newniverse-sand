@@ -20,23 +20,53 @@ final class TimePhrase {
   static final int DEFAULT_HOUR=9;
   static final class Hit {
     long when; boolean explicitTime, defaulted, rolled, relative, past; String phrase="";
+    /** v8: 메모를 쓴 때의 해. 이 해와 다른 해의 날짜면 화면에 연도를 붙여요. 0 이면 모름 */
+    int refYear;
+    /** v8: 연도 없는 ‘M월 D일’이 올해는 이미 지나 내년으로 넘겼으면 true */
+    boolean rolledYear;
+    /** v8: 여러 날(‘1월 6일 7일 8일’·‘6~8일’·‘6일부터 8일까지’). 없으면 null. 첫 날은 when 과 같은 날 */
+    long[] days;
     String label(){ return TimePhrase.label(when,true); }
+    boolean multi(){ return days!=null&&days.length>1; }
+    /** 여러 날이면 ‘ ~ 8일 (금)’ (다른 달이면 ‘ ~ 2월 1일 (월)’, 다른 해면 연도까지) */
+    String spanTail(){
+      if(!multi()) return "";
+      long last=days[days.length-1]; Calendar a=cal(when), b=cal(last); String[] w={"일","월","화","수","목","금","토"};
+      String t=" ~ ";
+      if(b.get(Calendar.YEAR)!=a.get(Calendar.YEAR)) t+=b.get(Calendar.YEAR)+"년 ";
+      if(b.get(Calendar.YEAR)!=a.get(Calendar.YEAR)||b.get(Calendar.MONTH)!=a.get(Calendar.MONTH)) t+=(b.get(Calendar.MONTH)+1)+"월 ";
+      return t+b.get(Calendar.DATE)+"일 ("+w[b.get(Calendar.DAY_OF_WEEK)-1]+")";
+    }
+    String spanTail2(){ String t=spanTail(); return t.isEmpty()?"":" · "+t.replaceFirst("^ ~ ","")+"까지"; }
+    String spanNote(boolean forCal){
+      if(!multi()) return "";
+      int n=days.length;
+      return forCal?" · "+n+"일 모두 하루씩 넣었어요":" · 알림은 첫날로 맞췄어요";
+    }
     /** 화면에 보일 한 줄: ‘12월 3일(목) 오후 2시’ (+ 설명) */
     String line(){
       String s=TimePhrase.label(when,true);
+      { Calendar c=cal(when); if(refYear>0&&c.get(Calendar.YEAR)!=refYear) s=c.get(Calendar.YEAR)+"년 "+s; }
+      s+=spanTail();
       if(defaulted) s+=" · 시각을 말씀하지 않아 오전 9시로";
       else if(rolled) s+=" · 오늘은 지나서 내일로";
       return s;
     }
     /** 확인 카드: ‘12월 3일 (목) 오전 9:00 알림 맞춤’ */
     String confirmSet(){
-      String s=TimePhrase.confirmWhen(when)+" 알림 맞춤";
+      String s=TimePhrase.confirmWhen(when,refYear)+" 알림 맞춤"+spanTail2();
+      if(rolledYear) s+=" · 올해는 이미 지나 내년으로 정했어요";
+      s+=spanNote(false);
       if(relative&&phrase!=null&&!phrase.isEmpty()) s+=" · "+phrase;
       else if(defaulted) s+=" · 시각을 말씀하지 않아 오전 9시로 정했어요";
       else if(rolled) s+=" · 오늘은 지나서 내일로 정했어요";
       return s;
     }
-    String confirmPast(){ return TimePhrase.confirmWhen(when)+"은 이미 지난 때라 알림을 맞추지 않았어요"; }
+    String confirmPast(){
+      String d=TimePhrase.confirmWhen(when,refYear);
+      String josa=multi()?"는":"은";
+      return d+spanTail()+josa+" 이미 지난 때라 알림을 맞추지 않았어요";
+    }
   }
 
   static final String WD="(월|화|수|목|금|토|일)";
@@ -44,7 +74,22 @@ final class TimePhrase {
   static final Pattern WEEK=Pattern.compile("(이번\\s*주|금주|다다음\\s*주|담담\\s*주|다음\\s*주|담\\s*주|차주)\\s*(?:"+WDAY+"|"+WD+"(?![가-힣]))");
   static final Pattern BARE=Pattern.compile("(?<![가-힣])"+WDAY);
   static final Pattern REL=Pattern.compile("(?<![가-힣])(오늘|내일|낼|모레|글피)(?:(?=[에은도밤저아점오])|(?![가-힣]))");
+  // v8: 제목에서 뺄 연도 말 · 남은 ‘7일’ ‘부터 8일까지’ 조각
+  static final Pattern YEAR_WORD=Pattern.compile("(?<![가-힣])(?:내후년|후년|내년|다음\\s*해|담\\s*해|올해|금년|작년|지난\\s*해)(?:(?=[에서의도])|(?![가-힣]))|(?<![\\d])['’‘]?(?:\\d{4}|\\d{2})\\s*년(?=\\s*\\d{1,2}\\s*월)");
+  static final Pattern YEAR_NUM_LEFT=Pattern.compile("(?:^|\\s)['’‘]?(?:\\d{4}|\\d{2})\\s*년(?=\\s|$)");
+  static final Pattern FROM_TO_LEFT=Pattern.compile("(?:^|\\s)부터(?=\\s|$)|(?:^|\\s)\\d{1,2}\\s*일\\s*까지(?=\\s|$)");
+  static final Pattern DAY_LEFT=Pattern.compile("(?:^|\\s)\\d{1,2}\\s*일(?=\\s|$)|(?:^|\\s)(?:부터|까지)(?=\\s|$)");
   static final Pattern MD=Pattern.compile("(?<![\\d])(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*일");
+  // v8: ‘1월 6~8일’ · ‘1월 6-8일’ 처럼 첫 날에 ‘일’이 없는 기간
+  static final Pattern MD_RANGE=Pattern.compile("(?<![\\d])(\\d{1,2})\\s*월\\s*(\\d{1,2})\\s*[~∼〜\\-]\\s*(\\d{1,2})\\s*일");
+  // v8: ‘2027.1.6’ ‘27.1.6’ ‘2027-01-06’ ‘2027/1/6’
+  static final Pattern YMD=Pattern.compile("(?<![\\d./\\-])(?:(\\d{4})|['’‘]?(\\d{2}))\\s*([./\\-])\\s*(\\d{1,2})\\s*\\3\\s*(\\d{1,2})(?![\\d./\\-%])");
+  // v8: 날짜 바로 앞의 연도 말. [1] 낱말 연도, [2] 숫자 연도
+  static final Pattern YEAR_BEFORE=Pattern.compile("(내후년|후년|내년|다음\s*해|담\s*해|올해|금년|작년|지난\s*해|(?<![\\d])['’‘]?(\\d{4}|\\d{2})\s*년)\s*(?:에\s*)?$");
+  // v8: 여러 날 이어짐. [1] 목록 ‘7일’ · [2] 기간 ‘~ 8일’ ‘- 8일’ · [3] ‘부터 8일까지’
+  static final Pattern DAY_MORE=Pattern.compile("^(?:\\s*[,，·、]?\\s*(\\d{1,2})\\s*일(?!\\s*(?:뒤|후|전|동안|간|째|치))|\\s*(?:일\\s*)?[~∼〜\\-]\\s*(\\d{1,2})\\s*일|\\s*(?:일\\s*)?부터\\s*(\\d{1,2})\\s*일\\s*까지)");
+  /** 연도 없는 ‘M월 D일’이 이만큼(45일, 문자 앱과 같음) 넘게 지났으면 내년으로 넘겨요 */
+  static final long YEAR_ROLL_MS=45L*24*3600*1000;
   static final String[] KNUM={"열두","열한","열","아홉","여덟","일곱","여섯","다섯","네","세","두","한"};
   static final int[] KVAL={12,11,10,9,8,7,6,5,4,3,2,1};
   static final Pattern TIME=Pattern.compile("(?:(오전|오후|아침|점심|저녁|밤|새벽|낮)\\s*)?(?:(?<!\\d)(\\d{1,2})\\s*:\\s*(\\d{2})|((?<!\\d)\\d{1,2}|(?:(?<=오전|오후|아침|점심|저녁|새벽|밤|낮)|(?<![가-힣]))(?:열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한))\\s*시(?![간청장작험계골])\\s*(?:(\\d{1,2})\\s*분|(반))?)");
@@ -122,11 +167,47 @@ final class TimePhrase {
       Matcher b=BARE.matcher(s);
       if(b.find()){ bare=true; day=weekDay(nowC,0,"월화수목금토일".indexOf(b.group(1))); dayEnd=b.end(); explicitDay=true; }
     }
+    // v8: 숫자 날짜. 연도가 붙은 ‘2027.1.6’ 등을 먼저, 그다음 ‘M월 D일’(앞에 연도 말이 있으면 그 해)
+    int yearMode=0;   // 0 연도 없음 · 1 그 해로 정함(yearVal) · 2 작년/지난해
+    int yearVal=0; boolean numericDate=false; int rangeTo=0; int dateStart=-1;
+    if(day==null){
+      Matcher ym=YMD.matcher(s);
+      while(ym.find()){
+        int y=ym.group(1)!=null?i(ym.group(1)):2000+i(ym.group(2));
+        int mo=i(ym.group(4)), d=i(ym.group(5));
+        if(y<2000||y>2099||mo<1||mo>12||d<1||d>31) continue;
+        Calendar c=dateOf(y,mo,d);
+        if(c==null) continue;
+        day=c; dayEnd=ym.end(); dateStart=ym.start(); explicitDay=true; numericDate=true; yearMode=1; yearVal=y;
+        break;
+      }
+    }
+    if(day==null){
+      Matcher mr=MD_RANGE.matcher(s);
+      if(mr.find()){ int mo=i(mr.group(1)), d=i(mr.group(2)), e=i(mr.group(3));
+        Calendar c=dateOf(nowC.get(Calendar.YEAR),mo,d);
+        if(c!=null){ day=c; dayEnd=mr.end(); dateStart=mr.start(); explicitDay=true; numericDate=true; if(e>d&&e<=31) rangeTo=e; } }
+    }
     if(day==null){
       Matcher md=MD.matcher(s);
       if(md.find()){ int mo=i(md.group(1)), d=i(md.group(2));
-        if(mo>=1&&mo<=12&&d>=1&&d<=31){ Calendar c=(Calendar)nowC.clone(); c.set(Calendar.MONTH,mo-1); c.set(Calendar.DATE,d);
-          if(c.get(Calendar.MONTH)==mo-1){ day=c; dayEnd=md.end(); explicitDay=true; } } }
+        Calendar c=dateOf(nowC.get(Calendar.YEAR),mo,d);
+        if(c!=null){ day=c; dayEnd=md.end(); dateStart=md.start(); explicitDay=true; numericDate=true; } }
+    }
+    if(numericDate&&yearMode==0&&dateStart>=0){
+      Matcher yb=YEAR_BEFORE.matcher(s.substring(0,dateStart));
+      if(yb.find()){
+        String k=yb.group(1).replaceAll("\s+",""); int ny=nowC.get(Calendar.YEAR);
+        if(yb.group(2)!=null){ int v=i(yb.group(2)); yearMode=1; yearVal=v<100?2000+v:v; }
+        else if(k.equals("내년")||k.equals("다음해")||k.equals("담해")){ yearMode=1; yearVal=ny+1; }
+        else if(k.equals("후년")||k.equals("내후년")){ yearMode=1; yearVal=ny+2; }
+        else if(k.equals("올해")||k.equals("금년")){ yearMode=1; yearVal=ny; }
+        else if(k.equals("작년")||k.equals("지난해")){ yearMode=2; yearVal=ny-1; }
+        if(yearMode!=0){
+          Calendar c=dateOf(yearVal,day.get(Calendar.MONTH)+1,day.get(Calendar.DATE));
+          if(c!=null) day=c; else { day=null; numericDate=false; yearMode=0; } // 그 해에 없는 날(2월 29일 등)
+        }
+      }
     }
     if(day==null&&PAST_WORD.matcher(s).find()) return null; // 어제 3시에 … 는 제안하지 않음
 
@@ -151,10 +232,48 @@ final class TimePhrase {
       }
     }
     h.when=c.getTimeInMillis();
+    if(numericDate&&day!=null){
+      boolean pastWords=PAST_WORD.matcher(s).find()||PAST_TENSE.matcher(s).find();
+      if(yearMode==2){ // 작년: 그 해로 (이미 지난 때)
+        Calendar q=cal(h.when); q.set(Calendar.YEAR,yearVal); h.when=q.getTimeInMillis();
+      } else if(yearMode==0&&h.when<=now&&!pastWords&&h.when<now-YEAR_ROLL_MS){
+        // 연도 없이 ‘1월 6일’: 올해 날짜가 45일 넘게 지났으면 내년으로 (12월에 쓴 ‘1월 6일’ → 내년 1월 6일)
+        Calendar q=cal(h.when); int y0=q.get(Calendar.YEAR); q.add(Calendar.YEAR,1);
+        if(q.get(Calendar.YEAR)==y0+1&&q.getTimeInMillis()>now){ h.when=q.getTimeInMillis(); h.rolledYear=true; }
+      }
+      // 여러 날
+      ArrayList<Integer> more=new ArrayList<>();
+      if(rangeTo>0){ for(int d=day.get(Calendar.DATE)+1; d<=rangeTo; d++) more.add(d); }
+      else {
+        int pos=dayEnd; int prev=cal(h.when).get(Calendar.DATE); boolean range=false;
+        while(pos<s.length()){
+          Matcher dm=DAY_MORE.matcher(s.substring(pos)); // ‘^’ 는 부분 글의 처음
+          if(!dm.find()||dm.start()!=0) break;
+          if(dm.group(1)!=null){ if(range) break; int d=i(dm.group(1)); if(d<=prev||d>31) break; more.add(d); prev=d; }
+          else { int d=dm.group(2)!=null?i(dm.group(2)):i(dm.group(3)); if(!more.isEmpty()||d<=prev||d>31) break; for(int x=prev+1;x<=d;x++) more.add(x); range=true; }
+          pos+=dm.end();
+        }
+      }
+      if(!more.isEmpty()){
+        ArrayList<Long> ds=new ArrayList<>(); ds.add(h.when);
+        Calendar base=cal(h.when); int y=base.get(Calendar.YEAR), mo=base.get(Calendar.MONTH)+1;
+        int hh=base.get(Calendar.HOUR_OF_DAY), mi=base.get(Calendar.MINUTE);
+        for(int d:more){ Calendar q=dateOf(y,mo,d); if(q==null) continue; q.set(Calendar.HOUR_OF_DAY,hh); q.set(Calendar.MINUTE,mi); ds.add(q.getTimeInMillis()); }
+        if(ds.size()>1){ h.days=new long[ds.size()]; for(int k=0;k<ds.size();k++) h.days[k]=ds.get(k); }
+      }
+    }
     if(h.when<=now) h.past=true; // 이미 지난 때(알림은 맞추지 않음)
+    h.refYear=nowC.get(Calendar.YEAR);
     return h;
   }
 
+  /** 있는 날짜면 그날 낮 12시 Calendar, 없는 날(2월 30일 등)이면 null */
+  static Calendar dateOf(int y,int mo,int d){
+    if(mo<1||mo>12||d<1||d>31) return null;
+    Calendar c=Calendar.getInstance(tz(),Locale.KOREA); c.clear(); c.set(y,mo-1,d,12,0,0);
+    if(c.get(Calendar.YEAR)!=y||c.get(Calendar.MONTH)!=mo-1||c.get(Calendar.DATE)!=d) return null;
+    return c;
+  }
   static void midnight(Calendar c){ c.set(Calendar.HOUR_OF_DAY,0); c.set(Calendar.MINUTE,0); c.set(Calendar.SECOND,0); c.set(Calendar.MILLISECOND,0); }
   /** 이번 주(월~일) 기준 addWeeks 주 뒤의 요일(wd 0=월) */
   static Calendar weekDay(Calendar now,int addWeeks,int wd){
@@ -192,8 +311,23 @@ final class TimePhrase {
     }
     return h*60+mi;
   }
-  /** 확인·목록용: ‘12월 3일 (목) 오전 9:00’ */
+  /** 확인·목록용: ‘12월 3일 (목) 오전 9:00’. refYear 와 다른 해면 ‘2027년 1월 6일 (수) 오전 9:00’ */
+  static String confirmWhen(long ms,int refYear){
+    String s=confirmWhenRaw(ms); Calendar c=cal(ms);
+    return refYear>0&&c.get(Calendar.YEAR)!=refYear?c.get(Calendar.YEAR)+"년 "+s:s;
+  }
+  /** 목록용: 올해가 아니면 연도까지 ‘2027년 1월 6일 (수) 오전 9:00’ */
+  static String confirmWhenYear(long ms){ return confirmWhen(ms,cal(System.currentTimeMillis()).get(Calendar.YEAR)); }
+  /** 날짜만, 올해가 아니면 연도까지: ‘2027년 1월 6일 (수)’ */
+  static String confirmDateYear(long ms){
+    String s=confirmDate(ms); Calendar c=cal(ms);
+    return c.get(Calendar.YEAR)!=cal(System.currentTimeMillis()).get(Calendar.YEAR)?c.get(Calendar.YEAR)+"년 "+s:s;
+  }
+  /** 확인·목록용: ‘12월 3일 (목) 오전 9:00’. 올해가 아니면 연도까지 */
   static String confirmWhen(long ms){
+    return confirmWhen(ms,cal(System.currentTimeMillis()).get(Calendar.YEAR));
+  }
+  static String confirmWhenRaw(long ms){
     Calendar c=cal(ms); String[] w={"일","월","화","수","목","금","토"};
     int h=c.get(Calendar.HOUR_OF_DAY), m=c.get(Calendar.MINUTE), sec=c.get(Calendar.SECOND);
     String ap=h<12?"오전":"오후"; int h12=h%12==0?12:h%12;
@@ -211,7 +345,13 @@ final class TimePhrase {
     String s=text.replace('\n',' ').replace("내일모레","모레");
     s=AFTER.matcher(s).replaceAll(" ");
     s=WEEK.matcher(s).replaceAll(" ");
+    s=YMD.matcher(s).replaceAll(" ");
+    s=MD_RANGE.matcher(s).replaceAll(" ");
     s=MD.matcher(s).replaceAll(" ");
+    s=YEAR_WORD.matcher(s).replaceAll(" ");
+    s=YEAR_NUM_LEFT.matcher(s).replaceAll(" ");
+    s=FROM_TO_LEFT.matcher(s).replaceAll(" ");
+    s=DAY_LEFT.matcher(s).replaceAll(" ");
     s=REL.matcher(s).replaceAll(" ");
     s=BARE.matcher(s).replaceAll(" ");
     s=TIME.matcher(s).replaceAll(" ");

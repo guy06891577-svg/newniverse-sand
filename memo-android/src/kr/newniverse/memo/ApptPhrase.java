@@ -18,7 +18,13 @@ final class ApptPhrase {
     boolean lunar, yearly, riteEve, leap; int lm, ld, years; long remindAt; long[] calStarts;
     String line(){
       String t=title==null||title.isEmpty()?"":" "+title;
-      String s="달력에 넣음 · "+(allDay?TimePhrase.confirmDate(when.when):TimePhrase.confirmWhen(when.when))+t;
+      String d;
+      if(lunar) d=allDay?TimePhrase.confirmDate(when.when):TimePhrase.confirmWhen(when.when); // 음력은 전처럼
+      else if(allDay){ int ey=TimePhrase.cal(when.when).get(java.util.Calendar.YEAR); d=when.refYear>0&&ey!=when.refYear?ey+"년 "+TimePhrase.confirmDate(when.when):TimePhrase.confirmDate(when.when); }
+      else d=TimePhrase.confirmWhen(when.when,when.refYear);
+      String s="달력에 넣음 · "+d+(lunar?"":when.spanTail2())+t;
+      if(!lunar&&when.rolledYear) s+=" · 올해는 이미 지나 내년으로 정했어요";
+      if(!lunar) s+=when.spanNote(true);
       if(lunar&&yearly&&years>1) s+=" · 앞으로 "+years+"년";
       if(lunar&&remindAt>0) s+=(riteEve?" · 당일 오전 9시 알림":" · 전날 오전 9시 알림");
       return s;
@@ -37,6 +43,7 @@ final class ApptPhrase {
     boolean placeAndTime=!loc.isEmpty()&&t.explicitTime;
     if(!cue&&!placeAndTime) return null;
     Hit h=new Hit(); h.when=t; h.location=loc; h.allDay=!t.explicitTime||t.defaulted;
+    if(t.multi()) h.calStarts=t.days.clone(); // v8: 여러 날이면 날마다 하나씩 (음력 해마다 넣기와 같은 방식)
     String title=TimePhrase.stripTime(text);
     if(title.isEmpty()) title=loc.isEmpty()?"일정":loc;
     h.title=title;
