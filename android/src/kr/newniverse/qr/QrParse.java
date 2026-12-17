@@ -7,7 +7,8 @@ import java.util.Locale;
 
 /**
  * v60/갤러리 v3 QR 내용 나누기 (순수 자바, 안드로이드 없이 시험).
- * 읽은 글자를 종류(url·wifi·tel·sms·email·geo·contact·text)로 나누고, 화면에 보여 줄 칸과 조심할 점(경고)을 정해요.
+ * v61/갤러리 v4: 앱 전용 연결(bambulab:// 같은 사용자 지정 scheme)은 app, 앞부분(scheme·www) 없는 주소(naver.com)도 url.
+ * 읽은 글자를 종류(url·wifi·tel·sms·email·geo·contact·text·app)로 나누고, 화면에 보여 줄 칸과 조심할 점(경고)을 정해요.
  * 여기서는 아무것도 열지 않아요. 여는 것은 사용자가 「열기」 같은 단추를 눌렀을 때만이에요.
  */
 public final class QrParse {
@@ -35,6 +36,9 @@ public final class QrParse {
     public String phone="", body="", email="", subject="";
     // geo
     public String lat="", lng="", place="";
+    // app (앱 전용 연결)
+    public String appUri="";  // 「앱으로 열기」를 눌렀을 때 ACTION_VIEW 로 열 연결 (아니면 "")
+    public String scheme="";  // 소문자 scheme
   }
 
   /** 짧게 줄인 주소 서비스 (어디로 가는지 바로 알 수 없음) */
@@ -61,19 +65,77 @@ public final class QrParse {
     if(low.startsWith("matmsg:")){ matmsg(r,t.substring(7)); return r; }
     if(low.startsWith("geo:")){ geo(r,t.substring(4)); return r; }
     if(low.startsWith("begin:vcard")||low.startsWith("mecard:")){ contact(r,t); return r; }
-    // 그 밖의 방식(다른 앱 열기 등)은 열지 않고 글자로만 보여 줌
-    int c=t.indexOf(':');
-    if(c>0&&c<=12&&t.substring(0,c).matches("[A-Za-z][A-Za-z0-9+.\\-]*")&&!t.substring(0,c).matches("\\d+")){
+    // 인터넷 주소도 아는 종류도 아닌 「scheme:…」 모양
+    int c=schemeEnd(t);
+    if(c>0){
       String sch=low.substring(0,c);
-      if(sch.equals("javascript")||sch.equals("intent")||sch.equals("file")||sch.equals("data")||sch.equals("content")||sch.equals("market")||sch.equals("ftp")){
+      if(isDangerous(sch)){
+        // 위험한 연결은 지금처럼 열지 않고 글자로만 보여 줌
         r.kind="text"; r.title="글자"; r.main=t;
         r.warnings.add("인터넷 주소가 아닌 연결이에요. 어떤 앱이 열리는지 알 수 없으니 조심해 주세요.");
         return r;
       }
+      if(t.startsWith("://",c)&&t.length()>c+3&&!hasSpace(t)&&!hasCtrl(t)){ app(r,t,sch); return r; }
+      // 「://」 없는 「메모: 장보기」 같은 글자는 글자로 둠
     }
     if(looksPhone(t)){ tel(r,t); r.raw=raw; return r; }
+    // 앞부분(scheme·www) 없는 주소: naver.com, example.co.kr/path
+    if(looksBareDomain(t)){ url(r,"https://"+t); r.raw=raw; return r; }
     r.kind="text"; r.title="글자"; r.main=t;
     return r;
+  }
+
+  static boolean hasCtrl(String s){ for(int i=0;i<s.length();i++) if(s.charAt(i)<0x20||s.charAt(i)==0x7f) return true; return false; }
+
+  /** 「scheme:」의 콜론 위치. scheme 모양(글자로 시작, 글자·숫자·+ - ., 2~40자, 숫자만은 아님)이 아니면 -1 */
+  static int schemeEnd(String t){
+    int c=t.indexOf(':');
+    if(c<2||c>40) return -1;
+    if(!t.substring(0,c).matches("[A-Za-z][A-Za-z0-9+.\\-]*")) return -1;
+    return c;
+  }
+
+  /** 열면 위험한 연결: 스크립트·다른 앱 부품 직접 부르기·폰 안 파일·앱 설치·파일 전송 등 */
+  static final String[] DANGER={
+    "javascript","intent","file","data","content","market","ftp","android-app","about","blob","jar","vbscript","chrome","chrome-extension",
+    "view-source","filesystem","resource","ws","wss","shell","app-settings","ms-settings","package","itms-services","feed","smb","ssh","sftp","ldap"
+  };
+  static boolean isDangerous(String sch){ for(String d:DANGER) if(d.equals(sch)) return true; return false; }
+
+  static void app(Result r,String t,String sch){
+    r.kind="app"; r.title="앱 연결"; r.main=t; r.appUri=t; r.scheme=sch;
+    r.fields.add(new Field("연결 방식",sch+"://",false));
+  }
+
+  /** 알려진 최상위 도메인 (흔한 일반 도메인 + 모든 나라 코드) */
+  static final String GTLD=" com net org edu gov mil int info biz name pro mobi asia tel travel jobs cat aero coop museum post xxx app dev page link site online shop store cloud tech blog news live art design space website xyz top club vip icu one fun life world today email group company center network solutions digital media studio agency photo photos video wiki work zone team io ai co me tv cc gg fm ly gl so to pm re ws im je ac sh mn tk ml ga cf gq ";
+  static final String CCTLD=" ac ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et eu fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st su sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw ";
+  static boolean knownTld(String tld){
+    if(tld.length()<2) return false;
+    if(tld.startsWith("xn--")) return tld.length()>4;
+    if(!tld.matches("[a-z]{2,24}")) return false;
+    return GTLD.contains(" "+tld+" ")||CCTLD.contains(" "+tld+" ");
+  }
+  static final java.util.regex.Pattern LABEL=java.util.regex.Pattern.compile("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?");
+
+  /** scheme·www 없이 도메인으로 시작하는 주소인지: 공백·@ 없음, 호스트가 점 있는 영문 도메인, 끝이 알려진 최상위 도메인 */
+  static boolean looksBareDomain(String t){
+    if(t.isEmpty()||t.length()>2048||hasSpace(t)||hasCtrl(t)) return false;
+    if(t.indexOf('@')>=0) return false;   // 이메일은 주소로 보지 않음
+    String low=t.toLowerCase(Locale.US);
+    int e=low.length();
+    for(char ch:new char[]{'/','?','#'}){ int k=low.indexOf(ch); if(k>=0&&k<e) e=k; }
+    String host=low.substring(0,e);
+    int pc=host.indexOf(':');
+    if(pc>=0){ if(!host.substring(pc+1).matches("\\d{1,5}")) return false; host=host.substring(0,pc); }
+    if(host.endsWith(".")) host=host.substring(0,host.length()-1);
+    if(host.length()<4||host.length()>253||host.indexOf('.')<0) return false;
+    String[] ls=host.split("\\.",-1);
+    if(ls.length<2) return false;
+    for(String l:ls) if(!LABEL.matcher(l).matches()) return false;
+    // 첫 칸이 숫자뿐인 것은 IP 주소 모양이라 넣지 않음
+    if(ls[0].matches("\\d+")) return false;
+    return knownTld(ls[ls.length-1]);
   }
 
   static boolean hasSpace(String s){ for(int i=0;i<s.length();i++) if(Character.isWhitespace(s.charAt(i))) return true; return false; }

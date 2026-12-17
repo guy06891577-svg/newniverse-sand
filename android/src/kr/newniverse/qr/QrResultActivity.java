@@ -24,7 +24,8 @@ import java.util.ArrayList;
 
 /**
  * QR 결과 화면 (런처·갤러리 공용). 읽은 내용을 먼저 보여 주기만 하고, 아무것도 저절로 열지 않아요.
- * 주소: 전체 주소 + 「열기」「복사」「공유」 · 와이파이: 이름·비밀번호 + 「연결하기」「비밀번호 복사」 · 전화·문자·메일·위치·연락처·글자: 알맞은 단추.
+ * v61/갤러리 v4: 「열기」(주소)와 「앱으로 열기」(앱 전용 연결)는 결과 바로 아래 맨 위에 크게, 주의 문구는 그 아래. 주소 글자를 눌러도 「열기」와 같음.
+ * 주소: 전체 주소 + 「열기」「복사」「공유」 · 앱 연결: 「앱으로 열기」「복사」「공유」 · 와이파이: 이름·비밀번호 + 「연결하기」「비밀번호 복사」 · 전화·문자·메일·위치·연락처·글자: 알맞은 단추.
  * extra "raws": 읽은 내용 JSON 배열, "again": 1이면 「다시 읽기」 단추(카메라), "src": 안내 문구용(camera/photo)
  */
 public class QrResultActivity extends Activity {
@@ -113,8 +114,20 @@ public class QrResultActivity extends Activity {
     c.addView(tv(r.title,14,0xFF9FD8FF,true));
     String main=r.kind.equals("url")?r.main:(r.main.isEmpty()?r.raw:r.main);
     TextView mv=tv(main,r.kind.equals("url")?19:20,0xFFF5F3FF,true);
-    mv.setTextIsSelectable(true);
-    c.addView(mv,mlp(6));
+    boolean urlTap=r.kind.equals("url")&&!r.url.isEmpty();
+    if(urlTap){
+      // 주소 글자를 눌러도 「열기」와 똑같이 (누를 때만 열림). 글자 고르기는 끄고 누를 수 있게.
+      final String openUrl=r.url;
+      mv.setTextColor(0xFF9FD8FF); mv.setPaintFlags(mv.getPaintFlags()|android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+      mv.setClickable(true); mv.setFocusable(true); mv.setContentDescription("주소 "+openUrl+". 누르면 열어요");
+      mv.setPadding(0,dp(4),0,dp(4));
+      mv.setOnClickListener(v->open(new Intent(Intent.ACTION_VIEW,Uri.parse(openUrl)),"열 수 있는 앱이 없어요"));
+      c.addView(mv,mlp(6));
+      c.addView(tv("주소 글자를 눌러도 열려요",13,0xFFC4C0E0,false),mlp(2));
+    } else {
+      mv.setTextIsSelectable(true);
+      c.addView(mv,mlp(6));
+    }
     for(QrParse.Field f:r.fields){
       if(r.kind.equals("wifi")&&f.label.equals("와이파이 이름")) continue;
       LinearLayout fr=new LinearLayout(this); fr.setOrientation(LinearLayout.HORIZONTAL); fr.setGravity(Gravity.CENTER_VERTICAL);
@@ -126,6 +139,20 @@ public class QrResultActivity extends Activity {
     }
     add(c,14);
 
+    // 맨 위 큰 단추: 결과 바로 아래
+    if(r.kind.equals("url")&&!r.url.isEmpty()){
+      TextView ob=btn("열기",true,()->open(new Intent(Intent.ACTION_VIEW,Uri.parse(r.url)),"열 수 있는 앱이 없어요"));
+      ob.setMinHeight(dp(60)); ob.setTextSize(19);
+      add(row(ob),12);
+    } else if(r.kind.equals("app")&&!r.appUri.isEmpty()){
+      final String appUri=r.appUri;
+      TextView ob=btn("앱으로 열기",true,()->openApp(appUri));
+      ob.setMinHeight(dp(60)); ob.setTextSize(19);
+      add(row(ob),12);
+      TextView who=tv(appLine(appUri),14.5f,0xFFD4D0F0,false); who.setGravity(Gravity.CENTER);
+      add(who,8);
+    }
+
     for(String wn:r.warnings){
       LinearLayout wc=new LinearLayout(this); wc.setOrientation(LinearLayout.HORIZONTAL);
       GradientDrawable g=new GradientDrawable(); g.setColor(0x1F8F6BFF); g.setCornerRadius(dp(16)); g.setStroke(dp(1),0x558F6BFF); wc.setBackground(g);
@@ -134,12 +161,16 @@ public class QrResultActivity extends Activity {
       add(wc,10);
     }
 
-    add(tv("내용을 확인한 뒤 아래 단추를 눌러 주세요. 저절로 열리지는 않아요.",13.5f,0xFFC4C0E0,false),14);
+    boolean topBtn=(r.kind.equals("url")&&!r.url.isEmpty())||(r.kind.equals("app")&&!r.appUri.isEmpty());
+    add(tv(topBtn?"내용을 확인한 뒤 단추를 눌러 주세요. 저절로 열리지는 않아요.":"내용을 확인한 뒤 아래 단추를 눌러 주세요. 저절로 열리지는 않아요.",13.5f,0xFFC4C0E0,false),14);
 
     switch(r.kind){
       case "url": {
-        if(!r.url.isEmpty()) add(row(btn("열기",true,()->open(new Intent(Intent.ACTION_VIEW,Uri.parse(r.url)),"열 수 있는 앱이 없어요"))),4);
+        // 「열기」는 위에서 결과 바로 아래에 크게 둠
         add(row(btn("복사",false,()->copy(r.url.isEmpty()?r.main:r.url,false)),btn("공유",false,()->share(r.url.isEmpty()?r.main:r.url))),0);
+        break; }
+      case "app": {
+        add(row(btn("복사",false,()->copy(r.main,false)),btn("공유",false,()->share(r.main))),0);
         break; }
       case "wifi": {
         boolean canConnect=!r.ssid.isEmpty()&&Build.VERSION.SDK_INT>=30;
@@ -189,6 +220,41 @@ public class QrResultActivity extends Activity {
   LinearLayout card(){ LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setBackground(glass(22)); c.setPadding(dp(18),dp(16),dp(18),dp(16)); return c; }
   LinearLayout.LayoutParams mlp(int top){ LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(top); return lp; }
   static String mask(String s){ StringBuilder b=new StringBuilder(); for(int i=0;i<s.length();i++) b.append('●'); return b.toString(); }
+
+  /** 앱 전용 연결 열기: 「앱으로 열기」를 눌렀을 때만. ACTION_VIEW 로만 열고, Intent 글자(intent:)는 쓰지 않아요. */
+  void openApp(String uri){
+    QrParse.Result chk=QrParse.parse(uri);
+    if(!chk.kind.equals("app")||chk.appUri.isEmpty()){ Toast.makeText(this,"열 수 있는 연결이 아니에요",Toast.LENGTH_SHORT).show(); return; }
+    try{
+      Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse(chk.appUri));
+      startActivity(i);
+    }catch(android.content.ActivityNotFoundException e){
+      Toast.makeText(this,"열 수 있는 앱이 없어요",Toast.LENGTH_LONG).show();
+    }catch(Exception e){
+      Toast.makeText(this,"이 연결은 열 수 없어요",Toast.LENGTH_LONG).show();
+    }
+  }
+
+  /** 어느 앱이 열리는지 한 줄. 안드로이드 11+ 에서는 다른 앱이 보이지 않을 수 있어, 모르면 조심 문구로 대신해요. */
+  String appLine(String uri){
+    final String unknown="다른 앱이 열려요. 아는 QR일 때만 눌러 주세요";
+    try{
+      android.content.pm.PackageManager pm=getPackageManager();
+      Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse(uri));
+      java.util.List<android.content.pm.ResolveInfo> l=pm.queryIntentActivities(i,android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+      java.util.LinkedHashSet<String> names=new java.util.LinkedHashSet<>();
+      if(l!=null) for(android.content.pm.ResolveInfo ri:l){
+        if(ri.activityInfo==null||!ri.activityInfo.exported) continue;
+        String pk=ri.activityInfo.packageName;
+        if(pk==null||pk.equals("android")||pk.equals(getPackageName())) continue;
+        CharSequence lb=ri.loadLabel(pm);
+        if(lb!=null&&lb.toString().trim().length()>0) names.add(lb.toString().trim());
+      }
+      if(names.size()==1) return names.iterator().next()+" 앱이 열려요";
+      if(names.size()>1) return "열 수 있는 앱이 여러 개예요. 아는 QR일 때만 눌러 주세요";
+    }catch(Exception e){}
+    return unknown;
+  }
 
   void open(Intent i,String fail){
     try{ startActivity(i); }catch(Exception e){ Toast.makeText(this,fail,Toast.LENGTH_SHORT).show(); }

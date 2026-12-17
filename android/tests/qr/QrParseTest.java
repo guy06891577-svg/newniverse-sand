@@ -80,6 +80,66 @@ public class QrParseTest {
     ok("빈 내용", r.kind.equals("text"));
     r=QrParse.parse(null);
     ok("null", r.kind.equals("text"));
+    // ---- v61/갤러리 v4: 앱 전용 연결 ----
+    r=QrParse.parse("bambulab://bbl/activity/scan?scanId=abc123");
+    ok("bambulab:// → 앱 연결", r.kind.equals("app")&&r.appUri.equals("bambulab://bbl/activity/scan?scanId=abc123")&&r.scheme.equals("bambulab")&&r.url.isEmpty());
+    ok("앱 연결은 원래 글자를 보여 줌", r.main.equals("bambulab://bbl/activity/scan?scanId=abc123")&&r.title.equals("앱 연결"));
+    r=QrParse.parse("BAMBULAB://bbl/x");
+    ok("대문자 scheme 앱 연결", r.kind.equals("app")&&r.scheme.equals("bambulab"));
+    r=QrParse.parse("kakaotalk://settings");
+    ok("kakaotalk:// → 앱 연결", r.kind.equals("app"));
+    r=QrParse.parse("my-app.v2+x://open/1");
+    ok("scheme 에 + - . 있어도 앱 연결", r.kind.equals("app")&&r.scheme.equals("my-app.v2+x"));
+    r=QrParse.parse("verylongschemename://x");
+    ok("12자 넘는 scheme 도 앱 연결", r.kind.equals("app"));
+    r=QrParse.parse("  bambulab://bbl/y  ");
+    ok("앞뒤 빈칸 있는 앱 연결", r.kind.equals("app")&&r.appUri.equals("bambulab://bbl/y"));
+    r=QrParse.parse("bambulab://");
+    ok("scheme 만 있고 내용 없음 → 글자", r.kind.equals("text")&&r.appUri.isEmpty());
+    r=QrParse.parse("bambulab://a b");
+    ok("가운데 빈칸 있는 앱 연결 모양 → 글자", r.kind.equals("text")&&r.appUri.isEmpty());
+    r=QrParse.parse("memo: 장보기");
+    ok("「://」 없는 콜론 글자 → 글자", r.kind.equals("text")&&r.appUri.isEmpty());
+    r=QrParse.parse("Note:// 회의 내용");
+    ok("빈칸 있는 「://」 글자 → 글자", r.kind.equals("text"));
+    // ---- 위험한 연결은 계속 글자 ----
+    for(String d:new String[]{"javascript://x/%0aalert(1)","JAVASCRIPT://x","intent://scan/#Intent;scheme=https;end","Intent://a","file:///sdcard/a.txt","data://text/html,x","data:text/html,<b>x</b>",
+        "content://media/external/images/1","market://details?id=x","ftp://example.com/a","android-app://com.x/https/x","about://x","blob://x","chrome://settings","ws://x"}){
+      r=QrParse.parse(d);
+      ok("위험 연결 막음: "+d, r.kind.equals("text")&&r.appUri.isEmpty()&&r.url.isEmpty()&&!r.warnings.isEmpty());
+    }
+    r=QrParse.parse("file:///sdcard/a.txt");
+    ok("file: 은 조심 안내", has(r,"인터넷 주소가 아닌 연결"));
+    // ---- 앞부분 없는 주소 ----
+    r=QrParse.parse("naver.com");
+    ok("naver.com → 인터넷 주소 (https 붙임)", r.kind.equals("url")&&r.url.equals("https://naver.com")&&r.host.equals("naver.com")&&r.main.equals("https://naver.com"));
+    r=QrParse.parse("example.co.kr/path");
+    ok("example.co.kr/path → 인터넷 주소", r.kind.equals("url")&&r.url.equals("https://example.co.kr/path")&&r.host.equals("example.co.kr"));
+    r=QrParse.parse("NAVER.COM/A");
+    ok("대문자 도메인 → 인터넷 주소", r.kind.equals("url")&&r.host.equals("naver.com"));
+    r=QrParse.parse("m.blog.naver.com/abc?x=1#top");
+    ok("하위 도메인·물음표·# → 인터넷 주소", r.kind.equals("url")&&r.host.equals("m.blog.naver.com"));
+    r=QrParse.parse("example.com:8443/a");
+    ok("포트 있는 도메인 → 인터넷 주소", r.kind.equals("url"));
+    r=QrParse.parse("bit.ly/3xyz");
+    ok("앞부분 없는 줄인 주소 → 인터넷 주소 + 줄인 주소 경고", r.kind.equals("url")&&has(r,"줄인 주소"));
+    r=QrParse.parse("andong.go.kr");
+    ok("go.kr → 인터넷 주소", r.kind.equals("url"));
+    // ---- 오탐 방지 ----
+    for(String t:new String[]{"안녕하세요. 반갑습니다","hello.world 입니다","3.14","12.5","v1.2","2026.12.17","사진.jpg","문서.pdf","readme.md.txt","abc.qq","example.","...","a..com",
+        "-a.com",".com","com","010.1234","1,000원","회의 12.3","naver.com 에서 보기","user@naver.com","etc.","Mr.Kim","e.g.this"}){
+      r=QrParse.parse(t);
+      ok("주소 아님: "+t, !r.kind.equals("url")&&!r.kind.equals("app"));
+    }
+    r=QrParse.parse("3.14159");
+    ok("소수점 숫자 → 글자", r.kind.equals("text"));
+    r=QrParse.parse("사진.jpg");
+    ok("파일 이름 → 글자", r.kind.equals("text"));
+    r=QrParse.parse("054-123-4567");
+    ok("전화번호는 그대로 전화번호", r.kind.equals("tel"));
+    // JSON 에 앱 연결 값이 새 필드로 깨지지 않음
+    String ja=QrParse.toJson(QrParse.parse("bambulab://bbl/x"));
+    ok("JSON kind app", ja.contains("\"kind\":\"app\""));
     // JSON
     String j=QrParse.toJson(QrParse.parse("https://a.b/\"x\"<script>"));
     ok("JSON 따옴표·꺾쇠 처리", j.contains("\\\"x\\\"")&&!j.contains("<script>")&&j.contains("\"kind\":\"url\""));
