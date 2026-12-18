@@ -920,6 +920,22 @@ public class MainActivity extends Activity {
       ui.post(()->{ try{ startActivity(new Intent(MainActivity.this,kr.newniverse.qr.QrScanActivity.class)); }catch(Exception e){ js("window.NV_toast&&NV_toast('QR 읽기를 열지 못했어요')"); } });
       return true;
     }
+    /** v62 쿠폰함: id가 있으면 해당 쿠폰 매장 화면, 없으면 쿠폰 목록을 열어요 */
+    @JavascriptInterface public boolean couponOpen(String id){
+      ui.post(()->{
+        try{
+          Intent i=new Intent(MainActivity.this,kr.newniverse.coupon.CouponActivity.class);
+          if(id!=null&&!id.isEmpty()) i.putExtra(kr.newniverse.coupon.CouponActivity.EXTRA_COUPON_ID,id);
+          startActivity(i);
+        }catch(Exception e){ js("window.NV_toast&&NV_toast('쿠폰함을 열지 못했어요')"); }
+      });
+      return true;
+    }
+    /** v62 홈 카드: 만료 0~7일 남은 미사용 쿠폰 목록 JSON (0~1일=1.9, 2~7일=2.4) */
+    @JavascriptInterface public String couponHomeCards(){
+      try{ return new kr.newniverse.coupon.CouponStore(getFilesDir()).homeCardsJson(System.currentTimeMillis()); }
+      catch(Exception e){ return "[]"; }
+    }
     @JavascriptInterface public boolean isDefaultHome(){ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME); ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY); return r!=null&&r.activityInfo!=null&&getPackageName().equals(r.activityInfo.packageName); }
   }
 }

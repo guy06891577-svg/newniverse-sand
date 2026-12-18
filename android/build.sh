@@ -10,7 +10,7 @@ set -e
 cd "$(dirname "$0")"
 FLAVOR=${1:-basic}
 STORE=${2:-}
-VC=65; VN=61-test-$FLAVOR
+VC=66; VN=62-test-$FLAVOR
 export JAVA_HOME=${JAVA_HOME:-$HOME/jdk}; export PATH=$JAVA_HOME/bin:$PATH
 SDK=${ANDROID_HOME:-$HOME/android-sdk}; BT=$SDK/build-tools/34.0.0; JAR=$SDK/platforms/android-34/android.jar
 KEYDIR=${NV_KEYDIR:-$HOME/.nv-release}
@@ -44,22 +44,28 @@ if [ ! -f "$KEYDIR/release.jks" ] || [ ! -f "$KEYDIR/storepass" ]; then
   echo "ERROR: release keystore missing at $KEYDIR (will not create a new one)" >&2
   exit 1
 fi
-# v60: QR 읽기용 ML Kit 바코드(기기 안 번들 모델) 부품. deps/fetch-deps.sh 로 ~/.nv-deps/mlkit-barcode 에 미리 받아 둠
+# v60 QR 읽기용 ML Kit 바코드(17.3.0) + v62 쿠폰 유효기간 읽기용 ML Kit 한국어 OCR(16.0.1) 부품.
+# 공통 부품 23개는 파일 이름으로 중복 제거해 한 번만 넣음.
 #     NV_ABIS: 넣을 CPU 종류 (기본 arm64-v8a armeabi-v7a = 실제 폰. 에뮬레이터 시험은 x86_64 추가)
-DEPS=${NV_QR_DEPS:-$HOME/.nv-deps/mlkit-barcode}
+DEPS_QR=${NV_QR_DEPS:-$HOME/.nv-deps/mlkit-barcode}
+DEPS_OCR=${NV_OCR_DEPS:-$HOME/.nv-deps/mlkit}
 ABIS=${NV_ABIS:-"arm64-v8a armeabi-v7a"}
-ls $DEPS/barcode-scanning-17.3.0.aar >/dev/null 2>&1 || { echo "ML Kit 바코드 부품 없음: deps/fetch-deps.sh 먼저"; exit 1; }
-mkdir -p $B/aar $B/libres
+ls $DEPS_QR/barcode-scanning-17.3.0.aar >/dev/null 2>&1 || { echo "ML Kit 바코드 부품 없음: deps/fetch-deps.sh 먼저"; exit 1; }
+ls $DEPS_OCR/text-recognition-korean-16.0.1.aar >/dev/null 2>&1 || { echo "ML Kit 한국어 OCR 부품 없음: phone-android/deps/fetch-deps.sh 먼저"; exit 1; }
+mkdir -p $B/aar $B/libres $B/deps
+for f in $DEPS_QR/*.aar $DEPS_QR/*.jar $DEPS_OCR/*.aar $DEPS_OCR/*.jar; do
+  [ -f "$f" ] && ln -sf "$f" "$B/deps/$(basename "$f")"
+done
 LIBJARS=""; PKGS=""; LIBRES=""; ASSETS="-A assets"
-for f in $DEPS/*.aar; do
-  n=$(basename $f .aar); dd=$B/aar/$n; mkdir -p $dd; (cd $dd && unzip -oq $f)
+for f in $B/deps/*.aar; do
+  n=$(basename $f .aar); dd=$B/aar/$n; mkdir -p $dd; af=$(realpath "$f"); (cd $dd && unzip -oq "$af")
   [ -f $dd/classes.jar ] && LIBJARS="$LIBJARS:$dd/classes.jar"
   [ -d $dd/libs ] && for jj in $dd/libs/*.jar; do LIBJARS="$LIBJARS:$jj"; done
   p=$(python3 -c "import re;print(re.search(r'package=\"([^\"]+)\"',open('$dd/AndroidManifest.xml').read()).group(1))")
   if [ -d $dd/res ] && [ -n "$(ls -A $dd/res)" ]; then $BT/aapt2 compile --dir $dd/res -o $B/libres/$n.zip; LIBRES="$LIBRES $B/libres/$n.zip"; PKGS="$PKGS:$p"; fi
   [ -d $dd/assets ] && ASSETS="$ASSETS -A $dd/assets"
 done
-for f in $DEPS/*.jar; do LIBJARS="$LIBJARS:$f"; done
+for f in $B/deps/*.jar; do LIBJARS="$LIBJARS:$f"; done
 LIBJARS=${LIBJARS#:}; PKGS=${PKGS#:}
 # 3) 리소스 컴파일/링크 (모델 파일은 압축하지 않음)
 $BT/aapt2 compile --dir $B/res -o $B/res.zip

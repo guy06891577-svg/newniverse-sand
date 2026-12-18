@@ -4675,6 +4675,7 @@ function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'
   try{const dg=nhDriveGroup(q);if(dg)groups.push(dg)}catch(_){}
   try{const mg2=nhMeetGroup(q);if(mg2)groups.push(mg2)}catch(_){}
   try{const qg=nhQrGroup(q);if(qg)groups.push(qg)}catch(_){}
+  try{const cpg=nhCouponGroup(q);if(cpg)groups.push(cpg)}catch(_){}
   try{const pg=nhPwrGroup(q);if(pg)groups.push(pg)}catch(_){}
   try{const cg=nhCtlGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const sg=nhWebGroup(q);if(sg)groups.push(sg)}catch(_){}
@@ -5556,7 +5557,7 @@ function smxNeedItem(st){const n=smxNeed(st);return Object.assign({t:'need',k:'n
 const smxOptItem=()=>({t:'opt',k:'opt',ic:'msg',b:'문자 속 할 일 카드',s:'택배·병원 예약·카드 결제·인증번호 문자만 골라 이 폰 안에서 카드로 보여 드려요 · 언제든 끌 수 있어요'});
 function smxGo(act){try{if(act==='get'||act==='launcher'){const u='https://guy06891577-svg.github.io/newniverse-sand/apk/'+(act==='get'?'sms.html':'index.html');if(NATIVE&&NVNative.openUrl)NVNative.openUrl(u)}else if(NATIVE&&NVNative.smsOpenApp)NVNative.smsOpenApp()}catch(_){}}
 // ---- 카드 만들기 ----
-function smxEl(it,o){o=o||{};const f=(it.t==='need'||it.t==='opt')?it:smxInfo(it,o.now),el=document.createElement('div');el.className='smc pre';if(it.k)el.dataset.k=it.k;
+function smxEl(it,o){o=o||{};const f=(it.t==='need'||it.t==='opt'||it.t==='coupon')?it:smxInfo(it,o.now),el=document.createElement('div');el.className='smc pre';if(it.k)el.dataset.k=it.k;
   el.innerHTML=`<span class="ic">${ico(f.ic)}</span><div class="tx"><b></b><small></small></div><div class="ac"></div><div class="meta"></div>`;
   el.querySelector('b').textContent=f.b;const sm=el.querySelector('small');sm.textContent=f.s||'';if(!f.s)sm.style.display='none';
   const ac=el.querySelector('.ac');
@@ -5601,6 +5602,7 @@ async function smxIdle(force){if(!nhOn()){smxIdleOff();return}
   // v47: 오늘 입금·내일 나갈 돈(문자 v10) + 음력 기념일·공휴일 전날 카드 — 홈 카드는 모두 합쳐 최대 2장, 같은 카드는 한 번만
   if(ready){try{const mi=await moneyIdleItems(!!force);if(smxBusy())return;mi.forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}}
   try{calIdleItems().forEach(x=>{if(!SMX.hid[x.k]||SMX.idleEls[x.k])pick.push(x)})}catch(_){}
+  try{couponIdleItems().forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}
   pick=smxCap(pick);
   if(smxBusy())return;
   if(!pick.length){smxIdleOff();return}
@@ -5608,13 +5610,13 @@ async function smxIdle(force){if(!nhOn()){smxIdleOff();return}
   SMX.idle.style.display='';
   const keys=new Set(pick.map(x=>x.k));
   Object.keys(SMX.idleEls).forEach(k=>{if(!keys.has(k)){const e=SMX.idleEls[k];delete SMX.idleEls[k];smxDissolve(e)}});
-  pick.forEach(it=>{const plain=it.t==='opt'||it.t==='need'||it.t==='cal'||it.t==='money';
+  pick.forEach(it=>{const plain=it.t==='opt'||it.t==='need'||it.t==='cal'||it.t==='money'||it.t==='coupon';
     if(SMX.idleEls[it.k]){if(!plain){const e=SMX.idleEls[it.k],f=smxInfo(it,now);e.querySelector('small').textContent=f.s}return}
     const el=smxEl(it,{now,onGone:()=>{}});SMX.idle.appendChild(el);SMX.idleEls[it.k]=el;
     if(it.t==='cal')calMarkShown(it.k);
-    if(it.t==='money'){const ac=document.createElement('div');ac.className='ac';const b=document.createElement('button');b.type='button';b.className='bt';b.textContent='닫기';b.onclick=e=>{e.stopPropagation();smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)};ac.appendChild(b);el.insertBefore(ac,el.querySelector('.meta'))}
+    if(it.t==='money'||it.t==='coupon'){const ac=document.createElement('div');ac.className='ac';const b=document.createElement('button');b.type='button';b.className='bt';b.textContent='닫기';b.onclick=e=>{e.stopPropagation();smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)};ac.appendChild(b);el.insertBefore(ac,el.querySelector('.meta'))}
     el.addEventListener('pointerdown',e=>e.stopPropagation());
-    el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(it.t==='money'){smxOpenMoney();return}smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)});
+    el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(it.t==='money'){smxOpenMoney();return}if(it.t==='coupon'){nhCouponDo(it.cid);return}smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)});
     requestAnimationFrame(()=>{try{bfxBurst(nhRect(el),true,el)}catch(_){}setTimeout(()=>el.classList.remove('pre'),300)});
     const life=it.t==='otp'?Math.max(2000,it.exp-now):plain?40000:18000;
     setTimeout(()=>{if(SMX.idleEls[it.k]===el){delete SMX.idleEls[it.k];if(it.t!=='otp')SMX.hid[it.k]=1;smxDissolve(el)}},life)});
@@ -6209,6 +6211,23 @@ function nhQrDo(){nhClear(false);
   toast(NATIVE?'QR 읽기를 열지 못했어요 · 런처를 새로 받아 주세요':'시제품 · 폰에서는 카메라 QR 읽기가 열려요')}
 
 window.__nv.qr={parse:q=>nhQr(q),open:nhQrDo,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
+// ---- v62 기프티콘·쿠폰 기한 지킴이: 「쿠폰」「기프티콘」「쿠폰함」「내 쿠폰」 검색·말하기 + 만료 임박 홈 카드(1일 전/당일 1.9, 7일 전 2.4) ----
+Object.assign(GLY,{coupon:'M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.3a2.2 2.2 0 0 0 0 4.4v2.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.3a2.2 2.2 0 0 0 0-4.4z M15 6v12 M7.5 10.2h4.8 M7.5 13.8h3.4'});
+function nhCoupon(raw){const s=nhNorm(raw);if(!s)return null;
+  return /^(쿠폰|쿠폰함|내쿠폰|내쿠폰함|기프티콘|기프티콘함|내기프티콘|모바일쿠폰|교환권|모바일교환권|상품권함|쿠폰지킴이|쿠폰보기|기프티콘보기)(을|를|좀|해|해줘|해주세요|열어|열어줘|열어주세요|켜|켜줘|보여|보여줘|보여주세요|확인|확인해줘|찾아|찾아줘|실행)?$/.test(s)?{sc:215}:null}
+function nhCouponGroup(q){const c=nhCoupon(q);if(!c)return null;return {sc:c.sc,I:{id:'coupon',hd:'쿠폰함',auto:true,none:''},tiles:[{k:'act',t:'쿠폰함',ic:'coupon',fn:()=>nhCouponDo('')}],coupon:true}}
+function nhCouponDo(id){nhClear(false);
+  if(NATIVE&&window.NVNative&&NVNative.couponOpen){try{NVNative.couponOpen(id||'');return}catch(_){}}
+  toast(NATIVE?'쿠폰함을 열지 못했어요 · 런처를 새로 받아 주세요':'시제품 · 폰에서는 뉴니버스 쿠폰함이 열려요')}
+function couponIdleItems(){
+  if(!(NATIVE&&window.NVNative&&NVNative.couponHomeCards))return [];
+  try{
+    const arr=JSON.parse(NVNative.couponHomeCards()||'[]');
+    if(!Array.isArray(arr))return [];
+    return arr.map(c=>({t:'coupon',k:'coupon:'+c.id+':'+c.daysLeft,p:typeof c.p==='number'?c.p:(c.daysLeft<=1?1.9:2.4),ic:'coupon',cid:c.id,b:'쿠폰 · '+(c.title||'쿠폰'),s:c.sub||''}));
+  }catch(_){return []}
+}
+window.__nv.coupon={parse:q=>nhCoupon(q),open:nhCouponDo,idle:couponIdleItems,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
 window.__nv.clock={parse:clkParse,num:clkNum,days:clkDays,go:clkGo,group:q=>nhClockGroup(q),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a&&(x.a.__base||x.a).pkg)),clock:r.top&&r.top.clock?r.top.clock:null}}};
 window.__nv.bq={parse:bqParse,koNum:bqKoNum,nameSide:bqNameSide,twin:bqTwin,lm:bqLmOf,seqRead:b=>bqSeqRead({code:200,body:b}),sideOf:(s,list,R)=>bqSideOf(s,list||[],R||''),sides:()=>BQ.res&&BQ.res.sides?BQ.res.sides.map(sd=>({node:sd.s.nodeid,name:sd.s.nodenm,near:sd.near,label:sd.lab.label,src:sd.lab.src,items:sd.items.map(x=>x.routeno)})):null,bis:b=>bqBisRead({code:200,body:b}),relay:bqRelayRead,ask:(q,o)=>{const p=typeof q==='string'?bqParse(q):q;return bqAsk(p,o||{})},retry:bqRetry,say:t=>nhSayKo(bqSay(t)),
   st:()=>({busy:BQ.busy,res:BQ.res&&{kind:BQ.res.kind,title:BQ.res.title||'',say:BQ.res.say||'',line:bqLine(BQ.p,BQ.res),old:!!BQ.res.old,loc:BQ.res.loc||'',stop:BQ.res.stop&&BQ.res.stop.nodenm||'',destUnk:!!BQ.res.destUnk,pick:BQ.res.pickId||'',sug:BQ.res.sug&&BQ.res.sug.nodenm||'',rows:(BQ.res.rows||[]).map(r=>r.x.routeno+'@'+r.s.nodenm)},card:BQ.el?{title:BQ.el.querySelector('.tx b').textContent,sub:BQ.el.querySelector('.tx small').textContent,html:BQ.el.innerHTML,line:BQ.el.dataset.line||'',kind:BQ.el.dataset.kind||''}:null,rateUntil:BQ.rateUntil,failN:BQ.failN}),
