@@ -4,7 +4,7 @@ import android.content.*;
 import org.json.*;
 import java.util.*;
 
-/** v6 통화 메모: 번호에 붙여 폰 안(앱 전용 저장소)에만 저장. 인터넷으로 나가지 않아요. */
+/** v6·v12 통화 메모: 번호에 붙여 폰 안(앱 전용 저장소)에만 저장. 인터넷으로 나가지 않아요. */
 final class MemoStore {
   private MemoStore(){}
   static final String PREF="nvp_memos";
@@ -13,17 +13,29 @@ final class MemoStore {
   static long now(){ java.util.function.LongSupplier c=clock; return c!=null?c.getAsLong():System.currentTimeMillis(); }
 
   private static SharedPreferences p(Context c){ return c.getSharedPreferences(PREF,0); }
+  static String askMode(Context c){ return MemoRules.normAskMode(p(c).getString("ask_mode",MemoRules.ASK_ALL)); }
+  static void setAskMode(Context c,String mode){ p(c).edit().putString("ask_mode",MemoRules.normAskMode(mode)).apply(); }
+
   static synchronized JSONArray all(Context c){ try{ return new JSONArray(p(c).getString("list","[]")); }catch(Exception e){ return new JSONArray(); } }
   private static void put(Context c,JSONArray a){ p(c).edit().putString("list",a.toString()).apply(); }
 
   /** 새 메모. src = "voice" | "text". 빈 글이면 null */
   static synchronized JSONObject add(Context c,String num,String name,String text,String src,long durMs){
+    return add(c,num,name,text,src,durMs,null,-1);
+  }
+  static synchronized JSONObject add(Context c,String num,String name,String text,String src,long durMs,MemoParser.Parsed parsed,long calId){
     String t=MemoRules.clean(text), k=ModeRules.key(num);
     if(t.isEmpty()||k.isEmpty()) return null;
     try{
       JSONArray a=all(c); long id=Math.max(now(),p(c).getLong("lastId",0)+1); p(c).edit().putLong("lastId",id).apply();
       JSONObject o=new JSONObject(); o.put("id",id); o.put("k",k); o.put("num",num==null?"":num); o.put("name",name==null?"":name);
       o.put("text",t); o.put("at",now()); o.put("dur",Math.max(0,durMs)); o.put("src","voice".equals(src)?"voice":"text");
+      if(parsed!=null){
+        if(parsed.hasTime&&!parsed.timeLabel.isEmpty()) o.put("timeLabel",parsed.timeLabel);
+        if(!parsed.place.isEmpty()) o.put("place",parsed.place);
+        if(!parsed.money.isEmpty()) o.put("money",parsed.money);
+      }
+      if(calId>0) o.put("calId",calId);
       a.put(o);
       if(a.length()>MAX){ JSONArray n=new JSONArray(); for(int i=a.length()-MAX;i<a.length();i++) n.put(a.get(i)); a=n; }
       put(c,a); return o;

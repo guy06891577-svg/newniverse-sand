@@ -18,6 +18,7 @@
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>    <!-- 통화 메모를 말로 받아쓰기 (녹음 파일은 안 만듦) -->
   <uses-permission android:name="android.permission.WRITE_CONTACTS"/>  <!-- 명함 → 주소록 저장 (허용 안 하면 주소록 앱 「새 연락처」 화면으로) -->
   <uses-permission android:name="android.permission.READ_CALENDAR"/>   <!-- 일정 10분 전 「회의 모드 켤까요?」 -->
+  <uses-permission android:name="android.permission.WRITE_CALENDAR"/>  <!-- v12: 통화 메모에서 잡힌 날짜·시간을 뉴니버스 달력에 원터치 저장 -->
   <!-- v6 일정 10분 전 알림을 제때 (달력 알림용 정확한 알람, 설치 때 자동) -->
   <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>

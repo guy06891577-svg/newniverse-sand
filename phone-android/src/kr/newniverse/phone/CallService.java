@@ -89,7 +89,7 @@ public class CallService extends InCallService {
       JSONObject o=new JSONObject();
       o.put("id",System.identityHashCode(c)); o.put("num",n); o.put("name",nm); o.put("dur",dur); o.put("contact",contact); o.put("at",t);
       o.put("dir",dir==Call.Details.DIRECTION_OUTGOING?"out":"in");
-      o.put("offer",MemoRules.shouldOffer(connected,dur,contact,n,calls.size()));
+      o.put("offer",MemoRules.shouldOffer(connected,dur,contact,n,calls.size(),MemoStore.askMode(ctx)));
       lastEnd=o;
     }catch(Exception e){}
   }

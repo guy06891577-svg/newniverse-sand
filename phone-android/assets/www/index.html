@@ -337,6 +337,8 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
 .cctx .cl1{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--fg);font-size:13.5px;font-weight:600}
 .cctx .cl1 svg{flex:none;width:15px;height:15px;color:var(--a1)}
 .cctx .cl1 .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:270px}
+.cctx .cl1.old{opacity:.58;font-weight:500}
+.cctx .cl1.old svg{opacity:.7}
 .cctx .cl2{font-size:12px;color:var(--sub)}
 #v-memocard{justify-content:center}
 .mc{width:100%;border-radius:28px;padding:20px 18px 14px;background:rgba(20,17,44,.86)}
@@ -356,6 +358,14 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
 .vbtn.on{background:var(--acc);color:#0a0820;border-color:transparent}
 .vbtn.on svg{color:#0a0820}
 .vsave{margin-left:auto;height:44px;padding:0 22px;border-radius:22px;font-size:15px;font-weight:800;color:#0a0820;background:var(--acc)}
+.vsave2{height:44px;padding:0 14px;border-radius:22px;font-size:13.5px;font-weight:700;color:var(--fg);border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.mparse{margin-top:8px;padding:10px 12px;border-radius:16px;background:rgba(111,211,255,.07);border:1px solid rgba(143,107,255,.28)}
+.mpchips{display:flex;flex-wrap:wrap;gap:6px}
+.mpchip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:13px;font-size:12.5px;font-weight:600;color:var(--fg);background:rgba(143,107,255,.16);border:1px solid rgba(111,211,255,.3)}
+.mpchip svg{width:14px;height:14px;color:var(--a1);flex:none}
+.mpchip b{font-weight:700;color:var(--a1)}
+.mpask{font-size:12.5px;font-weight:700;color:var(--fg);margin-top:7px}
+.mo .mpchips{margin-top:6px}
 .vst{min-height:18px;font-size:12.5px;color:var(--sub);line-height:1.45;padding:4px 2px 0}
 .vst.live{color:var(--a1)}
 .mcfoot{font-size:11.5px;color:var(--dim);text-align:center;margin-top:12px}
@@ -505,10 +515,11 @@ h1 small{font-size:13px;font-weight:600;color:var(--sub)}
  <div class="mc glass">
   <div class="mch"><div class="mci" data-i="note"></div><div class="grow"><div class="mct">메모 남길까요?</div><div class="mcs" id="mcWho"></div></div><button class="mcx" id="mcSkip">건너뛰기</button></div>
   <div class="chips" id="mcChips"><button>주문</button><button>배송</button><button>견적</button><button>다시 연락</button></div>
-  <textarea class="mdtx" id="mcTx" maxlength="1000" placeholder="예) 내일 오전 배송 · 두부 2판"></textarea>
+  <textarea class="mdtx" id="mcTx" maxlength="1000" placeholder="예) 내일 오후 3시 안동역 앞 5만 원 입금"></textarea>
+  <div class="mparse" id="mcParsed" hidden></div>
   <div class="vst" id="mcV"></div>
-  <div class="vrow"><button class="vbtn" id="mcVoice"><span data-i="mic"></span><span>말로 남기기</span></button><button class="vsave" id="mcSave">저장</button></div>
-  <div class="mcfoot">메모는 이 폰에만 저장되고, 그 번호에 붙어요</div>
+  <div class="vrow"><button class="vbtn" id="mcVoice"><span data-i="mic"></span><span>말로 남기기</span></button><button class="vsave2" id="mcSaveOnly" hidden>메모만</button><button class="vsave" id="mcSave">저장</button></div>
+  <div class="mcfoot">손대지 않으면 8초 뒤 닫혀요 · 메모는 이 폰에만 저장돼요</div>
  </div>
 </section>
 <section class="view" id="v-memos" hidden>
@@ -600,6 +611,8 @@ Object.assign(P,{ // v6 선 아이콘
  cam:'<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',
  img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+ pin:'<path d="M12 20.5s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="10.5" r="2.2"/>',
+ won:'<path d="M5.5 6.5 8.5 18l3.5-9.5L15.5 18l3-11.5M4.5 11.5h15M5.5 14.5h13"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
  big:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>' ,
  screen:'<rect x="3.5" y="5" width="17" height="12" rx="2"/><path d="M8 20h8M12 17v3"/><path d="M14 9.5l4-4M18 8.5V5.5h-3"/>'
@@ -949,7 +962,7 @@ const who=c=>c?(c.pres==='hidden'?'발신자 정보 없음':(c.name||fmt(c.num)|
 function avFor(el,c){const s=el.querySelector('span:last-child');const nm=c&&c.name;s.innerHTML=nm?esc([...nm][0]):ic('user')}
 // v6 단골 한 줄: 그 번호의 최근 메모 + 마지막 통화 며칠 전. 잠금 화면이면 비워 둠(이름만 보임)
 function ctxLine(c){if(!NV||!c||!c.num||c.pres==='hidden'||!NV.callerLine)return '';const o=J(()=>NV.callerLine(c.num),{});if(!o||o.locked)return '';
- let h='';if(o.memo)h+=`<div class="cl1">${ic('note')}<span class="t">${esc(o.memo)}</span></div>`;
+ let h='';if(o.memo)h+=`<div class="cl1${o.memoOld?' old':''}">${ic('note')}<span class="t">${esc(o.memo)}</span></div>`;
  const bits=[];if(o.lastAgo)bits.push('마지막 통화 '+o.lastAgo);if(o.n15)bits.push('최근 15일 '+o.n15+'통');if(o.memo&&o.memoAgo)bits.push('메모 '+o.memoAgo);
  if(!bits.length&&!o.memo)return o.log?'<div class="cl2">최근 1년 통화 기록이 없는 번호예요</div>':'';
  if(bits.length)h+=`<div class="cl2">${esc(bits.join(' · '))}</div>`;return h}
@@ -1172,32 +1185,59 @@ window.NV_voice=e=>{if(!e||!VC.el)return;
  const joined=(VC.base?VC.base+' ':'')+(e.text||'');
  if(e.st==='partial'){VC.el.value=joined;return}
  VC.on=false;VC.wait=false;vBtn(false);
- if(e.text){VC.el.value=joined.slice(0,1000);VC.src='voice';vSay('받아썼어요 · 틀린 곳은 고쳐서 저장하세요')}else vSay(VMSG[e.why]||(e.st==='done'?VMSG.nomatch:VMSG.fail));
+ if(e.text){VC.el.value=joined.slice(0,1000);VC.src='voice';vSay('받아썼어요 · 확인 후 저장하세요');if(mcE)mcParseNow(true)}else vSay(VMSG[e.why]||(e.st==='done'?VMSG.nomatch:VMSG.fail));
  if(mcE)mcPoke()};
 window.NV_perm=(w,ok)=>{if(w==='mic'){if(ok&&VC.el&&VC.wait){NV.voiceStart()}else{VC.wait=false;vSay(ok?'':'마이크를 허용하지 않아서 글로 남겨 주세요')}return}
  if(w==='contacts'){cardPermBack(ok);return}
  if(w==='cal'){calLoad();if(cur==='settings')renderSettings();toast(ok?'일정 10분 전에 회의 모드를 물어볼게요':'달력을 허용하지 않아서 일정은 볼 수 없어요');return}};
 
-// ---------- 통화 끝난 뒤 메모 카드 (mode=call) ----------
-let mcE=null,mcIdle=null,mcIdleN=0;const mcSeen=new Set();
-function memoCard(E){mcE=E;VC.src='text';show('memocard');NV&&NV.holdOpen&&NV.holdOpen(true);
+// ---------- 통화 끝난 뒤 1초 복창 메모 카드 (v12, mode=call) ----------
+let mcE=null,mcIdle=null,mcParseT=null,mcP=null,mcTouched=false;const mcSeen=new Set();
+function mcChipsHtml(p){if(!p)return '';const b=[];
+ if(p.timeLabel)b.push(`<span class="mpchip">${ic('clock')}<b>시간</b> ${esc(p.timeLabel)}</span>`);
+ if(p.place)b.push(`<span class="mpchip">${ic('pin')}<b>장소</b> ${esc(p.place)}</span>`);
+ if(p.money)b.push(`<span class="mpchip">${ic('won')}<b>입금</b> ${esc(p.money)}</span>`);
+ return b.length?`<div class="mpchips">${b.join('')}</div>`:''}
+function mcRenderParsed(fromVoice){const box=$('#mcParsed'),saveBtn=$('#mcSave'),onlyBtn=$('#mcSaveOnly');
+ const p=mcP;const chips=mcChipsHtml(p);
+ if(chips){box.innerHTML=chips+'<div class="mpask">이대로 저장할까요?</div>';box.hidden=false}
+ else if(fromVoice&&$('#mcTx').value.trim()){box.innerHTML='<div class="mpask">이대로 저장할까요?</div>';box.hidden=false}
+ else{box.innerHTML='';box.hidden=true}
+ if(p&&p.hasTime){saveBtn.textContent='메모 + 달력 저장';onlyBtn.hidden=false}
+ else{saveBtn.textContent='저장';onlyBtn.hidden=true}}
+function mcParseNow(fromVoice){clearTimeout(mcParseT);const t=$('#mcTx').value.trim();
+ if(!t||!NV||!NV.memoParse){mcP=null;mcRenderParsed(false);return}
+ mcP=J(()=>NV.memoParse(t),null);mcRenderParsed(fromVoice)}
+function mcSchedParse(){clearTimeout(mcParseT);mcParseT=setTimeout(()=>mcParseNow(false),180)}
+function memoCard(E){mcE=E;mcP=null;mcTouched=false;VC.src='text';show('memocard');NV&&NV.holdOpen&&NV.holdOpen(true);
  const d=Math.round((E.dur||0)/1000);$('#mcWho').textContent=(E.name||fmt(E.num))+' · '+(d>0?dur(d)+' 통화':'방금 통화');
- $('#mcTx').value='';VC.el=$('#mcTx');VC.st=$('#mcV');VC.btn=$('#mcVoice');vSay('');vBtn(false);mcIdleN=0;mcPoke()}
-function mcPoke(){clearTimeout(mcIdle);mcIdleN=0;mcIdle=setTimeout(mcTick,30000)}
-function mcTick(){if(!mcE)return;if(VC.on||VC.wait){mcIdle=setTimeout(mcTick,15000);return}
- const t=$('#mcTx').value.trim();if(!t){mcClose();return}   // 30초 동안 아무것도 안 하면 닫음
- if(++mcIdleN>=3){mcSave(true);return}mcIdle=setTimeout(mcTick,30000)}   // 써 둔 글이 있으면 조금 더 기다렸다 저장
-function mcClose(){clearTimeout(mcIdle);voiceCancel();mcE=null;if(NV){NV.holdOpen&&NV.holdOpen(false);NV.close()}}
-function mcAbort(){if(!mcE&&cur!=='memocard')return;clearTimeout(mcIdle);voiceCancel();mcE=null;NV&&NV.holdOpen&&NV.holdOpen(false)}
-function mcSave(auto){if(!mcE)return;const t=$('#mcTx').value.trim();if(!t){toast('메모를 쓰거나 말로 남겨 주세요');return}
+ $('#mcTx').value='';$('#mcParsed').innerHTML='';$('#mcParsed').hidden=true;$('#mcSave').textContent='저장';$('#mcSaveOnly').hidden=true;
+ VC.el=$('#mcTx');VC.st=$('#mcV');VC.btn=$('#mcVoice');vSay('');vBtn(false);mcArmIdle()}
+function mcArmIdle(){clearTimeout(mcIdle);if(!mcE||mcTouched||VC.on||VC.wait||$('#mcTx').value.trim())return;mcIdle=setTimeout(mcTick,8000)}
+function mcPoke(){mcTouched=true;clearTimeout(mcIdle)}
+function mcTick(){if(!mcE)return;if(mcTouched||VC.on||VC.wait||$('#mcTx').value.trim())return;mcClose()}
+function mcClose(){clearTimeout(mcIdle);clearTimeout(mcParseT);voiceCancel();mcE=null;mcP=null;if(NV){NV.holdOpen&&NV.holdOpen(false);NV.close()}}
+function mcAbort(){if(!mcE&&cur!=='memocard')return;clearTimeout(mcIdle);clearTimeout(mcParseT);voiceCancel();mcE=null;mcP=null;NV&&NV.holdOpen&&NV.holdOpen(false)}
+function mcSave(withCal){if(!mcE)return;const t=$('#mcTx').value.trim();if(!t){toast('메모를 쓰거나 말로 남겨 주세요');return}
  if(VC.on){try{NV.voiceCancel()}catch(e){}VC.on=false}
- const r=J(()=>NV.memoAdd(mcE.num,mcE.name||'',t,VC.src,mcE.dur||0),{});
- if(r&&r.id){toast(auto?'써 둔 메모를 저장했어요':'메모를 남겼어요');clearTimeout(mcIdle);mcE=null;setTimeout(mcClose,900)}else toast('저장하지 못했어요')}
+ let r=null;
+ if(NV&&NV.memoSaveRecap)r=J(()=>NV.memoSaveRecap(mcE.num,mcE.name||'',t,VC.src,mcE.dur||0,!!withCal),{});
+ else{const a=J(()=>NV.memoAdd(mcE.num,mcE.name||'',t,VC.src,mcE.dur||0),{});r={ok:!!(a&&a.id),id:a&&a.id,calStatus:'none'}}
+ if(r&&r.ok){
+  const cs=r.calStatus||'none';
+  if(cs==='saved')toast('메모와 달력에 저장했어요');
+  else if(cs==='noperm')toast('메모만 저장했어요 · 달력 허용 후 일정도 넣을 수 있어요');
+  else if(cs==='locked')toast('메모만 저장했어요 · 잠금 중엔 달력 허용을 물을 수 없어요');
+  else if(cs==='fail')toast('메모는 저장했어요 · 달력엔 넣지 못했어요');
+  else toast('메모를 남겼어요');
+  clearTimeout(mcIdle);mcE=null;setTimeout(mcClose,900)
+ }else toast('저장하지 못했어요')}
 $('#mcSkip').onclick=()=>{buzz();mcClose()};
-$('#mcSave').onclick=()=>{buzz();mcSave(false)};
+$('#mcSave').onclick=()=>{buzz();mcSave(!!(mcP&&mcP.hasTime))};
+$('#mcSaveOnly').onclick=()=>{buzz();mcSave(false)};
 $('#mcVoice').onclick=()=>{buzz();mcPoke();voiceGo($('#mcTx'),$('#mcV'),$('#mcVoice'))};
-$('#mcChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ta=$('#mcTx');const v=ta.value.trim();ta.value=(v?v+' ':'')+b.textContent+' · ';ta.focus();mcPoke()};
-$('#mcTx').addEventListener('input',()=>{if(mcE)mcPoke()});
+$('#mcChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ta=$('#mcTx');const v=ta.value.trim();ta.value=(v?v+' ':'')+b.textContent+' · ';ta.focus();mcPoke();mcSchedParse()};
+$('#mcTx').addEventListener('input',()=>{if(mcE){mcPoke();mcSchedParse()}});
 $('#v-memocard').addEventListener('pointerdown',()=>{if(mcE)mcPoke()});
 if(MODE==='call')setInterval(()=>{if(!CS||document.hidden)return;const cs=CS.calls||[];const r=cs.find(c=>c.id===CS.ringing),l=cs.find(c=>c.id===CS.live);
  if(cur==='incoming'&&r)$('#inCtx').innerHTML=ctxLine(r);else if(cur==='incall'&&l)$('#icCtx').innerHTML=ctxLine(l)},3000);
@@ -1225,7 +1265,7 @@ function renderMemo(){const el=$('#moList');const L=NV&&NV.memoList?J(()=>NV.mem
  h+=`<div class="mnew glass"><textarea class="mdtx" id="moTx" maxlength="1000" placeholder="새 메모 · 예) 다음 주 화요일 견적 다시 보내기"></textarea><div class="vst" id="moV"></div><div class="vrow"><button class="vbtn" id="moVoice"><span>${ic('mic')}</span><span>말로 남기기</span></button><button class="vsave" data-mo="add">저장</button></div></div>`;
  if(!L.length)h+='<div class="hint">이 번호에 남긴 메모가 없어요</div>';
  else h+=`<div class="sec">메모 <small>${L.length}개 · 최근 순</small></div>`+L.map(m=>{const ed=moEdit===m.id;const sec=Math.round((m.dur||0)/1000);
-  return `<div class="mo glass" data-id="${m.id}">${ed?`<textarea class="mdtx" id="moEd" maxlength="1000">${esc(m.text)}</textarea>`:`<div class="mot">${esc(m.text)}</div>`}
+  return `<div class="mo glass" data-id="${m.id}">${ed?`<textarea class="mdtx" id="moEd" maxlength="1000">${esc(m.text)}</textarea>`:`<div class="mot">${esc(m.text)}</div>${mcChipsHtml(m)}`}
    <div class="mom">${esc(dayLabel(dayOff(m.at)))} ${esc(hm(m.at))}${m.src==='voice'?' · 말로 남김':''}${sec>0?' · 통화 '+esc(dur(sec)):''}</div>
    <div class="moa">${ed?`<button class="pri" data-mo="esave">저장</button><button data-mo="ecancel">취소</button>`:`<button data-mo="edit">수정</button><button class="del" data-mo="del">삭제</button>`}</div></div>`}).join('');
  el.innerHTML=h;VC.src='text';
@@ -1358,9 +1398,11 @@ $('#bsList').addEventListener('click',e=>{const B=bigGet();
  const m=e.target.closest('[data-bm]');if(m){const i=+m.closest('[data-bi]').dataset.bi;buzz();if(m.dataset.bm==='rm')B.people.splice(i,1);else if(i>0){const t=B.people[i-1];B.people[i-1]=B.people[i];B.people[i]=t}bigPut(B);renderBigSet()}});
 
 // ---------- 설정: v6 칸 ----------
-function setV6(){const B=bigGet(),m=CI.mode||'ask';const nB=BK.size;
+function setV6(){const B=bigGet(),m=CI.mode||'ask',am=(NV&&NV.memoAskMode?NV.memoAskMode():'all')||'all';const nB=BK.size;
  return `<div class="set glass"><h3>통화 메모 · 차단 · 명함</h3>
-  <div class="srow2"><div class="grow">통화 메모<small>15초 넘게 통화했거나 저장된 사람과 통화가 끝나면 「메모 남길까요?」를 물어요. 메모는 이 폰에만 저장돼요.</small></div><button class="sbtn pri" data-b="memos">열기</button></div>
+  <div class="srow2"><div class="grow">통화 메모<small>통화가 끝나면 1초 복창으로 시간·장소·입금을 나눠 저장해요. 1588·080 같은 대표·광고 번호는 묻지 않아요.</small></div><button class="sbtn pri" data-b="memos">열기</button></div>
+  <div class="srow2"><div class="grow">통화 후 메모 묻기<small>손대지 않으면 8초 뒤 조용히 닫혀요</small></div></div>
+  <div class="mdsg" id="memoAskSeg">${[['all','켜기'],['contacts','저장된 사람만'],['off','끄기']].map(([k,l])=>`<button data-mam="${k}" class="${am===k?'on':''}">${l}</button>`).join('')}</div>
   <div class="srow2"><div class="grow">차단 목록<small>${BI.can?'차단한 번호 '+nB+'개':'기본 전화 앱일 때만 차단할 수 있어요'}</small></div><button class="sbtn" data-b="blocks">열기</button></div>
   <div class="srow2"><div class="grow">명함으로 연락처 추가<small>글자는 폰 안에서만 읽고, 사진은 저장하지 않아요</small></div><button class="sbtn" data-b="card">시작</button></div>
  </div>
@@ -1373,6 +1415,7 @@ function setV6(){const B=bigGet(),m=CI.mode||'ask';const nB=BK.size;
   <div class="srow2"><div class="grow">자주 거는 사람을 큰 버튼으로<small>${B.on?'켜져 있어요 · 앱을 열면 큰 버튼 화면부터 보여요':'꺼져 있어요 · 지금 화면 그대로예요'}${B.people.length?' · '+B.people.map(x=>esc(bp(x).name)).join(', '):''}</small></div><button class="sbtn${B.on?'':' pri'}" data-b="bigset">${B.on?'바꾸기':'켜기'}</button></div>
  </div>`}
 $('#setList').addEventListener('click',e=>{const b=e.target.closest('[data-calm]');if(!b||!NV)return;buzz();NV.calMode(b.dataset.calm);calLoad();if(b.dataset.calm!=='off'&&CI.perm===false)NV.calAsk();renderSettings()});
+$('#setList').addEventListener('click',e=>{const b=e.target.closest('[data-mam]');if(!b||!NV||!NV.setMemoAskMode)return;buzz();NV.setMemoAskMode(b.dataset.mam);renderSettings();toast(b.dataset.mam==='off'?'통화 후 메모 묻기를 껐어요':b.dataset.mam==='contacts'?'저장된 사람과 통화할 때만 물어요':'통화 후 메모 묻기를 켰어요')});
 
 /* ---------- 시작 ---------- */
 if(MODE==='call'){$('#tabs').style.display='none';VIEWS.forEach(x=>$('#v-'+x).hidden=true);if(NV){const s=J(()=>NV.state(),null);if(s)NV_call(s)}}

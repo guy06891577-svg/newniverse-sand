@@ -60,7 +60,7 @@ public class V11ModeTest {
     JSONObject a=ModeStore.active(app); assertNotNull(a); assertEquals("meeting",a.optString("id"));
     assertEquals(clk[0]+60*60000L,a.optLong("end"));
     assertEquals("전화 앱 설정의 기본 시간은 그대로",120,ModeStore.cfg(app,"meeting").optInt("timer"));
-    Intent r=res(c); assertTrue(r.getBooleanExtra("ok",false)); assertEquals("meeting",r.getStringExtra("mode")); assertEquals(a.optLong("end"),r.getLongExtra("end",-1)); assertEquals(11,r.getIntExtra("ver",0));
+    Intent r=res(c); assertTrue(r.getBooleanExtra("ok",false)); assertEquals("meeting",r.getStringExtra("mode")); assertEquals(a.optLong("end"),r.getLongExtra("end",-1)); assertEquals(12,r.getIntExtra("ver",0));
     assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY,nm.getCurrentInterruptionFilter());
   }
   @Test public void timerZeroMeansUntilTurnedOff() throws Exception {
@@ -150,11 +150,11 @@ public class V11ModeTest {
   @Test public void stateProviderShowsModeToSameSignatureOnly() throws Exception {
     ModeManager.start(app,"meeting",0,clk[0]+30*60000L,false);
     Cursor ok=ModeStateProvider.build(app,true); assertTrue(ok.moveToFirst());
-    assertEquals("meeting",ok.getString(ok.getColumnIndex("id"))); assertEquals(clk[0]+30*60000L,ok.getLong(ok.getColumnIndex("end"))); assertEquals(clk[0],ok.getLong(ok.getColumnIndex("now"))); assertEquals(11,ok.getInt(ok.getColumnIndex("ver")));
+    assertEquals("meeting",ok.getString(ok.getColumnIndex("id"))); assertEquals(clk[0]+30*60000L,ok.getLong(ok.getColumnIndex("end"))); assertEquals(clk[0],ok.getLong(ok.getColumnIndex("now"))); assertEquals(12,ok.getInt(ok.getColumnIndex("ver")));
     assertEquals(0,ModeStateProvider.build(app,false).getCount());
   }
   @Test public void stateProviderWhenNothingIsOn() throws Exception {
-    Cursor c=ModeStateProvider.build(app,true); assertTrue(c.moveToFirst()); assertEquals("",c.getString(0)); assertEquals(11,c.getInt(c.getColumnIndex("ver")));
+    Cursor c=ModeStateProvider.build(app,true); assertTrue(c.moveToFirst()); assertEquals("",c.getString(0)); assertEquals(12,c.getInt(c.getColumnIndex("ver")));
   }
   @Test public void stateProviderThroughResolverChecksTheCaller() throws Exception {
     ProviderInfo pi=new ProviderInfo(); pi.authority=ModeStateProvider.AUTH; pi.name=ModeStateProvider.class.getName(); pi.packageName=app.getPackageName(); pi.exported=true;
@@ -176,6 +176,6 @@ public class V11ModeTest {
     assertTrue(tag.contains("kr.newniverse.phone.modestate")); assertTrue(tag.contains("android:exported=\"true\"")); assertFalse("쓰기 창구 아님",tag.contains("grantUriPermissions"));
     assertTrue("전화 앱 문은 그대로 있음",m.contains(".ModeShortcutActivity"));
     String b=new String(java.nio.file.Files.readAllBytes(new java.io.File("../../build.sh").toPath()),"UTF-8");
-    assertTrue(b.contains("VC=11; VN=11-test"));
+    assertTrue(b.contains("VC=12; VN=12-test"));
   }
 }

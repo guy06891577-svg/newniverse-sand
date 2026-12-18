@@ -102,7 +102,7 @@ public class ShortcutAndManifestTest {
     for(String x:new String[]{"RECORD_AUDIO","WRITE_CONTACTS","READ_CALENDAR"}) assertTrue(x,p.contains("android.permission."+x));
     assertFalse("카메라 권한 없이 카메라 앱에 맡김",p.contains("android.permission.CAMERA"));
     assertFalse("사진·파일 읽기 권한 없음",p.contains("android.permission.READ_MEDIA_IMAGES")||p.contains("android.permission.READ_EXTERNAL_STORAGE"));
-    assertFalse(p.contains("android.permission.WRITE_CALENDAR"));
+    assertTrue("v12 통화 메모 달력 저장",p.contains("android.permission.WRITE_CALENDAR"));
     assertFalse(p.contains("android.permission.CHANGE_NETWORK_STATE")); assertFalse("항공기 모드는 건드리지 않음",p.contains("android.permission.WRITE_SECURE_SETTINGS"));
   }
   @Test public void receiversAndShortcutExposure(){

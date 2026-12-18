@@ -106,8 +106,8 @@ public class V7ShareTest {
     assertFalse(ShareLogic.smsHandlesImage(app));
   }
 
-  @Test public void versionIs11(){ assertEquals("11-test",Nv.VER); assertEquals(11,Nv.VC); }
-  @Test public void verLabelFromNameAndCode(){ assertEquals("버전 v11 (11)",Nv.verLabel("11-test",11)); }
+  @Test public void versionIs12(){ assertEquals("12-test",Nv.VER); assertEquals(12,Nv.VC); }
+  @Test public void verLabelFromNameAndCode(){ assertEquals("버전 v12 (12)",Nv.verLabel("12-test",12)); }
 
   @Test public void penOpDrawsWithoutThrowing(){
     Bitmap b=solid(200,200,0xFF101018);

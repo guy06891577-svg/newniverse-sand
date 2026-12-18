@@ -174,6 +174,34 @@ class Bridge {
   @JavascriptInterface public boolean memoRestore(String json){ try{ return MemoStore.restore(a,new JSONObject(json)); }catch(Exception e){ return false; } }
   @JavascriptInterface public String memoList(String num){ JSONArray r=new JSONArray(); for(JSONObject o:MemoStore.forNum(a,num)) r.put(o); return r.toString(); }
   @JavascriptInterface public String memoPeople(){ return MemoStore.people(a).toString(); }
+  // ---------- v12 통화 복창 자동 분류 · 달력 저장 · 묻기 설정 ----------
+  @JavascriptInterface public String memoAskMode(){ return MemoStore.askMode(a); }
+  @JavascriptInterface public void setMemoAskMode(String mode){ MemoStore.setAskMode(a,mode); }
+  @JavascriptInterface public String memoParse(String text){ return MemoParser.parse(text,MemoStore.now(),TimeZone.getDefault()).toJson().toString(); }
+  @JavascriptInterface public boolean calCanWrite(){ return CallMemoCal.granted(a); }
+  @JavascriptInterface public String memoSaveRecap(String num,String name,String text,String src,long dur,boolean withCal){
+    JSONObject res=new JSONObject();
+    try{
+      MemoParser.Parsed p=MemoParser.parse(text,MemoStore.now(),TimeZone.getDefault());
+      long calId=-1; String calStatus="none";
+      if(withCal&&p.hasTime){
+        if(CallMemoCal.granted(a)){
+          String who=(name!=null&&!name.trim().isEmpty())?name:Nv.fmt(num);
+          calId=CallMemoCal.insertMemo(a,who,text,p);
+          calStatus=calId>0?"saved":"fail";
+        } else {
+          calStatus=VoiceNote.locked(a)?"locked":"noperm";
+        }
+      }
+      JSONObject m=MemoStore.add(a,num,name,text,src,dur,p,calId);
+      res.put("ok",m!=null);
+      if(m!=null) res.put("id",m.optLong("id"));
+      res.put("calId",calId);
+      res.put("calStatus",calStatus);
+      res.put("parsed",p.toJson());
+    }catch(Exception e){ try{ res.put("ok",false); }catch(Exception ignored){} }
+    return res.toString();
+  }
 
   /** 단골 한 줄: 잠금 화면이면 {locked:true}만 (메모 내용 숨김). 아니면 {memo,memoAgo,lastAgo,n15} */
   @JavascriptInterface public String callerLine(String num){
@@ -184,7 +212,7 @@ class Bridge {
       String k=ModeRules.key(num); if(k.isEmpty()) return o.toString();
       long now=System.currentTimeMillis(); TimeZone tz=TimeZone.getDefault();
       JSONObject m=MemoStore.latest(a,num);
-      if(m!=null){ o.put("memo",MemoRules.snippet(m.optString("text"),60)); o.put("memoAgo",MemoRules.ago(now,m.optLong("at"),tz)); o.put("memoN",MemoStore.forNum(a,num).size()); }
+      if(m!=null){ long at=m.optLong("at"); o.put("memo",MemoRules.snippet(m.optString("text"),60)); o.put("memoAgo",MemoRules.ago(now,at,tz)); o.put("memoDays",MemoRules.daysBetween(now,at,tz)); o.put("memoOld",MemoRules.isStale(now,at,tz)); o.put("memoN",MemoStore.forNum(a,num).size()); }
       long[] lg=lastCall(k);
       if(lg[0]>0){ o.put("lastAgo",MemoRules.ago(now,lg[0],tz)); o.put("last",lg[0]); }
       o.put("n15",lg[1]);
@@ -257,7 +285,7 @@ class Bridge {
   // ---------- 일정 전 회의 모드 ----------
   @JavascriptInterface public String calInfo(){ return CalWatch.soonJson(a).toString(); }
   @JavascriptInterface public void calMode(String m){ CalWatch.setMode(a,m); }
-  @JavascriptInterface public void calAsk(){ a.runOnUiThread(()->{ if(Nv.has(a,Manifest.permission.READ_CALENDAR)){ CalWatch.reschedule(a); js("window.NV_perm&&NV_perm('cal',true)"); } else a.requestPermissions(new String[]{Manifest.permission.READ_CALENDAR},MainActivity.RQ_CAL); }); }
+  @JavascriptInterface public void calAsk(){ a.runOnUiThread(()->{ if(Nv.has(a,Manifest.permission.READ_CALENDAR)&&Nv.has(a,Manifest.permission.WRITE_CALENDAR)){ CalWatch.reschedule(a); js("window.NV_perm&&NV_perm('cal',true)"); } else a.requestPermissions(new String[]{Manifest.permission.READ_CALENDAR,Manifest.permission.WRITE_CALENDAR},MainActivity.RQ_CAL); }); }
   @JavascriptInterface public String calOn(String key,long end){ return CalWatch.turnOn(a,key,end).toString(); }
   @JavascriptInterface public void calNo(String key){ if(key!=null) CalWatch.dismiss(a,key); }
 }
