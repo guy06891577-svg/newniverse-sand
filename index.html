@@ -641,6 +641,39 @@
   .smc .rows{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;margin-top:6px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12)}
   .smc .rw{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font:500 12.5px/1.4 var(--nv-font,system-ui,sans-serif);color:rgba(236,241,255,.92)}
   .smc .rw span{color:rgba(205,216,255,.62);white-space:nowrap;flex:0 0 auto;max-width:56%;overflow:hidden;text-overflow:ellipsis}
+  /* v63 잠금 해제 기억 쪽지 (홈 맨 위 · 최대 2개) */
+  #nhNoteBar{position:absolute;left:14px;right:14px;top:calc(52px + env(safe-area-inset-top));z-index:16;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .qnc{pointer-events:auto;display:grid;grid-template-columns:36px 1fr;gap:4px 10px;padding:13px 14px;border-radius:20px;border:1px solid rgba(127,231,255,.42);background:linear-gradient(150deg,rgba(20,24,48,.88),rgba(16,14,38,.82));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);color:#f3f6ff;transition:opacity .32s,transform .32s}
+  .qnc.pre{opacity:0;transform:translateY(-8px)}
+  .qnc.out{opacity:0;transform:translateY(-6px)}
+  .qnc .ic{grid-row:1/span 2;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(127,231,255,.28),rgba(155,140,255,.32));border:1px solid rgba(160,195,255,.4);color:#eaf2ff}
+  .qnc .ic .ni{width:19px;height:19px}
+  .qnc .hd{font:600 11px/1.2 var(--nv-font,system-ui,sans-serif);color:rgba(165,215,255,.86);letter-spacing:.1px}
+  .qnc .tx{font:700 15.5px/1.35 var(--nv-font,system-ui,sans-serif);color:#fff;word-break:keep-all}
+  .qnc .ac{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+  .qnc .bt{padding:8px 13px;border-radius:13px;border:1px solid rgba(165,190,255,.38);background:rgba(255,255,255,.08);color:#e6eeff;font:600 12.5px/1 var(--nv-font,system-ui,sans-serif)}
+  .qnc .bt.pri{background:linear-gradient(135deg,#7fe7ff,#9b8cff);border-color:transparent;color:#0b0a1c;font-weight:700}
+  .qnc .bt:active{transform:scale(.96)}
+  .qnc-more{pointer-events:auto;align-self:center;padding:4px 12px;border-radius:12px;background:rgba(16,18,40,.72);border:1px solid rgba(160,190,255,.28);color:rgba(210,224,255,.8);font:500 11.5px/1.3 var(--nv-font,system-ui,sans-serif)}
+  /* v63 카드 쓴 돈 상세 유리 시트 + 기억 쪽지 관리 시트 */
+  .nv-sheet{position:absolute;inset:0;z-index:26;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,5,18,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:16px}
+  .nv-sheet .box{width:100%;max-height:76%;overflow:auto;border-radius:26px;padding:18px 18px 20px;border:1px solid rgba(145,195,255,.34);background:linear-gradient(165deg,rgba(22,25,50,.94),rgba(13,12,32,.94));color:#f3f6ff;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .nv-sheet .shd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .nv-sheet .shd b{font:700 18px/1.3 var(--nv-font,system-ui,sans-serif)}
+  .nv-sheet .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .nv-sheet .kpi{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(160,195,255,.22)}
+  .nv-sheet .kpi small{display:block;font:500 12px/1.2 var(--nv-font,system-ui,sans-serif);color:rgba(205,220,255,.72);margin-bottom:4px}
+  .nv-sheet .kpi strong{font:700 18px/1.2 var(--nv-font,system-ui,sans-serif);color:#fff}
+  .nv-sheet .list{display:flex;flex-direction:column;gap:8px}
+  .nv-sheet .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .nv-sheet .item .l{min-width:0}
+  .nv-sheet .item .l b{display:block;font:600 14px/1.3 var(--nv-font,system-ui,sans-serif);color:#f3f6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nv-sheet .item .l small{display:block;font:500 11.5px/1.3 var(--nv-font,system-ui,sans-serif);color:rgba(200,214,255,.66)}
+  .nv-sheet .item .r{font:700 14.5px/1.2 var(--nv-font,system-ui,sans-serif);white-space:nowrap;color:#eaf2ff}
+  .nv-sheet .item .r.cxl{color:#9cc4ff}
+  .nv-sheet .inp{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:15px;border:1px solid rgba(155,140,255,.42);background:rgba(11,10,28,.65);color:#fff;font:500 14.5px/1.3 var(--nv-font,system-ui,sans-serif);outline:none}
+  .nv-sheet .bt{padding:9px 14px;border-radius:14px;border:1px solid rgba(165,190,255,.38);background:rgba(255,255,255,.09);color:#eaf2ff;font:600 13px/1 var(--nv-font,system-ui,sans-serif)}
+  .nv-sheet .bt.pri{background:linear-gradient(135deg,#7fe7ff,#9b8cff);border-color:transparent;color:#0b0a1c;font-weight:700}
   .smc .rw em{font-style:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
   .smc .rw .rx{flex:0 0 auto;width:30px;height:30px;margin:-6px -4px -6px 0;border-radius:15px;border:0;background:transparent;color:rgba(225,232,255,.72);display:grid;place-items:center}
   .smc .rw .rx .ni{width:17px;height:17px}.smc .rw .rx:active{background:rgba(140,170,255,.2)}
@@ -820,7 +853,7 @@
     <div class="row"><label>내 사진 합성 <span style="color:#a9a3c9;font-size:11px">사진은 이 폰 안에서만 처리돼요</span></label><div class="btns" style="margin-top:0"><button class="p" id="mePick">사진 고르기</button><button id="meEdit">위치·크기</button><button id="meDel">지우기</button></div><input type="file" id="meFile" accept="image/*" hidden></div>
     <div class="seg" id="styleSeg" style="flex-wrap:wrap"><button data-s="wind" style="flex-basis:100%">바람 한 방향 (흩날림→불어와 만들기)</button><button data-s="morph">흩어졌다 모이기</button><button data-s="dream">몽환</button><button data-s="storm">모래바람</button></div>
     <div class="row"><label>바람 세기 <span id="vWind"></span></label><input id="sWind" type="range" min="0.3" max="2.5" step="0.05"></div>
-    <div class="row"><label>모래알 크기 <span id="vSize"></span></label><input id="sSize" type="range" min="0.5" max="6" step="0.25"></div>
+    <div class="row"><label>모래알 크기 <span id="vSize"></span></label><input id="sSize" type="range" min="0.25" max="6" step="0.05"></div>
     <div class="row"><label>바람 줄기(말림) <span id="vTurb"></span></label><input id="sTurb" type="range" min="0" max="2.5" step="0.05"></div>
     <div class="row"><label>은은한 빛 <span id="vGlow"></span></label><input id="sGlow" type="range" min="0" max="1.5" step="0.05"></div>
     <div class="row"><label>우주 흐름 속도 <span id="vStar"></span></label><input id="sStar" type="range" min="0" max="2" step="0.05"></div>
@@ -854,11 +887,11 @@ const phone=document.getElementById('phone'), bg=document.getElementById('bg'), 
 const $=id=>document.getElementById(id);
 
 // ---------- 설정 ----------
-const DEF={ui:'classic',icon:'glass',navMode:'btn',navOrder:'brh',navLook:'auto',style:'wind',wind:1.0,size:0.75,turb:1.0,dur:1.7,glow:0.5,star:0.6,wp:'nebula'};
+const DEF={ui:'classic',icon:'glass',navMode:'btn',navOrder:'brh',navLook:'auto',style:'wind',wind:1.0,size:0.5,turb:1.0,dur:1.7,glow:0.5,star:0.6,wp:'nebula'};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('nv_sand18')||'{}'))}catch(e){}
 // v46: 모래알이 훨씬 고와짐 — 예전 기본값(1.5)·1 근처로 둔 사람은 한 번만 새 기본값(0.75)으로 옮김. 일부러 크게 둔(1.5 초과) 값은 그대로.
-if((S.sandV||0)<46){if(!(S.size>1.5))S.size=DEF.size;S.sandV=46;try{localStorage.setItem('nv_sand18',JSON.stringify(S))}catch(_){}}
+if((S.sandV||0)<63){if(!(S.size>1.5))S.size=DEF.size;S.sandV=63;try{localStorage.setItem('nv_sand18',JSON.stringify(S))}catch(_){}}
 const weak=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=3;
 // v19 가벼운 모드: 폰이 약하거나 그래픽(WebGL)이 소프트웨어로만 돌 때 모래알 수·해상도를 자동으로 줄임
 const QS=location.search;
@@ -868,7 +901,7 @@ function softGL(g){try{const e=g&&g.getExtension('WEBGL_debug_renderer_info');co
 const LITE_CAP=22000;
 // ---------- v22 전환 품질 (적응형): 단계가 높을수록 가볍고 부드러움 ----------
 // cap=모래알 최대 수, dpr=화면 해상도 상한, bg=움직이는 배경 해상도, glow=알갱이 번짐(겹쳐 그리는 양), bgT=전환 중 배경을 몇 프레임마다 그릴지(0=멈춤)
-const QL=[{cap:520000,dpr:2,bg:1.5,glow:1,bgT:3},{cap:220000,dpr:2,bg:1.25,glow:.85,bgT:0},{cap:55000,dpr:1.75,bg:1,glow:.7,bgT:0},{cap:34000,dpr:1.5,bg:.85,glow:.55,bgT:0},{cap:20000,dpr:1.25,bg:.7,glow:.4,bgT:0}];
+const QL=[{cap:520000,dpr:3,bg:1.5,glow:1,bgT:3},{cap:260000,dpr:3,bg:1.25,glow:.85,bgT:0},{cap:65000,dpr:2,bg:1,glow:.7,bgT:0},{cap:36000,dpr:1.5,bg:.85,glow:.55,bgT:0},{cap:20000,dpr:1.25,bg:.7,glow:.4,bgT:0}];
 let QST={};try{QST=JSON.parse(localStorage.getItem('nv_q22')||'{}')||{}}catch(_){QST={}}
 // v46: 모래알 수 상한이 커졌으니 폰 속도를 처음부터 다시 재서 알맞은 단계를 고름
 if(QST.v!==46)QST={v:46};
@@ -2592,7 +2625,7 @@ let cur=0,target=-1,dir=-1,t=0,off=0,anim=null,dragging=false,startT=performance
 let fpsAcc=0,fpsN=0,lastFps=60,needRebuild=false,PDIRTY=false,PRECT=null,FT=[];
 
 function layout(){
-  const r=phone.getBoundingClientRect();W=r.width;H=r.height;PRECT=r;DPR=Math.min(window.devicePixelRatio||1,2,QL[qLvl()].dpr);
+  const r=phone.getBoundingClientRect();W=r.width;H=r.height;PRECT=r;DPR=Math.min(window.devicePixelRatio||1,3,QL[qLvl()].dpr);
   if(LITE)DPR=Math.min(DPR,1.5);CAP=qCap();GW=Math.round(W*DPR);GH=Math.round(H*DPR);cv.width=GW;cv.height=GH;
   drawBg();normalizePages();for(let i=0;i<PAGES.length;i++){renderPage(i);upload(i)}
   if(cur>PAGES.length-1)cur=PAGES.length-1;
@@ -3149,7 +3182,7 @@ function buildPage(id){
        infoRow('홈 배치 처음으로','아이콘 배치를 설치했을 때처럼 되돌려요',async()=>{const ok=await ask('홈 배치 처음으로','폴더와 옮긴 아이콘이 모두 처음 상태로 돌아가요. 앱은 지워지지 않아요.',{ok:'되돌리기'});if(!ok)return;autoBak(true);try{localStorage.removeItem('nv_layout21')}catch(_){}if(NATIVE&&NVNative.saveState)NVNative.saveState('');location.reload()})));
      add(sCard(mk('div','ctl'))).firstChild.append(mvRow('sStar'));
      add(sCard(infoRow(ico('arrowL')+'옆으로 밀기',(nhOn()||PAGES.length<2)?'이 홈에서는 화면을 옆으로 넘기지 않아요':'다음 화면 (모래바람 전환)'),infoRow(ico('arrowD')+'위에서 아래로','빠른 설정 판'),infoRow(ico('arrowU')+'아래에서 위로','전체 앱'),swRow('밀어서 넘기기 진동','넘어갈 때 톡 하고 알려줌',true,true)));
-     add(mk('div','note','모래 전환 — 아이콘과 카드가 모이고 흩어질 때 쓰는 모래예요. 알갱이 크기를 왼쪽(0.5)으로 낮출수록 고와져요.'+(nhOn()||PAGES.length<2?'':' 화면이 여러 장일 때는 옆으로 밀 때도 같은 알갱이를 써요.')+' 「미리보기」로 지금 설정을 바로 볼 수 있어요.'));
+     add(mk('div','note','모래 전환 — 아이콘과 카드가 모이고 흩어질 때 쓰는 모래예요. 알갱이 크기를 왼쪽(0.25)으로 낮출수록 실제 화면 해상도에 맞춰 고운 둥근 점으로 그려져요.'+(nhOn()||PAGES.length<2?'':' 화면이 여러 장일 때는 옆으로 밀 때도 같은 알갱이를 써요.')+' 「미리보기」로 지금 설정을 바로 볼 수 있어요.'));
      add(sCard(mk('div','ctl'))).firstChild.append(mvRow('styleSeg'),mvRow('sWind'),mvRow('sSize'),mvRow('sTurb'),mvRow('sGlow'),mvRow('sDur'),mvRow('reset'));break;
    case 'a11y':{const pv=mk('div','note','<span style="font-size:calc(17px*var(--fs));opacity:1">가나다라 · 이 정도 크기로 보여요</span>');
      add(sCard(slRow('글자 크기',.9,1.4,.05,S.fs||1,FSF,x=>{S.fs=x;applyFS();saveS()}),pv));add(sCard(swRow('고대비 글자','배경 위 글자를 더 또렷하게',false,true),swRow('돋보기','세 번 눌러 확대',false,true),swRow('소리 안내','화면 내용을 읽어줌',false,true)));break}
@@ -4044,9 +4077,9 @@ function busPlace(){
 function busRect(){const r=BEL.getBoundingClientRect(),p=phone.getBoundingClientRect();return {x:r.left-p.left,y:r.top-p.top,w:r.width,h:r.height}}
 // ---- 모래 모이기 / 흩어지기 ----
 let bfxP=[],bfxRaf=0,bfxT=0;
-function bfxSize(){const d=Math.min(2,window.devicePixelRatio||1);if(BFX.width!==Math.round(W*d)){BFX.width=Math.round(W*d);BFX.height=Math.round(H*d)}return d}
-// v46b: 아이콘·카드 모래는 페이지 전환과 같은 모래알 크기(S.size)를 씀. 작은 값에서는 1 기기픽셀까지.
-function bfxGrain(){const d=bfxSize();return Math.max(1/d,S.size||0.75)}
+// v63 모래 입자 1안: S22+ 실제 기기 해상도(DPR 최대 3)에 맞춰 0.25까지 고운 둥근 점으로 그림
+function bfxSize(){const d=Math.min(LITE?2:3,Math.max(1,window.devicePixelRatio||1));if(BFX.width!==Math.round(W*d)||BFX.height!==Math.round(H*d)){BFX.width=Math.round(W*d);BFX.height=Math.round(H*d)}return d}
+function bfxGrain(){return Math.max(0.25,Math.min(6,Number(S.size)||0.5))}
 function bfxGlowK(){return (S.glow||0)*fineGlow(bfxGrain()*bfxSize())}
 function bfxHex(col){const m=String(col||'').match(/^#([0-9a-f]{3,8})$/i);if(!m)return null;let h=m[1];if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return `${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)}`}
 function bfxPal(el){const a=el&&(el._a||el.__a);if(a){const p=[bfxHex(a.c1),bfxHex(a.c2)].filter(Boolean);if(p.length)return p}return ['255,226,170','246,206,140','200,230,255','230,215,255']}
@@ -4061,7 +4094,7 @@ function bfxSnap(el,R,d){if(!el||!el.getBoundingClientRect)return null;const w=M
   return null}
 function bfxBurst(R,gather,el){if(!R||!(R.w>1)||!(R.h>1))return;const d=bfxSize(),cell=bfxGrain(),now=performance.now();
   const wind=S.wind||1,turb=S.turb||1,durK=Math.max(.5,Math.min(2.2,(S.dur||1.7)/1.7)),st=S.style||'wind';
-  const snap=bfxSnap(el,R,d),pal=bfxPal(el),CAP=LITE?800:2800;
+  const snap=bfxSnap(el,R,d),pal=bfxPal(el),CAP=LITE?900:3200,MAX_ACTIVE=LITE?1400:4800;
   // 격자 전체를 먼저 만든 뒤, 그림이 있는(불투명) 칸만 남기고 그 다음에 수 상한을 적용. 빈 여백까지 세면 아이콘 알갱이가 너무 성겨짐.
   const nx=Math.max(1,Math.round(R.w/cell)),ny=Math.max(1,Math.round(R.h/cell)),gw=R.w/nx,gh=R.h/ny,cells=[];
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
@@ -4080,14 +4113,16 @@ function bfxBurst(R,gather,el){if(!R||!(R.w>1)||!(R.h>1))return;const d=bfxSize(
       bfxP.push({g:1,sx,sy,tx:q.tx,ty:q.ty,t0:now+dl,du,c:q.c,sz,wob})}
     else bfxP.push({g:0,x:q.tx,y:q.ty,vx:(.07+Math.random()*.2)*sp*(storm?-1:1),vy:(-.025-Math.random()*.07)*(dream?1.3:1),t0:now+dl,du,c:q.c,sz,sw:Math.random()*6.28,wob})
   });
+  if(bfxP.length>MAX_ACTIVE)bfxP.splice(0,bfxP.length-MAX_ACTIVE);
   if(!bfxRaf)bfxRaf=requestAnimationFrame(bfxFrame)}
 function bfxFrame(now){const d=bfxSize(),c=BFX.getContext('2d'),gk=bfxGlowK();c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
   bfxP=bfxP.filter(p=>{const k=(now-p.t0)/p.du;if(k>=1)return false;if(k<0)return true;
     let x,y,a;const wob=p.wob||1;
     if(p.g){const e=1-Math.pow(1-k,3);x=p.sx+(p.tx-p.sx)*e+Math.sin(k*9+p.sz)*6*(1-e)*wob;y=p.sy+(p.ty-p.sy)*e;a=Math.min(1,k*3)*(1-Math.max(0,(k-.75)/.25))}
     else{const dt=now-p.t0;x=p.x+p.vx*dt+Math.sin(dt*.004+p.sw)*4*wob;y=p.y+p.vy*dt-dt*dt*.00002;a=1-k}
-    if(gk>0.08){c.shadowColor=`rgba(${p.c},${(0.4*gk).toFixed(3)})`;c.shadowBlur=p.sz*2.2*gk}else{c.shadowBlur=0;c.shadowColor='transparent'}
-    c.fillStyle=`rgba(${p.c},${(a*.95).toFixed(3)})`;c.fillRect(x-p.sz/2,y-p.sz/2,p.sz,p.sz);return true});
+    const useGlow=gk>0.08&&bfxP.length<=900&&p.sz>=1.2;
+    if(useGlow){c.shadowColor=`rgba(${p.c},${(0.38*gk).toFixed(3)})`;c.shadowBlur=p.sz*2.0*gk}else if(c.shadowBlur){c.shadowBlur=0;c.shadowColor='transparent'}
+    c.fillStyle=`rgba(${p.c},${(a*.95).toFixed(3)})`;c.beginPath();c.arc(x,y,Math.max(0.25,p.sz*0.5),0,6.2831853);c.fill();return true});
   if(bfxP.length)bfxRaf=requestAnimationFrame(bfxFrame);else{bfxRaf=0;c.shadowBlur=0;c.clearRect(0,0,W,H)}}
 // v46b: 설정 「미리보기」는 페이지 넘김이 아니라 아이콘이 모래로 흩어졌다 모이는 모습을 보여 줌 (우주 홈은 페이지가 한 장이라 넘김이 없음)
 let sandPrev=null;
@@ -4116,7 +4151,7 @@ function sandPreview(){if(sandPrev)return;
       sandPrev.t=setTimeout(()=>{if(!sandPrev)return;icon.classList.remove('hide');
         sandPrev.t=setTimeout(()=>sandPreviewCancel(true),320)},wait+200)},wait)};
   sandPrev.t=setTimeout(play,wasOpen?260:40)}
-(window.__nv=window.__nv||{}).bfx=()=>({n:bfxP.length,grain:bfxGrain(),glow:bfxGlowK(),prev:!!sandPrev,sz:bfxP.slice(0,8).map(p=>+p.sz.toFixed(3)),cap:LITE?800:2800});
+(window.__nv=window.__nv||{}).bfx=()=>({n:bfxP.length,dpr:bfxSize(),grain:bfxGrain(),minSize:0.25,round:true,glow:bfxGlowK(),prev:!!sandPrev,sz:bfxP.slice(0,8).map(p=>+p.sz.toFixed(3)),cap:LITE?900:3200,maxActive:LITE?1400:4800});
 window.__nv.burst=(R,g,el)=>bfxBurst(R,g,el);
 function busShow(){if(BUS.shown)return;BUS.shown=true;BUS.plk='';busRender();BEL.style.display='block';busPlace();BEL.classList.remove('on','out');BEL.style.display='block';
   const R=busRect();const idle=BEL.classList.contains('idle');if(!idle)bfxBurst(R,true,BEL);clearTimeout(BUS.hT);BUS.hT=setTimeout(()=>BEL.classList.add('on'),idle?30:380);$('hint').style.opacity=0;
@@ -4676,6 +4711,8 @@ function nhMatch(q,voice){const forms=nhForms(q),qn=forms[0];if(!qn)return {hd:'
   try{const mg2=nhMeetGroup(q);if(mg2)groups.push(mg2)}catch(_){}
   try{const qg=nhQrGroup(q);if(qg)groups.push(qg)}catch(_){}
   try{const cpg=nhCouponGroup(q);if(cpg)groups.push(cpg)}catch(_){}
+  try{const qng=nhQnoteGroup(q);if(qng)groups.push(qng)}catch(_){}
+  try{const scg=nhSchedGroup(q);if(scg)groups.push(scg)}catch(_){}
   try{const pg=nhPwrGroup(q);if(pg)groups.push(pg)}catch(_){}
   try{const cg=nhCtlGroup(q);if(cg)groups.push(cg)}catch(_){}
   try{const sg=nhWebGroup(q);if(sg)groups.push(sg)}catch(_){}
@@ -5470,12 +5507,46 @@ const SMX_HOSP='병원|의원|치과|한의원|의료원|클리닉|내과|외과
 const SMX_HW=new RegExp('[가-힣A-Za-z0-9]{2,12}(?:'+SMX_HOSP+')'),SMX_AW=new RegExp('[가-힣A-Za-z0-9]{2,12}(?:'+SMX_AGEN+')');
 function smxOrg(x){const re=/[\[【]([^\]】]{2,20})[\]】]/g;let m;while((m=re.exec(x))){const t=m[1].trim();if(/Web발신|국제발신|발신|광고|MMS|알림톡/.test(t)&&!SMX_HW.test(t))continue;if(SMX_HW.test(t)||SMX_AW.test(t))return t}
   let h=x.match(SMX_HW);if(h)return h[0];h=x.match(SMX_AW);return h?h[0]:''}
-function smxCard(x,at){if(!/카드|체크|출금|결제/.test(x)||!/승인|결제|출금|취소|사용/.test(x)||/인증\s*번호|인증\s*코드/.test(x))return null;
-  const cut=x.split(/누적|잔액|한도|잔여/)[0],am=cut.match(/(\d{1,3}(?:,\d{3})+|\d{3,9})\s*원/);if(!am)return null;
-  const co=(x.match(/(신한|KB국민|국민|삼성|현대|롯데|하나|우리|NH농협|농협|BC|비씨|카카오뱅크|토스뱅크|케이뱅크|씨티|IBK기업|기업)\s*(?:체크)?카드?/)||[])[1]||'카드';
-  let when=at;const dm=x.match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);if(dm){const A=new Date(at);let t=new Date(A.getFullYear(),+dm[1]-1,+dm[2],+dm[3],+dm[4]);if(t.getTime()>at+864e5)t=new Date(A.getFullYear()-1,+dm[1]-1,+dm[2],+dm[3],+dm[4]);when=t.getTime()}
-  let merch='';const mm=x.match(/\d{1,2}:\d{2}\s+([^\s]+(?:\s[^\s\d(][^\s]*)?)/);if(mm)merch=mm[1].replace(/(누적|잔액|한도).*$/,'').trim();
-  const cancel=/취소/.test(x);return {t:'card',co:co==='국민'?'KB국민':co==='농협'?'NH농협':co==='비씨'?'BC':co,amt:+am[1].replace(/,/g,''),merch,at:when,cancel}}
+// v63 카드 결제 문자 파서 강화 (주요 카드사·체크카드 승인/취소/환불, 청구서·입금·거절·인증번호·광고 제외)
+function smxCard(x,at){
+  if(!x||/인증\s*번호|인증\s*코드|OTP|보안\s*코드/i.test(x))return null;
+  if(/결제\s*예정|청구\s*금액|이용\s*대금|명세서|출금\s*예정|납부\s*예정|자동\s*이체\s*예정|미납|연체|한도\s*변경|발급\s*안내|승인\s*거절|결제\s*실패|한도\s*초과|잔액\s*부족|거래\s*거절/.test(x))return null;
+  if(/(?:입금|받으셨습니다|이체\s*완료)/.test(x)&&!/카드|체크|승인|결제/.test(x))return null;
+  const coM=x.match(/(신한|KB국민|국민|KB|삼성|현대|롯데|하나|외환|우리|NH농협|농협|NH|BC|비씨|카카오뱅크|카뱅|토스뱅크|토스|케이뱅크|씨티|IBK기업|기업|수협|우체국|새마을금고|신협|광주|대구|부산|경남|전북|제주|네이버페이|카카오페이)\s*(?:은행)?\s*(?:신용|체크|법인|가족)?\s*카드?/);
+  if(!coM&&!/체크카드|신용카드|일시불|할부/.test(x))return null;
+  if(!/승인|결제|출금|취소|환불|사용|일시불|\d+개월/.test(x))return null;
+  const cut=x.split(/누적|잔액|한도|잔여|포인트|할인\s*금액/)[0];
+  const am=cut.match(/(?:KRW\s*)?-?\s*(\d{1,3}(?:,\d{3})+|\d{2,9})\s*원?/)&&cut.match(/(?:KRW\s*-?\s*(\d{1,3}(?:,\d{3})+|\d{2,9})|-?\s*(\d{1,3}(?:,\d{3})+|\d{2,9})\s*원)/);
+  if(!am)return null;
+  const rawAmt=(am[1]||am[2]||'').replace(/,/g,'');const amt=+rawAmt;if(!(amt>0))return null;
+  let co=coM?coM[1]:'카드';
+  if(co==='국민'||co==='KB')co='KB국민';else if(co==='농협'||co==='NH')co='NH농협';else if(co==='비씨')co='BC';else if(co==='카뱅')co='카카오뱅크';else if(co==='토스')co='토스뱅크';else if(co==='기업')co='IBK기업';else if(co==='외환')co='하나';
+  let when=at;const dm=x.match(/(\d{1,2})[\/.-](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+  if(dm){const A=new Date(at);let t=new Date(A.getFullYear(),+dm[1]-1,+dm[2],+dm[3],+dm[4]);if(t.getTime()>at+864e5)t=new Date(A.getFullYear()-1,+dm[1]-1,+dm[2],+dm[3],+dm[4]);when=t.getTime()}
+  let merch='';
+  const mm=x.match(/\d{1,2}:\d{2}\s+([^\n\r]+?)(?:\s+(?:누적|잔액|한도|잔여|일시불|\d+개월)|$)/);
+  if(mm)merch=mm[1].replace(/(?:[\d,]+원|승인|취소|환불|결제|사용|일시불|\d+개월)/g,'').trim();
+  if(!merch){const lines=x.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);for(let i=lines.length-1;i>=0;i--){const ln=lines[i];if(/^(?:\[Web발신\]|누적|잔액|한도|고객센터|문의)/.test(ln)||/\d{1,3}(?:,\d{3})+\s*원/.test(ln)||/^\d{1,2}[\/.-]\d{1,2}/.test(ln))continue;if(ln.length>=2&&ln.length<=24&&!/(?:카드|승인|체크|일시불)/.test(ln)){merch=ln;break}}}
+  const cancel=/취소|환불/.test(x);
+  return {t:'card',co,amt,merch,at:when,cancel}
+}
+// v63 SMS 속 모바일 청첩장·초대장 링크 감지 (광고/단축URL/수상한 링크 제외)
+function smxInvite(x,at){
+  if(!x||smxAd(x)||smxSus(x))return null;
+  let url='';
+  if(NATIVE&&window.NVNative&&NVNative.schedExtractInviteUrl){try{url=String(NVNative.schedExtractInviteUrl(x)||'')}catch(_){}}
+  if(!url){
+    const hasKw=/청첩장|결혼식|결혼합니다|예식|초대장|돌잔치|모시는\s*글|백년가약|모바일\s*초대|개업식|전시회\s*초대|행사\s*안내|초대합니다/.test(x);
+    const ms=x.match(/https?:\/\/[^\s<>"'\)\]】]+/gi)||[];
+    for(const raw of ms){
+      const u=raw.replace(/[.,)\]"']+$/,'');
+      if(/(?:bit\.ly|me2\.do|url\.kr|vo\.la|han\.gl|t\.ly|goo\.gl|tinyurl\.com|is\.gd|buly\.kr|c11\.kr|zrr\.kr|ow\.ly|rb\.gy|cutt\.ly|shorturl\.at)(?:\/|$)/i.test(u)||/\.apk$/i.test(u))continue;
+      if(/barunsoncard|mcard|bhandscard|premierpaper|thecard|itscard|bomtvcard|dearcard|feelmotioncard|card1st|salonde|fromtoday|dalpeng|wedding|marry|invit|chongcheop|chungcheop|m\.card/i.test(u)||hasKw){url=u;break}
+    }
+  }
+  if(!url)return null;
+  return {t:'invite',url,at};
+}
 function smxOtp(x,at){if(!/인증|확인\s*번호|보안\s*코드|OTP|일회용|verification|code|비밀번호/i.test(x)||/승인|택배|배송/.test(x))return null;
   let m=x.match(/(?:인증\s*번호|인증\s*코드|확인\s*번호|보안\s*코드|OTP|verification\s*code|code)[^0-9가-힣]{0,14}(\d{4,8})/i)||x.match(/[\[\(](\d{4,8})[\]\)]/)||x.match(/\bG-(\d{6})\b/)||x.match(/(?<![\d-])(\d{6})(?![\d-])/);
   if(!m)return null;const org=((x.match(/[\[【]([^\]】]{2,14})[\]】]/g)||[]).map(s=>s.slice(1,-1)).find(s=>!/Web발신|국제발신|발신/.test(s)))||(x.match(/\[?(Google|Apple|Naver)\]?/i)||[])[1]||'';
@@ -5496,10 +5567,15 @@ function smxAppt(x,at,addr){const L=smxDts(x,at);if(!L.length)return null;const 
   if(change){const n=L[L.length-1];return Object.assign(o,{kind:'change',when:n.ms,ht:n.ht,old:L.length>1?L[0].ms:0})}
   let p=L.find(t=>t.ht)||L[0];return Object.assign(o,{kind:'new',when:p.ms,ht:p.ht})}
 function smxParse(m){const x=String(m.x||''),at=+m.at||smxNow();if(!x||smxAd(x)||smxSus(x))return null;
-  const r=smxOtp(x,at)||smxCard(x,at)||smxParcel(x,at)||smxAppt(x,at,m.addr);if(!r)return null;r.id=m.id;r.m=m;r.cal=!!m.cal;r.k=r.t+':'+(m.id!=null?m.id:at+':'+x.length);return r}
+  const r=smxOtp(x,at)||smxCard(x,at)||smxInvite(x,at)||smxParcel(x,at)||smxAppt(x,at,m.addr);if(!r)return null;r.id=m.id;r.m=m;r.cal=!!m.cal;r.k=r.t+':'+(m.id!=null?m.id:at+':'+x.length);return r}
 const smxDg=s=>String(s||'').replace(/[^0-9+]/g,'');
 function smxBuild(raw){const L=(raw||[]).slice().sort((a,b)=>(+a.at)-(+b.at)),out=[],ap=[];
   L.forEach(m=>{const r=smxParse(m);if(!r)return;
+    if(r.t==='card'){
+      const dup=out.some(o=>o.t==='card'&&o.co===r.co&&o.amt===r.amt&&o.cancel===r.cancel&&Math.abs(o.at-r.at)<=60000&&(!o.merch||!r.merch||o.merch===r.merch));
+      if(!dup)out.push(r);
+      return;
+    }
     if(r.t!=='appt'){out.push(r);return}
     const dayOf=ms=>smxDay(ms);
     const find=(day)=>ap.findIndex(a=>a.org===r.org&&smxDg(a.addr)===smxDg(r.addr)&&dayOf(a.when)===day);
@@ -5532,7 +5608,7 @@ function nhSmx(raw){const q=String(raw||'').trim();if(!q)return null;const s=q.r
   const ask=/언제|왔|와\?|와$|오나|올까|어디|몇|며칠|도착|오늘|내일|있어|알려|보여|확인|뭐|얼마|잡혀|썼|쓴|내역|사용|결제|긁|지출|오지|조회/.test(s);
   if(/인증번호|인증코드|인증문자|otp|일회용비밀번호/i.test(s))return {id:'otp',sc:150,auto:true,label:'인증번호 보기'};
   if(/식당|호텔|항공|기차|비행|숙소|미용|네일|맛집|카페|영화/.test(s))return null;
-  if(/(카드|결제|지출|긁)/.test(s)&&/(얼마|썼|쓴|내역|사용|결제했|긁|지출)/.test(s)){const day=/어제/.test(s)?'yesterday':/이번달|이달/.test(s)?'month':'today';return {id:'card',day,sc:150,auto:true,label:(day==='yesterday'?'어제':day==='month'?'이번 달':'오늘')+' 카드 쓴 돈'}}
+  if(/^(쓴돈|오늘쓴돈|이번달쓴돈|지출|오늘지출|이번달지출|카드내역|카드지출|카드쓴돈|얼마썼어|얼마썼지|얼마썼니|오늘얼마썼어|이번달얼마썼어)$/.test(s)||(/(카드|결제|지출|긁|쓴돈)/.test(s)&&/(얼마|썼|쓴|내역|사용|결제했|긁|지출|보여|알려|확인)/.test(s))){const day=/어제/.test(s)?'yesterday':/이번달|이달/.test(s)?'month':'today';return {id:'card',day,sc:155,auto:true,label:(day==='yesterday'?'어제':day==='month'?'이번 달':'오늘')+' 카드 쓴 돈'}}
   if(/택배|배송|소포|운송장/.test(s))return {id:'parcel',sc:ask?150:60,auto:ask,label:'택배 보기'};
   if(/병원|진료|치과|한의원|내원|검진|의원|예약/.test(s)){if(!/언제|몇시|며칠|몇일|날짜|시간|있어|알려|보여|확인|잡혀|뭐|예약/.test(s)||(/예약/.test(s)&&!/병원|진료|치과|한의원|내원|검진|의원/.test(s)&&!/언제|몇시|며칠|날짜|알려|보여|확인|잡혀|있어/.test(s)))return /병원|진료|치과|한의원|검진/.test(s)?{id:'appt',who:'',sc:60,auto:false,label:'병원 예약 보기'}:null;
     let who='';const m=q.match(/([가-힣]{2,4})(?:이|가|의|은|는)?\s*(?:병원|진료|치과|예약|한의원|의원)/);if(m){who=m[1];if(who.length>2&&/[이가]$/.test(who))who=who.slice(0,-1);if(/^(다음|이번|오늘|내일|다시|우리|제|내|병원|예약|진료|혹시|그|이|저|나의|제가)$/.test(who))who=''}
@@ -5557,7 +5633,7 @@ function smxNeedItem(st){const n=smxNeed(st);return Object.assign({t:'need',k:'n
 const smxOptItem=()=>({t:'opt',k:'opt',ic:'msg',b:'문자 속 할 일 카드',s:'택배·병원 예약·카드 결제·인증번호 문자만 골라 이 폰 안에서 카드로 보여 드려요 · 언제든 끌 수 있어요'});
 function smxGo(act){try{if(act==='get'||act==='launcher'){const u='https://guy06891577-svg.github.io/newniverse-sand/apk/'+(act==='get'?'sms.html':'index.html');if(NATIVE&&NVNative.openUrl)NVNative.openUrl(u)}else if(NATIVE&&NVNative.smsOpenApp)NVNative.smsOpenApp()}catch(_){}}
 // ---- 카드 만들기 ----
-function smxEl(it,o){o=o||{};const f=(it.t==='need'||it.t==='opt'||it.t==='coupon')?it:smxInfo(it,o.now),el=document.createElement('div');el.className='smc pre';if(it.k)el.dataset.k=it.k;
+function smxEl(it,o){o=o||{};const f=(it.t==='need'||it.t==='opt'||it.t==='coupon'||it.t==='cardspend'||it.t==='invite')?it:smxInfo(it,o.now),el=document.createElement('div');el.className='smc pre';if(it.k)el.dataset.k=it.k;
   el.innerHTML=`<span class="ic">${ico(f.ic)}</span><div class="tx"><b></b><small></small></div><div class="ac"></div><div class="meta"></div>`;
   el.querySelector('b').textContent=f.b;const sm=el.querySelector('small');sm.textContent=f.s||'';if(!f.s)sm.style.display='none';
   const ac=el.querySelector('.ac');
@@ -5602,6 +5678,8 @@ async function smxIdle(force){if(!nhOn()){smxIdleOff();return}
   // v47: 오늘 입금·내일 나갈 돈(문자 v10) + 음력 기념일·공휴일 전날 카드 — 홈 카드는 모두 합쳐 최대 2장, 같은 카드는 한 번만
   if(ready){try{const mi=await moneyIdleItems(!!force);if(smxBusy())return;mi.forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}}
   try{calIdleItems().forEach(x=>{if(!SMX.hid[x.k]||SMX.idleEls[x.k])pick.push(x)})}catch(_){}
+  if(ready){try{cardSpendIdleItems(SMX.items||[],now).forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}}
+  if(ready){try{inviteIdleItems(SMX.items||[],now).forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}}
   try{couponIdleItems().forEach(x=>{if(!(dis[x.k]||SMX.hid[x.k]))pick.push(x)})}catch(_){}
   pick=smxCap(pick);
   if(smxBusy())return;
@@ -5610,13 +5688,13 @@ async function smxIdle(force){if(!nhOn()){smxIdleOff();return}
   SMX.idle.style.display='';
   const keys=new Set(pick.map(x=>x.k));
   Object.keys(SMX.idleEls).forEach(k=>{if(!keys.has(k)){const e=SMX.idleEls[k];delete SMX.idleEls[k];smxDissolve(e)}});
-  pick.forEach(it=>{const plain=it.t==='opt'||it.t==='need'||it.t==='cal'||it.t==='money'||it.t==='coupon';
+  pick.forEach(it=>{const plain=it.t==='opt'||it.t==='need'||it.t==='cal'||it.t==='money'||it.t==='coupon'||it.t==='cardspend'||it.t==='invite';
     if(SMX.idleEls[it.k]){if(!plain){const e=SMX.idleEls[it.k],f=smxInfo(it,now);e.querySelector('small').textContent=f.s}return}
     const el=smxEl(it,{now,onGone:()=>{}});SMX.idle.appendChild(el);SMX.idleEls[it.k]=el;
     if(it.t==='cal')calMarkShown(it.k);
-    if(it.t==='money'||it.t==='coupon'){const ac=document.createElement('div');ac.className='ac';const b=document.createElement('button');b.type='button';b.className='bt';b.textContent='닫기';b.onclick=e=>{e.stopPropagation();smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)};ac.appendChild(b);el.insertBefore(ac,el.querySelector('.meta'))}
+    if(it.t==='money'||it.t==='coupon'||it.t==='cardspend'||it.t==='invite'){const ac=document.createElement('div');ac.className='ac';const b=document.createElement('button');b.type='button';b.className='bt';b.textContent='닫기';b.onclick=e=>{e.stopPropagation();smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)};ac.appendChild(b);el.insertBefore(ac,el.querySelector('.meta'))}
     el.addEventListener('pointerdown',e=>e.stopPropagation());
-    el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(it.t==='money'){smxOpenMoney();return}if(it.t==='coupon'){nhCouponDo(it.cid);return}smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)});
+    el.addEventListener('click',e=>{if(e.target.closest('button'))return;if(it.t==='money'){smxOpenMoney();return}if(it.t==='coupon'){nhCouponDo(it.cid);return}if(it.t==='cardspend'){openCardSpendSheet(SMX.items||[],now);return}if(it.t==='invite'){nhSchedOpenUrl(it.url,it.smsText||'');return}smxDisSet(it.k);delete SMX.idleEls[it.k];smxDissolve(el)});
     requestAnimationFrame(()=>{try{bfxBurst(nhRect(el),true,el)}catch(_){}setTimeout(()=>el.classList.remove('pre'),300)});
     const life=it.t==='otp'?Math.max(2000,it.exp-now):plain?40000:18000;
     setTimeout(()=>{if(SMX.idleEls[it.k]===el){delete SMX.idleEls[it.k];if(it.t!=='otp')SMX.hid[it.k]=1;smxDissolve(el)}},life)});
@@ -5650,6 +5728,7 @@ async function nhSmxShow(c){nhCardOff(false);nhWxOff(false);nhSmxOff(false);smxI
       f={ic:'card',b:lab+' 카드 '+smxMoney(tot),s:L.length+'건 · 마지막 '+(last.merch?last.merch+' ':'')+smxMoney(last.amt)};say=lab+' 카드로 모두 '+smxWon(tot)+' 쓰셨어요. '+L.length+'건이에요'}
     else f={ic:'card',b:lab+' 카드 결제 문자가 없어요',s:'받은 승인 문자가 없어요'}}
   if(!el)el=smxEl({t:'info',k:'info'},{});if(f){el.querySelector('.ic').innerHTML=ico(f.ic);el.querySelector('b').textContent=f.b;const s2=el.querySelector('small');s2.textContent=f.s||'';s2.style.display=f.s?'':'none'}
+  if(c.id==='card'&&el){el.addEventListener('click',e=>{if(e.target.closest('button'))return;openCardSpendSheet(items,now)})}
   el.classList.add('pre');mount(el);
   el.dataset.line=say;const mu=nhTtsMute(),m=el.querySelector('.meta');
   m.innerHTML='<span class="src">폰 안에서만 · 뉴니버스 문자</span><span class="note"></span>';
@@ -6228,6 +6307,178 @@ function couponIdleItems(){
   }catch(_){return []}
 }
 window.__nv.coupon={parse:q=>nhCoupon(q),open:nhCouponDo,idle:couponIdleItems,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
+
+// ---- v63 카드 쓴 돈 한 줄 유리 카드 · 상세 시트 ----
+function cardSpendSummary(items,now){
+  now=now==null?smxNow():now;
+  const A=new Date(now),y=A.getFullYear(),mo=A.getMonth(),d0=smxDay(now);
+  const cards=(items||[]).filter(i=>i&&i.t==='card').slice().sort((a,b)=>b.at-a.at);
+  let todayTotal=0,todayCount=0,monthTotal=0,monthCount=0;
+  const todayList=[],monthList=[];
+  cards.forEach(c=>{
+    const dt=new Date(c.at);
+    if(dt.getFullYear()===y&&dt.getMonth()===mo){
+      monthTotal+=c.cancel?-c.amt:c.amt;monthCount++;monthList.push(c);
+    }
+    if(smxDay(c.at)===d0){
+      todayTotal+=c.cancel?-c.amt:c.amt;todayCount++;todayList.push(c);
+    }
+  });
+  return {todayTotal,todayCount,monthTotal,monthCount,todayList,monthList};
+}
+function cardSpendIdleItems(items,now){
+  const s=cardSpendSummary(items,now);
+  if(s.monthCount<=0&&s.todayCount<=0)return [];
+  const d0=smxDay(now==null?smxNow():now);
+  const fmtSigned=v=>(v<0?'−':'')+smxMoney(Math.abs(v));
+  const b=s.todayCount>0?('오늘 '+fmtSigned(s.todayTotal)+' · 이번 달 '+fmtSigned(s.monthTotal)):('이번 달 카드 '+fmtSigned(s.monthTotal));
+  const sub=(s.todayCount>0?'오늘 '+s.todayCount+'건 · ':'')+'이번 달 '+s.monthCount+'건 · 눌러서 내역 보기';
+  return [{t:'cardspend',k:'cardspend:'+d0+':'+s.todayTotal+':'+s.monthTotal+':'+s.monthCount,p:2.3,ic:'card',b,s:sub}];
+}
+function openCardSpendSheet(items,now){
+  const old=document.getElementById('cardSpendSheet');if(old)old.remove();
+  const s=cardSpendSummary(items,now);
+  const fmtSigned=v=>(v<0?'−':'')+smxMoney(Math.abs(v));
+  const sh=document.createElement('div');sh.id='cardSpendSheet';sh.className='nv-sheet';
+  const box=document.createElement('div');box.className='box';
+  const rowsHtml=(s.monthList.length?s.monthList.slice(0,30):[]).map(c=>{
+    const m=(c.merch?c.merch+' · ':'')+c.co+(c.cancel?' · 취소':'');
+    const tm=smxDLabel(c.at,now)+' '+smxTLabel(c.at);
+    return '<div class="item"><div class="l"><b>'+escHtml(m)+'</b><small>'+escHtml(tm)+'</small></div><div class="r'+(c.cancel?' cxl':'')+'">'+(c.cancel?'−':'')+escHtml(smxMoney(c.amt))+'</div></div>';
+  }).join('')||'<div class="item"><div class="l"><b>이번 달 카드 결제 문자가 없어요</b><small>받은 승인·취소 문자만 폰 안에서 집계해요</small></div></div>';
+  box.innerHTML='<div class="shd"><b>카드 쓴 돈 내역</b><button type="button" class="bt" id="csClose">닫기</button></div>'
+    +'<div class="sum"><div class="kpi"><small>오늘 ('+s.todayCount+'건)</small><strong>'+escHtml(fmtSigned(s.todayTotal))+'</strong></div>'
+    +'<div class="kpi"><small>이번 달 ('+s.monthCount+'건)</small><strong>'+escHtml(fmtSigned(s.monthTotal))+'</strong></div></div>'
+    +'<div class="list">'+rowsHtml+'</div>'
+    +'<div style="margin-top:12px;font-size:11.5px;color:rgba(200,214,255,.58)">폰 안에서만 계산한 빠른 확인용이에요 · 정확한 청구 금액은 카드사 앱에서 확인해 주세요</div>';
+  sh.appendChild(box);phone.appendChild(sh);
+  sh.addEventListener('pointerdown',e=>e.stopPropagation());
+  sh.addEventListener('click',e=>{if(e.target===sh)sh.remove()});
+  box.querySelector('#csClose').onclick=e=>{e.stopPropagation();sh.remove()};
+}
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// ---- v63 모바일 청첩장 SMS 홈 카드 + 일정 등록 음성·검색 ----
+function inviteIdleItems(items,now){
+  now=now==null?smxNow():now;
+  const invs=(items||[]).filter(i=>i&&i.t==='invite'&&now-i.at<=14*SMX_DAY).sort((a,b)=>b.at-a.at);
+  if(!invs.length)return [];
+  const top=invs[0];
+  return [{t:'invite',k:'invite:'+top.url,p:1.7,ic:'cal',url:top.url,smsText:(top.m&&top.m.x)||'',b:'모바일 청첩장 · 달력에 넣을까요?',s:'눌러서 날짜와 장소를 확인한 뒤 저장해요'}];
+}
+function nhSched(raw){
+  const s=nhNorm(raw);if(!s)return null;
+  if(/^(일정등록|사진일정|청첩장|모바일청첩장|청첩장등록|안내문|안내문등록|가정통신문|알림장|알림장등록|초대장|초대장등록)(해줘|열어|열어줘|등록|등록해줘|보기)?$/.test(s))return {sc:210};
+  return null;
+}
+function nhSchedGroup(q){const c=nhSched(q);if(!c)return null;return {sc:c.sc,I:{id:'sched',hd:'일정 등록',auto:true,none:''},tiles:[{k:'act',t:'일정 등록',ic:'cal',fn:()=>nhSchedOpen()}],sched:true}}
+function nhSchedOpen(){nhClear(false);if(NATIVE&&window.NVNative&&NVNative.schedOpen){try{NVNative.schedOpen();return}catch(_){}}toast('폰에서 뉴니버스 일정 등록을 열 수 있어요')}
+function nhSchedOpenUrl(url,smsText){nhClear(false);if(NATIVE&&window.NVNative&&NVNative.schedOpenUrl){try{NVNative.schedOpenUrl(url||'',smsText||'');return}catch(_){}}toast('폰에서 모바일 청첩장을 확인할 수 있어요')}
+
+// ---- v63 잠금 풀자마자 딱 한 번 뜨는 「기억 쪽지」 ----
+Object.assign(GLY,{qnote:'M6 4h12a2 2 0 0 1 2 2v8.5L15.5 19H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M15 19v-4.5H19.5 M8 9h8 M8 12.5h5'});
+const QNOTE_KEY='nv_qnote1';
+let qnoteShownThisUnlock=false;
+function qnoteLoad(){try{const a=JSON.parse(localStorage.getItem(QNOTE_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&!x.done&&x.text):[]}catch(_){return []}}
+function qnoteSave(arr){try{localStorage.setItem(QNOTE_KEY,JSON.stringify(arr.slice(0,20)))}catch(_){}}
+function qnoteAdd(text){
+  const t=String(text||'').trim().replace(/[\uD83C-\uDBFF\uDC00-\uDFFF★]/g,'').trim();
+  if(!t)return null;
+  const list=qnoteLoad();
+  const item={id:'qn_'+Date.now()+'_'+Math.floor(Math.random()*999),text:t.slice(0,80),at:Date.now(),done:false};
+  list.push(item);qnoteSave(list);
+  return item;
+}
+function qnoteDone(id){
+  const list=qnoteLoad().filter(x=>x.id!==id);
+  qnoteSave(list);
+}
+function nhQnote(raw){
+  const q=String(raw||'').trim();if(!q)return null;
+  const m=q.match(/^(?:기억\s*쪽지|잠금\s*쪽지|쪽지\s*(?:남겨\s*줘|남기기|추가|적어\s*줘)?|까먹지\s*않게|잊지\s*않게)\s+(.+)$/);
+  if(m&&m[1].trim().length>=2)return {sc:225,mode:'add',text:m[1].trim()};
+  const s=nhNorm(q);
+  if(/^(기억쪽지|잠금쪽지|쪽지|쪽지보기|기억쪽지보기|기억쪽지열어줘|쪽지열어줘)$/.test(s))return {sc:215,mode:'open',text:''};
+  return null;
+}
+function nhQnoteGroup(q){
+  const c=nhQnote(q);if(!c)return null;
+  if(c.mode==='add')return {sc:c.sc,I:{id:'qnote',hd:'기억 쪽지',auto:true,none:''},tiles:[{k:'act',t:'기억 쪽지 남기기',ic:'qnote',fn:()=>nhQnoteAddDo(c.text)}],qnote:true};
+  return {sc:c.sc,I:{id:'qnote',hd:'기억 쪽지',auto:true,none:''},tiles:[{k:'act',t:'기억 쪽지 보기',ic:'qnote',fn:()=>openQnoteSheet()}],qnote:true};
+}
+function nhQnoteAddDo(text){
+  nhClear(false);
+  const it=qnoteAdd(text);
+  if(it)toast('기억 쪽지를 남겼어요 · 다음에 잠금 풀 때 보여 드릴게요');
+}
+function qnoteHideBar(anim){
+  const bar=document.getElementById('nhNoteBar');if(!bar)return;
+  if(anim){bar.querySelectorAll('.qnc').forEach(el=>{try{bfxBurst(nhRect(el),false,el)}catch(_){}el.classList.add('out')});setTimeout(()=>bar.remove(),320)}
+  else bar.remove();
+}
+function qnoteShowOnUnlock(){
+  const list=qnoteLoad();
+  if(!list.length){qnoteHideBar(false);return []}
+  qnoteHideBar(false);
+  const show=list.slice(0,2);
+  const bar=document.createElement('div');bar.id='nhNoteBar';
+  show.forEach(item=>{
+    const el=document.createElement('div');el.className='qnc pre';el.dataset.id=item.id;
+    el.innerHTML='<span class="ic">'+ico('qnote')+'</span><div class="hd">기억 쪽지</div><div class="tx"></div><div class="ac"><button type="button" class="bt" data-act="later">다음에 한 번 더</button><button type="button" class="bt pri" data-act="done">끝</button></div>';
+    el.querySelector('.tx').textContent=item.text;
+    el.addEventListener('pointerdown',e=>e.stopPropagation());
+    el.querySelector('[data-act="done"]').onclick=e=>{
+      e.stopPropagation();qnoteDone(item.id);
+      try{bfxBurst(nhRect(el),false,el)}catch(_){}
+      el.classList.add('out');setTimeout(()=>{el.remove();if(!bar.querySelector('.qnc'))bar.remove()},320);
+      toast('기억 쪽지를 완료했어요');
+    };
+    el.querySelector('[data-act="later"]').onclick=e=>{
+      e.stopPropagation();
+      el.classList.add('out');setTimeout(()=>{el.remove();if(!bar.querySelector('.qnc'))bar.remove()},280);
+      toast('다음에 잠금 풀 때 한 번 더 보여 드릴게요');
+    };
+    bar.appendChild(el);
+    requestAnimationFrame(()=>setTimeout(()=>el.classList.remove('pre'),40));
+  });
+  if(list.length>2){
+    const more=document.createElement('div');more.className='qnc-more';more.textContent='기억 쪽지 '+(list.length-2)+'개 더 있어요';
+    more.onclick=()=>openQnoteSheet();
+    bar.appendChild(more);
+  }
+  phone.appendChild(bar);
+  qnoteShownThisUnlock=true;
+  return show.map(x=>x.id);
+}
+window.NV_onUnlock=function(){
+  qnoteShownThisUnlock=false;
+  if(!nhOn())return;
+  qnoteShowOnUnlock();
+};
+function openQnoteSheet(){
+  nhClear(false);
+  const old=document.getElementById('qnoteSheet');if(old)old.remove();
+  const sh=document.createElement('div');sh.id='qnoteSheet';sh.className='nv-sheet';
+  const box=document.createElement('div');box.className='box';
+  const render=()=>{
+    const list=qnoteLoad();
+    box.innerHTML='<div class="shd"><b>기억 쪽지</b><button type="button" class="bt" id="qnClose">닫기</button></div>'
+      +'<div style="font-size:12.5px;color:rgba(205,220,255,.72);margin-bottom:10px">잠금을 풀면 홈 맨 위에 최대 2개만 딱 한 번 띄워 드려요</div>'
+      +'<div style="display:flex;gap:8px;margin-bottom:14px"><input class="inp" id="qnInp" placeholder="예: 퇴근할 때 우산 챙기기"><button type="button" class="bt pri" id="qnAdd" style="white-space:nowrap">남기기</button></div>'
+      +'<div class="list">'+(list.length?list.map(x=>'<div class="item"><div class="l"><b>'+escHtml(x.text)+'</b></div><button type="button" class="bt" data-del="'+escHtml(x.id)+'">끝</button></div>').join(''):'<div class="item"><div class="l"><b>남겨 둔 기억 쪽지가 없어요</b><small>홈에서 「기억 쪽지 우산 챙기기」처럼 말해도 바로 남아요</small></div></div>')+'</div>';
+    box.querySelector('#qnClose').onclick=()=>sh.remove();
+    const doAdd=()=>{const v=box.querySelector('#qnInp').value;if(qnoteAdd(v)){toast('기억 쪽지를 남겼어요');render()}};
+    box.querySelector('#qnAdd').onclick=doAdd;
+    box.querySelector('#qnInp').addEventListener('keydown',e=>{if(e.key==='Enter')doAdd()});
+    box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{qnoteDone(b.dataset.del);render()});
+  };
+  render();sh.appendChild(box);phone.appendChild(sh);
+  sh.addEventListener('pointerdown',e=>e.stopPropagation());
+  sh.addEventListener('click',e=>{if(e.target===sh)sh.remove()});
+}
+window.__nv.cardspend={parse:smxCard,summary:cardSpendSummary,idle:cardSpendIdleItems,open:openCardSpendSheet};
+window.__nv.sched={invite:smxInvite,idle:inviteIdleItems,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
+window.__nv.qnote={parse:nhQnote,add:qnoteAdd,list:qnoteLoad,done:qnoteDone,unlock:()=>window.NV_onUnlock(),open:openQnoteSheet,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
 window.__nv.clock={parse:clkParse,num:clkNum,days:clkDays,go:clkGo,group:q=>nhClockGroup(q),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a&&(x.a.__base||x.a).pkg)),clock:r.top&&r.top.clock?r.top.clock:null}}};
 window.__nv.bq={parse:bqParse,koNum:bqKoNum,nameSide:bqNameSide,twin:bqTwin,lm:bqLmOf,seqRead:b=>bqSeqRead({code:200,body:b}),sideOf:(s,list,R)=>bqSideOf(s,list||[],R||''),sides:()=>BQ.res&&BQ.res.sides?BQ.res.sides.map(sd=>({node:sd.s.nodeid,name:sd.s.nodenm,near:sd.near,label:sd.lab.label,src:sd.lab.src,items:sd.items.map(x=>x.routeno)})):null,bis:b=>bqBisRead({code:200,body:b}),relay:bqRelayRead,ask:(q,o)=>{const p=typeof q==='string'?bqParse(q):q;return bqAsk(p,o||{})},retry:bqRetry,say:t=>nhSayKo(bqSay(t)),
   st:()=>({busy:BQ.busy,res:BQ.res&&{kind:BQ.res.kind,title:BQ.res.title||'',say:BQ.res.say||'',line:bqLine(BQ.p,BQ.res),old:!!BQ.res.old,loc:BQ.res.loc||'',stop:BQ.res.stop&&BQ.res.stop.nodenm||'',destUnk:!!BQ.res.destUnk,pick:BQ.res.pickId||'',sug:BQ.res.sug&&BQ.res.sug.nodenm||'',rows:(BQ.res.rows||[]).map(r=>r.x.routeno+'@'+r.s.nodenm)},card:BQ.el?{title:BQ.el.querySelector('.tx b').textContent,sub:BQ.el.querySelector('.tx small').textContent,html:BQ.el.innerHTML,line:BQ.el.dataset.line||'',kind:BQ.el.dataset.kind||''}:null,rateUntil:BQ.rateUntil,failN:BQ.failN}),

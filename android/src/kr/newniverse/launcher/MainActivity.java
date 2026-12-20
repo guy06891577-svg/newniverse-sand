@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p){ fileCb=cb; try{ startActivityForResult(p.createIntent(), 77);}catch(Exception e){fileCb=null;return false;} return true; }
     });
     web.setWebViewClient(new WebViewClient(){
-      @Override public void onPageFinished(WebView v,String u){ pageReady=true; }
+      @Override public void onPageFinished(WebView v,String u){ pageReady=true; deliverUnlock(); }
       // 화면 그리는 엔진이 죽어도 런처 전체가 꺼지지 않게: 새 WebView로 다시 띄움
       @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d){ android.util.Log.w("NVWeb","renderer gone crash="+d.didCrash()); ui.post(()->recreate()); return true; }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){ Uri u=r.getUrl(); if("file".equals(u.getScheme()))return false; try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){} return true; }
@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
     regTorch();
     NotifService.onChange=()->{ ui.removeCallbacks(notifPing); ui.postDelayed(notifPing,250); };
     regSms();
+    regUnlock();
   }
   static final String SMSPKG="kr.newniverse.sms", SMS_PERM="kr.newniverse.permission.SMS_FEED";
   boolean openSms(boolean calPerm){ try{ Intent i=getPackageManager().getLaunchIntentForPackage(SMSPKG); if(i==null) return false; if(calPerm) i.putExtra("calperm",true); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return true; }catch(Exception e){ return false; } }
@@ -92,6 +93,14 @@ public class MainActivity extends Activity {
   /** 뉴니버스 문자가 보내는 '새 문자 왔음' 신호(내용 없음). 같은 서명 앱만 보낼 수 있음 */
   void regSms(){ try{ IntentFilter f=new IntentFilter("kr.newniverse.sms.action.NEW");
       if(Build.VERSION.SDK_INT>=33) registerReceiver(smsRx,f,SMS_PERM,null,Context.RECEIVER_EXPORTED); else registerReceiver(smsRx,f,SMS_PERM,null); }catch(Exception e){} }
+  // v63: 잠금 해제(ACTION_USER_PRESENT) 때 홈 맨 위에 기억 쪽지를 딱 한 번 띄우기 위한 신호
+  volatile boolean unlockPending=false;
+  final BroadcastReceiver unlockRx=new BroadcastReceiver(){ @Override public void onReceive(Context c,Intent i){
+    if(Intent.ACTION_USER_PRESENT.equals(i.getAction())){ unlockPending=true; deliverUnlock(); }
+  } };
+  void regUnlock(){ try{ IntentFilter f=new IntentFilter(Intent.ACTION_USER_PRESENT);
+      if(Build.VERSION.SDK_INT>=33) registerReceiver(unlockRx,f,Context.RECEIVER_NOT_EXPORTED); else registerReceiver(unlockRx,f); }catch(Exception e){} }
+  void deliverUnlock(){ if(!unlockPending||!pageReady) return; unlockPending=false; js("window.NV_onUnlock&&NV_onUnlock()"); }
   final Runnable notifPing=()->js("window.NV_onNotif&&NV_onNotif()");
   ValueCallback<Uri[]> fileCb;
   @Override protected void onActivityResult(int req,int res,Intent data){ if(req==REQ_SPEECH){ speechResult(res,data); return; } if(widgetResult(req,res)) return; if(req==REQ_EXP||req==REQ_IMP){ bakResult(req,res,data); return; } if(req==REQ_MEET){ String a=pendMeet; pendMeet=""; js("window.NV_onMeet&&NV_onMeet("+MeetingLink.result(a,res,data)+")"); return; } if(req==REQ_DRIVE){ String a=pendDrive; pendDrive=""; js("window.NV_onDrive&&NV_onDrive('"+a+"',"+(res==RESULT_OK?1:0)+")"); return; } if(req==77&&fileCb!=null){ fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)); fileCb=null; } else super.onActivityResult(req,res,data); }
@@ -115,7 +124,7 @@ public class MainActivity extends Activity {
       la.registerCallback(laCb,ui);
     }catch(Exception e){ android.util.Log.w("NVWeb","launcherapps",e); }
   }
-  @Override protected void onDestroy(){ try{ if(nvTts!=null) nvTts.destroy(); }catch(Exception e){} try{unregisterReceiver(pkgRx);}catch(Exception e){} try{unregisterReceiver(smsRx);}catch(Exception e){}
+  @Override protected void onDestroy(){ try{ if(nvTts!=null) nvTts.destroy(); }catch(Exception e){} try{unregisterReceiver(pkgRx);}catch(Exception e){} try{unregisterReceiver(smsRx);}catch(Exception e){} try{unregisterReceiver(unlockRx);}catch(Exception e){}
     try{ if(laCb!=null) ((android.content.pm.LauncherApps)getSystemService(Context.LAUNCHER_APPS_SERVICE)).unregisterCallback(laCb);}catch(Exception e){} super.onDestroy(); }
 
   // 상태 표시줄(시계·배터리)은 폰 것을 그대로 보이고, 시스템 내비 바는 숨겨 뉴니버스 내비 바와 겹치지 않게 함.
@@ -129,7 +138,7 @@ public class MainActivity extends Activity {
       c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS); }
   }
   @Override public void onWindowFocusChanged(boolean h){ super.onWindowFocusChanged(h); if(h) applyBars(); }
-  @Override protected void onResume(){ super.onResume(); applyBars(); netWatch(true); notifRebind(); try{ if(nvTts!=null) nvTts.onHostResume(); }catch(Exception e){} js("window.NV_onResume&&NV_onResume()"); }
+  @Override protected void onResume(){ super.onResume(); applyBars(); netWatch(true); notifRebind(); try{ if(nvTts!=null) nvTts.onHostResume(); }catch(Exception e){} js("window.NV_onResume&&NV_onResume()"); deliverUnlock(); }
   @Override protected void onPause(){ super.onPause(); netWatch(false); speechCancel(); js("window.NV_onPause&&NV_onPause()"); }
   static final int REQ_LOC=7301;
   static final int REQ_EXP=7302, REQ_IMP=7303, REQ_CON=7304, REQ_MIC=7305, REQ_SPEECH=7306;
@@ -935,6 +944,31 @@ public class MainActivity extends Activity {
     @JavascriptInterface public String couponHomeCards(){
       try{ return new kr.newniverse.coupon.CouponStore(getFilesDir()).homeCardsJson(System.currentTimeMillis()); }
       catch(Exception e){ return "[]"; }
+    }
+    /** v63 일정 등록: 사진 고르기·모바일 청첩장 주소 입력 화면 열기 */
+    @JavascriptInterface public boolean schedOpen(){
+      ui.post(()->{
+        try{ startActivity(new Intent(MainActivity.this,kr.newniverse.sched.SchedActivity.class)); }
+        catch(Exception e){ js("window.NV_toast&&NV_toast('일정 등록을 열지 못했어요')"); }
+      });
+      return true;
+    }
+    /** v63 모바일 청첩장·초대장 링크를 열어 확인 카드 띄우기 */
+    @JavascriptInterface public boolean schedOpenUrl(String url, String smsText){
+      ui.post(()->{
+        try{
+          Intent i=new Intent(MainActivity.this,kr.newniverse.sched.SchedActivity.class);
+          if(url!=null&&!url.isEmpty()) i.putExtra(kr.newniverse.sched.SchedActivity.EXTRA_URL,url);
+          if(smsText!=null&&!smsText.isEmpty()) i.putExtra(kr.newniverse.sched.SchedActivity.EXTRA_SMS_TEXT,smsText);
+          startActivity(i);
+        }catch(Exception e){ js("window.NV_toast&&NV_toast('일정 등록을 열지 못했어요')"); }
+      });
+      return true;
+    }
+    /** v63 SMS 본문에서 안전한 모바일 청첩장·초대장 주소만 추출 */
+    @JavascriptInterface public String schedExtractInviteUrl(String smsText){
+      try{ return kr.newniverse.sched.SchedParser.extractInviteUrl(smsText); }
+      catch(Exception e){ return ""; }
     }
     @JavascriptInterface public boolean isDefaultHome(){ Intent i=new Intent(Intent.ACTION_MAIN); i.addCategory(Intent.CATEGORY_HOME); ResolveInfo r=getPackageManager().resolveActivity(i,PackageManager.MATCH_DEFAULT_ONLY); return r!=null&&r.activityInfo!=null&&getPackageName().equals(r.activityInfo.packageName); }
   }

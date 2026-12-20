@@ -28,6 +28,9 @@
   <!-- v47: 음력 기념일 알림 (전날·당일 아침). 알림 권한은 기념일을 등록할 때 한 번만 묻고, 부팅 뒤 알람을 다시 걸기 위해 부팅 완료 신호를 받음 -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <!-- v63: 종이 안내문·청첩장·모바일 청첩장 일정 등록 (달력에 넣을 때만 물어봄) -->
+  <uses-permission android:name="android.permission.READ_CALENDAR"/>
+  <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
   <queries>
     <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
@@ -133,5 +136,25 @@
     <receiver android:name="kr.newniverse.coupon.CouponAlarm" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>
+    <!-- v63 종이 안내문·청첩장 사진 + 모바일 청첩장 링크 일정 등록 (:ocr 프로세스 재활용) -->
+    <activity android:name="kr.newniverse.sched.SchedActivity" android:exported="false" android:launchMode="singleTop"
+        android:theme="@style/NV" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize"/>
+    <activity-alias android:name="kr.newniverse.sched.SchedShareAlias" android:targetActivity="kr.newniverse.sched.SchedActivity"
+        android:exported="true" android:label="뉴니버스 일정 등록" android:icon="@mipmap/ic_launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="image/*"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
+      </intent-filter>
+    </activity-alias>
+    <activity android:name="kr.newniverse.sched.SchedScanActivity" android:exported="false" android:process=":ocr"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|density|screenLayout|smallestScreenSize"/>
   </application>
 </manifest>
