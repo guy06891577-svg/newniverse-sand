@@ -12,8 +12,8 @@ def ok(k,v,extra=None):
 
 MOCK=r'''
 window.NVSet={
-  version:()=>'2-test',
-  appVer:()=>JSON.stringify({vn:'2-test',vc:2,label:'버전 v2 (2)'}),
+  version:()=>'3-test',
+  appVer:()=>JSON.stringify({vn:'3-test',vc:3,label:'버전 v3 (3)'}),
   state:()=>JSON.stringify({wifi:true,canWrite:true,bright:50,autoBright:false,ringer:'normal',hasFlash:false}),
   info:()=>JSON.stringify({bat:80,charging:false,stUsed:32e9,stTotal:128e9,model:'Galaxy',android:'14'}),
   nvApps:()=>'[]', vibrate:()=>{}
@@ -33,7 +33,7 @@ async def main():
             pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.goto(U); await pg.wait_for_timeout(400)
             vt=await pg.inner_text('#foot')
-            ok('version line', vt.startswith('버전 v2 (2)'), vt)
+            ok('version line', vt.startswith('버전 v3 (3)'), vt)
             ok('visible at bottom', await pg.is_visible('#foot'))
             html=open(os.path.join(ROOT,'www','index.html'),encoding='utf-8').read()
             ok('no yuni', not re.search('유니(?!버스)', html))

@@ -11,6 +11,10 @@
     <package android:name="kr.newniverse.launcher"/>
     <package android:name="kr.newniverse.phone"/>
     <package android:name="kr.newniverse.sms"/>
+    <package android:name="kr.newniverse.memo"/>
+    <package android:name="kr.newniverse.calendar"/>
+    <package android:name="kr.newniverse.gallery"/>
+    <package android:name="kr.newniverse.clock"/>
     <package android:name="kr.newniverse.calc"/>
   </queries>
   <application android:label="뉴니버스 설정" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"

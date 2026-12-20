@@ -43,6 +43,10 @@ class Bridge {
     {"launcher","뉴니버스 런처","kr.newniverse.launcher"},
     {"phone","뉴니버스 전화","kr.newniverse.phone"},
     {"sms","뉴니버스 문자","kr.newniverse.sms"},
+    {"memo","뉴니버스 빠른 메모","kr.newniverse.memo"},
+    {"calendar","뉴니버스 달력","kr.newniverse.calendar"},
+    {"gallery","뉴니버스 갤러리","kr.newniverse.gallery"},
+    {"clock","뉴니버스 시계","kr.newniverse.clock"},
     {"calc","뉴니버스 계산기","kr.newniverse.calc"}
   };
 
