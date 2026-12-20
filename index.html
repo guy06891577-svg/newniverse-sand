@@ -673,6 +673,11 @@
   .nv-sheet .item .r.cxl{color:#9cc4ff}
   .nv-sheet .inp{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:15px;border:1px solid rgba(155,140,255,.42);background:rgba(11,10,28,.65);color:#fff;font:500 14.5px/1.3 var(--nv-font,system-ui,sans-serif);outline:none}
   .nv-sheet .bt{padding:9px 14px;border-radius:14px;border:1px solid rgba(165,190,255,.38);background:rgba(255,255,255,.09);color:#eaf2ff;font:600 13px/1 var(--nv-font,system-ui,sans-serif)}
+  .nv-sheet .cs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .nv-sheet .cs-chip{padding:8px 12px;border-radius:14px;border:1px solid rgba(165,190,255,.36);background:rgba(255,255,255,.07);color:#e6eeff;font:600 12.5px/1.1 var(--nv-font,system-ui,sans-serif)}
+  .nv-sheet .cs-chip.on{background:linear-gradient(135deg,rgba(127,231,255,.55),rgba(155,140,255,.6));border-color:rgba(200,210,255,.7);color:#0b0a1c}
+  .nv-sheet .cs-chip:active{transform:scale(.96)}
+  .nv-sheet .cs-sel{font:600 13px/1.3 var(--nv-font,system-ui,sans-serif);color:rgba(215,230,255,.88);margin:0 0 8px}
   .nv-sheet .bt.pri{background:linear-gradient(135deg,#7fe7ff,#9b8cff);border-color:transparent;color:#0b0a1c;font-weight:700}
   .smc .rw em{font-style:normal;text-align:right;min-width:0;overflow-wrap:anywhere}
   .smc .rw .rx{flex:0 0 auto;width:30px;height:30px;margin:-6px -4px -6px 0;border-radius:15px;border:0;background:transparent;color:rgba(225,232,255,.72);display:grid;place-items:center}
@@ -5608,7 +5613,7 @@ function nhSmx(raw){const q=String(raw||'').trim();if(!q)return null;const s=q.r
   const ask=/언제|왔|와\?|와$|오나|올까|어디|몇|며칠|도착|오늘|내일|있어|알려|보여|확인|뭐|얼마|잡혀|썼|쓴|내역|사용|결제|긁|지출|오지|조회/.test(s);
   if(/인증번호|인증코드|인증문자|otp|일회용비밀번호/i.test(s))return {id:'otp',sc:150,auto:true,label:'인증번호 보기'};
   if(/식당|호텔|항공|기차|비행|숙소|미용|네일|맛집|카페|영화/.test(s))return null;
-  if(/^(쓴돈|오늘쓴돈|이번달쓴돈|지출|오늘지출|이번달지출|카드내역|카드지출|카드쓴돈|얼마썼어|얼마썼지|얼마썼니|오늘얼마썼어|이번달얼마썼어)$/.test(s)||(/(카드|결제|지출|긁|쓴돈)/.test(s)&&/(얼마|썼|쓴|내역|사용|결제했|긁|지출|보여|알려|확인)/.test(s))){const day=/어제/.test(s)?'yesterday':/이번달|이달/.test(s)?'month':'today';return {id:'card',day,sc:155,auto:true,label:(day==='yesterday'?'어제':day==='month'?'이번 달':'오늘')+' 카드 쓴 돈'}}
+  if(/^(쓴돈|오늘쓴돈|이번달쓴돈|지출|오늘지출|이번달지출|카드내역|카드지출|카드쓴돈|얼마썼어|얼마썼지|얼마썼니|오늘얼마썼어|이번달얼마썼어)$/.test(s)||(/(카드|결제|지출|긁|쓴돈)/.test(s)&&/(얼마|썼|쓴|내역|사용|결제했|긁|지출|보여|알려|확인)/.test(s))){const day=/어제/.test(s)?'yesterday':/이번달|이달/.test(s)?'month':'today';const co=cardSpendCoFromQuery(q);return {id:'card',day,co,sc:co?160:155,auto:true,label:(day==='yesterday'?'어제':day==='month'?'이번 달':'오늘')+' 카드 쓴 돈'}}
   if(/택배|배송|소포|운송장/.test(s))return {id:'parcel',sc:ask?150:60,auto:ask,label:'택배 보기'};
   if(/병원|진료|치과|한의원|내원|검진|의원|예약/.test(s)){if(!/언제|몇시|며칠|몇일|날짜|시간|있어|알려|보여|확인|잡혀|뭐|예약/.test(s)||(/예약/.test(s)&&!/병원|진료|치과|한의원|내원|검진|의원/.test(s)&&!/언제|몇시|며칠|날짜|알려|보여|확인|잡혀|있어/.test(s)))return /병원|진료|치과|한의원|검진/.test(s)?{id:'appt',who:'',sc:60,auto:false,label:'병원 예약 보기'}:null;
     let who='';const m=q.match(/([가-힣]{2,4})(?:이|가|의|은|는)?\s*(?:병원|진료|치과|예약|한의원|의원)/);if(m){who=m[1];if(who.length>2&&/[이가]$/.test(who))who=who.slice(0,-1);if(/^(다음|이번|오늘|내일|다시|우리|제|내|병원|예약|진료|혹시|그|이|저|나의|제가)$/.test(who))who=''}
@@ -5728,7 +5733,8 @@ async function nhSmxShow(c){nhCardOff(false);nhWxOff(false);nhSmxOff(false);smxI
       f={ic:'card',b:lab+' 카드 '+smxMoney(tot),s:L.length+'건 · 마지막 '+(last.merch?last.merch+' ':'')+smxMoney(last.amt)};say=lab+' 카드로 모두 '+smxWon(tot)+' 쓰셨어요. '+L.length+'건이에요'}
     else f={ic:'card',b:lab+' 카드 결제 문자가 없어요',s:'받은 승인 문자가 없어요'}}
   if(!el)el=smxEl({t:'info',k:'info'},{});if(f){el.querySelector('.ic').innerHTML=ico(f.ic);el.querySelector('b').textContent=f.b;const s2=el.querySelector('small');s2.textContent=f.s||'';s2.style.display=f.s?'':'none'}
-  if(c.id==='card'&&el){el.addEventListener('click',e=>{if(e.target.closest('button'))return;openCardSpendSheet(items,now)})}
+  if(c.id==='card'&&el){el.addEventListener('click',e=>{if(e.target.closest('button'))return;openCardSpendSheet(items,now,c.co||'')})}
+  if(c.id==='card'&&c.co){try{openCardSpendSheet(items,now,c.co)}catch(_){}}
   el.classList.add('pre');mount(el);
   el.dataset.line=say;const mu=nhTtsMute(),m=el.querySelector('.meta');
   m.innerHTML='<span class="src">폰 안에서만 · 뉴니버스 문자</span><span class="note"></span>';
@@ -6315,47 +6321,85 @@ function cardSpendSummary(items,now){
   const cards=(items||[]).filter(i=>i&&i.t==='card').slice().sort((a,b)=>b.at-a.at);
   let todayTotal=0,todayCount=0,monthTotal=0,monthCount=0;
   const todayList=[],monthList=[];
+  const coMap=new Map();
   cards.forEach(c=>{
     const dt=new Date(c.at);
     if(dt.getFullYear()===y&&dt.getMonth()===mo){
       monthTotal+=c.cancel?-c.amt:c.amt;monthCount++;monthList.push(c);
+      const co=c.co||'카드';
+      const e=coMap.get(co)||{co,monthTotal:0,monthCount:0,todayTotal:0,todayCount:0,latestAt:0};
+      e.monthTotal+=c.cancel?-c.amt:c.amt;e.monthCount++;e.latestAt=Math.max(e.latestAt,c.at);
+      coMap.set(co,e);
     }
     if(smxDay(c.at)===d0){
       todayTotal+=c.cancel?-c.amt:c.amt;todayCount++;todayList.push(c);
+      const e=coMap.get(c.co||'카드');
+      if(e){e.todayTotal+=c.cancel?-c.amt:c.amt;e.todayCount++}
     }
   });
-  return {todayTotal,todayCount,monthTotal,monthCount,todayList,monthList};
+  // v64: 카드사별 이번 달 합계(금액 큰 순) + 가장 최근 결제 카드사
+  const byCompany=[...coMap.values()].sort((a,b)=>b.monthTotal-a.monthTotal||b.latestAt-a.latestAt||a.co.localeCompare(b.co,'ko'));
+  const inMonth=cards.find(c=>{const dt=new Date(c.at);return dt.getFullYear()===y&&dt.getMonth()===mo});
+  const latestCo=inMonth?(inMonth.co||'카드'):(cards.length?(cards[0].co||'카드'):'');
+  const le=coMap.get(latestCo);
+  const latestCoMonthTotal=le?le.monthTotal:0;
+  return {todayTotal,todayCount,monthTotal,monthCount,todayList,monthList,byCompany,latestCo,latestCoMonthTotal};
 }
 function cardSpendIdleItems(items,now){
   const s=cardSpendSummary(items,now);
   if(s.monthCount<=0&&s.todayCount<=0)return [];
   const d0=smxDay(now==null?smxNow():now);
   const fmtSigned=v=>(v<0?'−':'')+smxMoney(Math.abs(v));
-  const b=s.todayCount>0?('오늘 '+fmtSigned(s.todayTotal)+' · 이번 달 '+fmtSigned(s.monthTotal)):('이번 달 카드 '+fmtSigned(s.monthTotal));
-  const sub=(s.todayCount>0?'오늘 '+s.todayCount+'건 · ':'')+'이번 달 '+s.monthCount+'건 · 눌러서 내역 보기';
-  return [{t:'cardspend',k:'cardspend:'+d0+':'+s.todayTotal+':'+s.monthTotal+':'+s.monthCount,p:2.3,ic:'card',b,s:sub}];
+  let b;
+  if(s.monthCount<=0)b='오늘 '+fmtSigned(s.todayTotal);
+  else if(s.byCompany.length>=2&&s.latestCo)b=s.latestCo+' 이번 달 '+fmtSigned(s.latestCoMonthTotal)+' · 전체 '+fmtSigned(s.monthTotal);
+  else{const co=s.byCompany.length?s.byCompany[0].co:'카드';b=co+' 이번 달 '+fmtSigned(s.monthTotal)+(s.todayCount>0?' · 오늘 '+fmtSigned(s.todayTotal):'')}
+  const sub=(s.todayCount>0?'오늘 '+s.todayCount+'건 · ':'')+'이번 달 '+s.monthCount+'건 · '+(s.byCompany.length>=2?'카드사 '+s.byCompany.length+'곳 · ':'')+'눌러서 카드사별 내역 보기';
+  return [{t:'cardspend',k:'cardspend:'+d0+':'+s.todayTotal+':'+s.monthTotal+':'+s.monthCount+':'+(s.latestCo||''),p:2.3,ic:'card',b,s:sub}];
 }
-function openCardSpendSheet(items,now){
+function openCardSpendSheet(items,now,filterCo){
   const old=document.getElementById('cardSpendSheet');if(old)old.remove();
   const s=cardSpendSummary(items,now);
   const fmtSigned=v=>(v<0?'−':'')+smxMoney(Math.abs(v));
+  let sel=filterCo&&s.byCompany.some(x=>x.co===filterCo)?filterCo:'';
   const sh=document.createElement('div');sh.id='cardSpendSheet';sh.className='nv-sheet';
   const box=document.createElement('div');box.className='box';
-  const rowsHtml=(s.monthList.length?s.monthList.slice(0,30):[]).map(c=>{
-    const m=(c.merch?c.merch+' · ':'')+c.co+(c.cancel?' · 취소':'');
-    const tm=smxDLabel(c.at,now)+' '+smxTLabel(c.at);
-    return '<div class="item"><div class="l"><b>'+escHtml(m)+'</b><small>'+escHtml(tm)+'</small></div><div class="r'+(c.cancel?' cxl':'')+'">'+(c.cancel?'−':'')+escHtml(smxMoney(c.amt))+'</div></div>';
-  }).join('')||'<div class="item"><div class="l"><b>이번 달 카드 결제 문자가 없어요</b><small>받은 승인·취소 문자만 폰 안에서 집계해요</small></div></div>';
   box.innerHTML='<div class="shd"><b>카드 쓴 돈 내역</b><button type="button" class="bt" id="csClose">닫기</button></div>'
-    +'<div class="sum"><div class="kpi"><small>오늘 ('+s.todayCount+'건)</small><strong>'+escHtml(fmtSigned(s.todayTotal))+'</strong></div>'
-    +'<div class="kpi"><small>이번 달 ('+s.monthCount+'건)</small><strong>'+escHtml(fmtSigned(s.monthTotal))+'</strong></div></div>'
-    +'<div class="list">'+rowsHtml+'</div>'
+    +'<div class="sum"><div class="kpi"><small>오늘 전체 ('+s.todayCount+'건)</small><strong>'+escHtml(fmtSigned(s.todayTotal))+'</strong></div>'
+    +'<div class="kpi"><small>이번 달 전체 카드 ('+s.monthCount+'건)</small><strong>'+escHtml(fmtSigned(s.monthTotal))+'</strong></div></div>'
+    +(s.byCompany.length?'<div class="cs-chips" id="csChips" role="group" aria-label="카드사별 이번 달 합계"></div>':'')
+    +'<div class="cs-sel" id="csSel"></div>'
+    +'<div class="list" id="csList"></div>'
     +'<div style="margin-top:12px;font-size:11.5px;color:rgba(200,214,255,.58)">폰 안에서만 계산한 빠른 확인용이에요 · 정확한 청구 금액은 카드사 앱에서 확인해 주세요</div>';
+  const render=()=>{
+    const chips=box.querySelector('#csChips');
+    if(chips){
+      chips.innerHTML='';
+      const mk=(co,label)=>{const b=document.createElement('button');b.type='button';b.className='cs-chip'+(sel===co?' on':'');b.dataset.co=co;b.textContent=label;b.setAttribute('aria-pressed',sel===co?'true':'false');
+        b.onclick=e=>{e.stopPropagation();sel=co;render()};chips.appendChild(b)};
+      mk('','전체 ('+fmtSigned(s.monthTotal)+')');
+      s.byCompany.forEach(x=>mk(x.co,x.co+' ('+fmtSigned(x.monthTotal)+')'));
+    }
+    const L=sel?s.monthList.filter(c=>(c.co||'카드')===sel):s.monthList;
+    const e=sel?s.byCompany.find(x=>x.co===sel):null;
+    box.querySelector('#csSel').textContent=e?(sel+' 이번 달 '+fmtSigned(e.monthTotal)+' · '+e.monthCount+'건 · 오늘 '+fmtSigned(e.todayTotal)):'';
+    box.querySelector('#csSel').style.display=e?'':'none';
+    box.querySelector('#csList').innerHTML=(L.length?L.slice(0,60):[]).map(c=>{
+      const m=(c.merch?c.merch+' · ':'')+(c.co||'카드')+(c.cancel?' · 취소':'');
+      const tm=smxDLabel(c.at,now)+' '+smxTLabel(c.at);
+      return '<div class="item" data-co="'+escHtml(c.co||'카드')+'"><div class="l"><b>'+escHtml(m)+'</b><small>'+escHtml(tm)+'</small></div><div class="r'+(c.cancel?' cxl':'')+'">'+(c.cancel?'−':'')+escHtml(smxMoney(c.amt))+'</div></div>';
+    }).join('')||'<div class="item"><div class="l"><b>'+(sel?escHtml(sel)+' 이번 달 결제 문자가 없어요':'이번 달 카드 결제 문자가 없어요')+'</b><small>받은 승인·취소 문자만 폰 안에서 집계해요</small></div></div>';
+    sh.dataset.co=sel;
+  };
   sh.appendChild(box);phone.appendChild(sh);
+  render();
   sh.addEventListener('pointerdown',e=>e.stopPropagation());
   sh.addEventListener('click',e=>{if(e.target===sh)sh.remove()});
   box.querySelector('#csClose').onclick=e=>{e.stopPropagation();sh.remove()};
 }
+// v64: 말·글에서 특정 카드사 찾기 (「삼성카드 쓴 돈」「신한 이번 달 지출」)
+const CS_CO_ALIAS=[['KB국민',/KB국민|국민카드|국민\s*카드|KB카드|KB\s*카드/i],['NH농협',/NH농협|농협카드|농협\s*카드|NH카드|NH\s*카드/i],['BC',/BC카드|BC\s*카드|비씨/i],['카카오뱅크',/카카오뱅크|카뱅/],['토스뱅크',/토스뱅크|토스\s*카드/],['IBK기업',/IBK|기업은행|기업카드/i],['신한',/신한/],['삼성',/삼성\s*카드/],['현대',/현대\s*카드/],['롯데',/롯데\s*카드/],['하나',/하나\s*카드/],['우리',/우리\s*카드/],['케이뱅크',/케이뱅크/],['씨티',/씨티/]];
+function cardSpendCoFromQuery(q){const s=String(q||'');for(const [co,re] of CS_CO_ALIAS)if(re.test(s))return co;return ''}
 function escHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 // ---- v63 모바일 청첩장 SMS 홈 카드 + 일정 등록 음성·검색 ----
@@ -6476,7 +6520,7 @@ function openQnoteSheet(){
   sh.addEventListener('pointerdown',e=>e.stopPropagation());
   sh.addEventListener('click',e=>{if(e.target===sh)sh.remove()});
 }
-window.__nv.cardspend={parse:smxCard,summary:cardSpendSummary,idle:cardSpendIdleItems,open:openCardSpendSheet};
+window.__nv.cardspend={parse:smxCard,summary:cardSpendSummary,idle:cardSpendIdleItems,open:openCardSpendSheet,co:cardSpendCoFromQuery,sheetCo:()=>{const s=document.getElementById('cardSpendSheet');if(!s)return null;const on=s.querySelector('.cs-chip.on');return on?on.dataset.co:''}};
 window.__nv.sched={invite:smxInvite,idle:inviteIdleItems,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
 window.__nv.qnote={parse:nhQnote,add:qnoteAdd,list:qnoteLoad,done:qnoteDone,unlock:()=>window.NV_onUnlock(),open:openQnoteSheet,match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:'app')}}};
 window.__nv.clock={parse:clkParse,num:clkNum,days:clkDays,go:clkGo,group:q=>nhClockGroup(q),match:q=>{const r=nhMatch(q);return {id:r.top&&r.top.I&&r.top.I.id,auto:!!(r.top&&r.top.I&&r.top.I.auto),sc:r.top?r.top.sc:0,tiles:(r.tiles||[]).map(x=>x.k==='act'?'act:'+x.t:(x.a&&(x.a.__base||x.a).pkg)),clock:r.top&&r.top.clock?r.top.clock:null}}};
