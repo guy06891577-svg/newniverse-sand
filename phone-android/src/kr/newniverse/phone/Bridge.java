@@ -34,6 +34,7 @@ class Bridge {
       p.put("wlog",Nv.has(a,Manifest.permission.WRITE_CALL_LOG)); p.put("contacts",Nv.has(a,Manifest.permission.READ_CONTACTS));
       p.put("notif",Build.VERSION.SDK_INT<33||Nv.has(a,Manifest.permission.POST_NOTIFICATIONS));
       p.put("mic",Nv.has(a,Manifest.permission.RECORD_AUDIO)); p.put("wcontacts",Nv.has(a,Manifest.permission.WRITE_CONTACTS)); p.put("cal",Nv.has(a,Manifest.permission.READ_CALENDAR));
+      p.put("sms",Nv.has(a,Manifest.permission.READ_SMS));   // v13
       o.put("perms",p);
       boolean fsi=true; if(Build.VERSION.SDK_INT>=34){ NotificationManager nm=a.getSystemService(NotificationManager.class); fsi=nm!=null&&nm.canUseFullScreenIntent(); }
       o.put("fsi",fsi); o.put("inCall",CallService.inCall()); o.put("sdk",Build.VERSION.SDK_INT); o.put("ver",Nv.VER);
@@ -288,4 +289,16 @@ class Bridge {
   @JavascriptInterface public void calAsk(){ a.runOnUiThread(()->{ if(Nv.has(a,Manifest.permission.READ_CALENDAR)&&Nv.has(a,Manifest.permission.WRITE_CALENDAR)){ CalWatch.reschedule(a); js("window.NV_perm&&NV_perm('cal',true)"); } else a.requestPermissions(new String[]{Manifest.permission.READ_CALENDAR,Manifest.permission.WRITE_CALENDAR},MainActivity.RQ_CAL); }); }
   @JavascriptInterface public String calOn(String key,long end){ return CalWatch.turnOn(a,key,end).toString(); }
   @JavascriptInterface public void calNo(String key){ if(key!=null) CalWatch.dismiss(a,key); }
+
+  // ---------- v13 전화 올 때 예전 문자 ----------
+  /** 설정 「전화 올 때 예전 문자 읽어 주기」 (기본 켜짐) */
+  @JavascriptInterface public boolean smsReadOn(){ return SmsBeforeCall.on(a); }
+  @JavascriptInterface public void setSmsReadOn(boolean b){ SmsBeforeCall.setOn(a,b); if(!b) CallService.H.post(SmsSpeaker::stop); }
+  /** 그 번호와 주고받은 최근 문자 {on,items:[{dir,ago,text,otp}],speech,needSms}. 잠금 화면에서도 보여 줘요(대표님이 스피커로 바로 읽어 주기를 고르심). */
+  @JavascriptInterface public String smsBefore(String num,String pres){ return SmsBeforeCall.forNumber(a,num,pres).toString(); }
+  @JavascriptInterface public boolean smsReadPerm(){ return Nv.has(a,Manifest.permission.READ_SMS); }
+  /** 문자 읽기 허용 요청 (기존 상황 모드의 readsms 흐름과 같은 권한 창) */
+  @JavascriptInterface public void smsReadAsk(){ a.runOnUiThread(()->{ try{ if(!Nv.has(a,Manifest.permission.READ_SMS)) a.requestPermissions(new String[]{Manifest.permission.READ_SMS},MainActivity.RQ_PERM); else MainActivity.jsResume(a); }catch(Exception e){} }); }
+  /** 수신 화면 「읽기 멈춤」 */
+  @JavascriptInterface public void smsSpeakStop(){ CallService.H.post(SmsSpeaker::stop); }
 }

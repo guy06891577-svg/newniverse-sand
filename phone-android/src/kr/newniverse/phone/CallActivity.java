@@ -65,6 +65,7 @@ public class CallActivity extends Activity implements CallService.Listener {
   @Override public void onBackPressed(){ moveTaskToBack(true); }   // 뒤로 가기로 통화가 끊기지 않게
   @Override protected void onDestroy(){
     if(CallService.listener==this) CallService.listener=null;
+    SmsSpeaker.stop();   // v13: 통화 화면이 닫히면 읽던 문자도 바로 멈춤
     VoiceNote.cancel();
     try{ if(prox!=null&&prox.isHeld()) prox.release(); }catch(Exception e){}
     h.removeCallbacksAndMessages(null);

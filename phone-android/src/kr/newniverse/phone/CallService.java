@@ -22,12 +22,12 @@ public class CallService extends InCallService {
   static final CallTracker tracker=new CallTracker();
 
   private final Call.Callback cb=new Call.Callback(){
-    @Override public void onStateChanged(Call c,int st){ if(st==Call.STATE_ACTIVE) tracker.active(c); changed(); }
-    @Override public void onDetailsChanged(Call c,Call.Details d){ changed(); }
+    @Override public void onStateChanged(Call c,int st){ if(st==Call.STATE_ACTIVE) tracker.active(c); if(st==Call.STATE_RINGING) H.post(()->SmsSpeaker.maybeSpeak(CallService.this,c)); changed(); }
+    @Override public void onDetailsChanged(Call c,Call.Details d){ if(st(c)==Call.STATE_RINGING) H.post(()->SmsSpeaker.maybeSpeak(CallService.this,c)); changed(); }
   };
 
   @Override public void onCreate(){ super.onCreate(); inst=this; Nv.channels(this); }
-  @Override public void onDestroy(){ if(inst==this) inst=null; NotificationManager nm=getSystemService(NotificationManager.class); if(nm!=null){nm.cancel(N_IN);nm.cancel(N_ON);} super.onDestroy(); }
+  @Override public void onDestroy(){ SmsSpeaker.stop(); if(inst==this) inst=null; NotificationManager nm=getSystemService(NotificationManager.class); if(nm!=null){nm.cancel(N_IN);nm.cancel(N_ON);} super.onDestroy(); }
 
   @Override public void onCallAdded(Call c){
     calls.add(c); c.registerCallback(cb);
@@ -36,6 +36,7 @@ public class CallService extends InCallService {
     refreshNotifs();
     // 수신·발신 모두 통화 화면을 띄움 (InCallService는 백그라운드에서도 화면을 띄울 수 있는 예외 대상)
     if(!t.quiet) openUi(this);
+    if(st(c)==Call.STATE_RINGING) H.post(()->SmsSpeaker.maybeSpeak(this,c));   // v13 예전 문자 읽어 주기
     tell();
   }
   @Override public void onCallRemoved(Call c){
@@ -43,10 +44,11 @@ public class CallService extends InCallService {
     noteEnded(this,c);
     refreshNotifs(); tell();
     tracker.removed(this,c);   // 받지 않은 전화(부재중·거절)면 상황 모드의 자동 답장 판단으로
+    SmsSpeaker.onCallsChanged();
   }
   @Override public void onCallAudioStateChanged(CallAudioState s){ tell(); }
 
-  private void changed(){ refreshNotifs(); tell(); }
+  private void changed(){ refreshNotifs(); SmsSpeaker.onCallsChanged(); tell(); }
   static void tell(){ Listener l=listener; if(l!=null) l.onCallsChanged(); }
 
   static void openUi(Context c){
@@ -113,6 +115,7 @@ public class CallService extends InCallService {
         au.put("route",rt==CallAudioState.ROUTE_SPEAKER?"speaker":rt==CallAudioState.ROUTE_BLUETOOTH?"bt":rt==CallAudioState.ROUTE_WIRED_HEADSET?"wired":"earpiece");
         au.put("bt",(cs.getSupportedRouteMask()&CallAudioState.ROUTE_BLUETOOTH)!=0); } }
       o.put("audio",au); o.put("bound",s!=null);
+      o.put("smsSpeak",SmsSpeaker.isSpeaking()); o.put("smsSpeakId",SmsSpeaker.speakingCall());   // v13
       JSONObject le=lastEnd; if(le!=null&&System.currentTimeMillis()-le.optLong("at")<10*60000L) o.put("ended",le);
     }catch(Exception e){}
     return o.toString();
@@ -120,9 +123,9 @@ public class CallService extends InCallService {
 
   // ---------- 조작 (메인 스레드에서) ----------
   static void ui(Runnable r){ H.post(()->{ try{ r.run(); }catch(Exception e){} }); }
-  static void answer(){ ui(()->{ Call c=ringing(); if(c!=null) c.answer(VideoProfile.STATE_AUDIO_ONLY); }); }
-  static void reject(String msg){ ui(()->{ Call c=ringing(); if(c==null) return; if(msg!=null&&!msg.isEmpty()){ try{ c.reject(true,msg); tracker.rejectedWithMessage(c); return; }catch(Exception e){} } c.reject(false,null); }); }
-  static void hangup(){ ui(()->{ Call c=live(); if(c!=null){ c.disconnect(); return; } Call r=ringing(); if(r!=null) r.reject(false,null); }); }
+  static void answer(){ SmsSpeaker.stop(); ui(()->{ Call c=ringing(); if(c!=null) c.answer(VideoProfile.STATE_AUDIO_ONLY); }); }
+  static void reject(String msg){ SmsSpeaker.stop(); ui(()->{ Call c=ringing(); if(c==null) return; if(msg!=null&&!msg.isEmpty()){ try{ c.reject(true,msg); tracker.rejectedWithMessage(c); return; }catch(Exception e){} } c.reject(false,null); }); }
+  static void hangup(){ SmsSpeaker.stop(); ui(()->{ Call c=live(); if(c!=null){ c.disconnect(); return; } Call r=ringing(); if(r!=null) r.reject(false,null); }); }
   static void mute(boolean b){ ui(()->{ CallService s=inst; if(s!=null) s.setMuted(b); }); }
   @SuppressWarnings("deprecation")
   static void speaker(boolean b){ ui(()->{ CallService s=inst; if(s!=null) s.setAudioRoute(b?CallAudioState.ROUTE_SPEAKER:CallAudioState.ROUTE_WIRED_OR_EARPIECE); }); }
